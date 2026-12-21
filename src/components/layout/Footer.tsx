@@ -11,7 +11,7 @@ const FOOTER_SECTIONS = [
       { label: 'All jobs', href: '/' },
       { label: 'Collections', href: '/collections' },
       { label: 'Industry & Growth', href: '/industry' },
-      { label: 'Live pipeline', href: '/pipeline' },
+      { label: 'Data pipeline', href: '/pipeline' },
     ],
   },
   {
@@ -50,8 +50,8 @@ export function Footer() {
             </Link>
             <p className="text-[14px] text-[var(--color-dark-muted)] max-w-sm leading-relaxed mb-4">
               Built for Indian freshers and early-career tech talent (0–5 years). Explore a curated
-              catalog with level-based salary estimates clearly labeled, plus on-demand live public
-              API job sync.
+              sample catalog with level-based salary estimates clearly labeled. Real job ingestion
+              is coming soon.
             </p>
             <div className="inline-flex items-start gap-2.5 rounded-[10px] border border-[var(--color-dark-border)] bg-[var(--color-emerald-deep)]/80 px-3.5 py-2.5 max-w-sm">
               <ShieldCheck className="h-4 w-4 text-[var(--color-emerald-mint)] shrink-0 mt-0.5" aria-hidden="true" />
@@ -84,7 +84,7 @@ export function Footer() {
 
         <div className="mt-10 pt-6 border-t border-[var(--color-dark-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[13px] text-[var(--color-dark-muted)]">
           <p>© {new Date().getFullYear()} HireHunt. Built for Indian freshers and early-career talent.</p>
-          <p>Sample catalog + on-demand public job API sync.</p>
+          <p>Sample catalog — real job ingestion coming soon.</p>
         </div>
       </div>
     </footer>
