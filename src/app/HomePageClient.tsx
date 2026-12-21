@@ -155,7 +155,7 @@ export function HomePageClient({
 
   const marqueeItems = useMemo(() => {
     const trust = [
-      'Sample catalog + live API sync',
+      'Sample catalog — real ingestion coming soon',
       'Level-based salary estimates',
       'Fresher-friendly 0–5 yrs',
       'No paid job listings',
@@ -225,12 +225,12 @@ export function HomePageClient({
       const data = await res.json();
       if (Array.isArray(data.jobs) && data.jobs.length > 0) {
         setLiveJobs(data.jobs);
-        setSyncNotice(`Synced ${data.jobs.length} live openings from public career feeds.`);
+        setSyncNotice(`Synced ${data.jobs.length} roles from public job APIs.`);
       } else {
         setSyncNotice('Catalog is already up to date.');
       }
     } catch {
-      setSyncError('Could not reach live job feeds right now. Showing cached roles.');
+      setSyncError('Could not reach public job APIs right now. Showing catalog roles.');
     } finally {
       setIsSyncing(false);
     }
@@ -379,7 +379,7 @@ export function HomePageClient({
               <div className="hidden sm:flex flex-wrap items-center gap-2 mb-4" aria-hidden="true">
                 <span className="hh-glass-stat hh-float-chip-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium text-[var(--color-emerald-pale)]">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-emerald-mint)]" />
-                  Company career pages
+                  Sample catalog
                 </span>
                 <span className="hh-glass-stat hh-float-chip-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium text-[var(--color-emerald-pale)]">
                   <GraduationCap className="h-3.5 w-3.5 text-[var(--color-emerald-mint)]" />
@@ -407,7 +407,7 @@ export function HomePageClient({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.16, ease: [0.23, 1, 0.32, 1] }}
             >
-              <StatCountUp target={openJobs.length} label="Open roles" />
+              <StatCountUp target={openJobs.length} label="Roles in catalog" />
               <StatCountUp target={uniqueCompaniesCount} label="Companies" />
               <StatCountUp target={uniqueLocationsCount} label="Locations" />
             </motion.div>
@@ -600,7 +600,7 @@ export function HomePageClient({
             </div>
 
             <Button variant="secondary" size="sm" onClick={handleSyncLive} loading={isSyncing} leftIcon={<RefreshCw className="h-3.5 w-3.5" />}>
-              Sync live roles
+              Sync public API roles
             </Button>
           </div>
 

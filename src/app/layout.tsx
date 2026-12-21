@@ -24,11 +24,11 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: 'HireHunt — Real Fresher & Tech Jobs from Company Career Pages',
+    default: 'HireHunt — Fresher & Tech Jobs, Fresher First',
     template: '%s | HireHunt',
   },
   description:
-    'A clean, honest job aggregator for India. Real roles pulled from official company career pages for freshers and early-career talent (0–5 years), with zero ghost jobs or fake counts.',
+    'A clean, honest job aggregator for India, built for freshers and early-career talent (0–5 years). Currently showing a clearly labeled sample catalog while real job ingestion is built.',
   keywords: [
     'fresher jobs India',
     'internships India',
@@ -58,23 +58,23 @@ export const metadata: Metadata = {
     locale: 'en_IN',
     url: 'https://hire-hunt-app.vercel.app',
     siteName: 'HireHunt',
-    title: 'HireHunt — Real Jobs from Company Career Pages',
+    title: 'HireHunt — Fresher & Tech Jobs, Fresher First',
     description:
-      'Built for Indian freshers first (0–5 years). Direct company career-page openings, no reposts, no fake salaries.',
+      'Built for Indian freshers first (0–5 years). Sample catalog with level-based salary estimates clearly labeled.',
     images: [
       {
         url: '/og-image.svg',
         width: 1200,
         height: 630,
-        alt: 'HireHunt — Real Jobs from Company Career Pages',
+        alt: 'HireHunt — Fresher & Tech Jobs, Fresher First',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'HireHunt — Real Jobs from Company Career Pages',
+    title: 'HireHunt — Fresher & Tech Jobs, Fresher First',
     description:
-      'Built for Indian freshers first (0–5 years). Direct company career-page openings, no reposts, no fake salaries.',
+      'Built for Indian freshers first (0–5 years). Sample catalog with level-based salary estimates clearly labeled.',
     images: ['/og-image.svg'],
   },
   metadataBase: new URL('https://hire-hunt-app.vercel.app'),
