@@ -276,7 +276,7 @@ export function JobCard({
               </span>
               <span className="inline-flex items-center gap-1 tabular-nums">
                 <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Posted {formatRelativeTime(job.postedAt)}
+                Posted {formatRelativeTime(job.postedAt, new Date(), { dateOnly: job.postedDateClamped })}
               </span>
               {job.category && (
                 <span className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-0.5 font-medium">

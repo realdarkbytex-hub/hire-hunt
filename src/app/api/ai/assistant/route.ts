@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { askJobAssistantWithAi } from '@/lib/ai';
-import { DEFAULT_CANDIDATE_PROFILE } from '@/lib/ai-fallback';
-import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
+import { AI_TIMEOUT_MS, askJobAssistantWithAi } from '@/lib/ai';
+import { DEFAULT_CANDIDATE_PROFILE, findMatchingJobsFallback } from '@/lib/ai-fallback';
+import { getCachedCatalogJobs, getJobsFromDbOrMock } from '@/lib/jobs/repository';
 
 const AssistantRequestSchema = z.object({
   query: z.string().trim().min(1).max(280),
@@ -15,6 +15,10 @@ const AssistantRequestSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  // Hard deadline from route entry: covers body parse + catalog load + AI.
+  const deadlineAt = Date.now() + AI_TIMEOUT_MS;
+  let query = '';
+  let profile = DEFAULT_CANDIDATE_PROFILE;
   try {
     const body = await request.json().catch(() => null);
     const parsed = AssistantRequestSchema.safeParse(body);
@@ -24,32 +28,46 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-
-    const availableJobs = await getJobsFromDbOrMock();
-    const profile = {
+    query = parsed.data.query;
+    profile = {
       education: parsed.data.profile?.education ?? DEFAULT_CANDIDATE_PROFILE.education,
       skills: parsed.data.profile?.skills ?? DEFAULT_CANDIDATE_PROFILE.skills,
     };
-
     const rateLimitKey =
       request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
 
-    const result = await askJobAssistantWithAi(
-      parsed.data.query,
-      availableJobs,
-      profile,
-      rateLimitKey
-    );
+    const work = (async () => {
+      const availableJobs = await getJobsFromDbOrMock();
+      return askJobAssistantWithAi(query, availableJobs, profile, rateLimitKey, { deadlineAt });
+    })();
 
+    const result = await Promise.race([
+      work,
+      new Promise<ReturnType<typeof findMatchingJobsFallback>>((resolve) =>
+        setTimeout(
+          () => {
+            // Deadline hit (cold catalog/AI): keyword fallback over the
+            // last cached catalog if we have one, else an honest empty.
+            const cached = getCachedCatalogJobs();
+            resolve(
+              cached
+                ? findMatchingJobsFallback(
+                    cached.filter((j) => j.status !== 'filled' && j.status !== 'closed'),
+                    query,
+                    profile,
+                    6
+                  )
+                : { source: 'fallback', cached: false, message: 'No matching jobs found', jobs: [] }
+            );
+          },
+          Math.max(1, deadlineAt - Date.now())
+        )
+      ),
+    ]);
     return NextResponse.json(result);
   } catch {
     return NextResponse.json(
-      {
-        source: 'fallback',
-        cached: false,
-        message: 'No matching jobs found',
-        jobs: [],
-      },
+      { source: 'fallback', cached: false, message: 'No matching jobs found', jobs: [] },
       { status: 200 }
     );
   }

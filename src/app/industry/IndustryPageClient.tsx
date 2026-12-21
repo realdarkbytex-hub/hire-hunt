@@ -458,7 +458,7 @@ export function IndustryPageClient({
                             ))}
                           </div>
                           <div className="mt-4 flex items-center justify-between text-caption text-[#6E6E6E]">
-                            <span className="font-mono">{formatRelativeTime(job.postedAt)}</span>
+                            <span className="font-mono">{formatRelativeTime(job.postedAt, new Date(), { dateOnly: job.postedDateClamped })}</span>
                             <a
                               href={job.applyUrl}
                               target="_blank"

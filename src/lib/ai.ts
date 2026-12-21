@@ -343,11 +343,14 @@ export async function summarizeJobWithAi(
  * Finds real DB/API jobs matching a natural-language user prompt.
  * Never fabricates jobs, companies, salaries, or links.
  */
+export const ASSISTANT_AI_BUDGET_MS = 2_500;
+
 export async function askJobAssistantWithAi(
   query: string,
   availableJobs: Job[],
   profile: CandidateProfile = DEFAULT_CANDIDATE_PROFILE,
-  rateLimitKey = 'global'
+  rateLimitKey = 'global',
+  opts?: { deadlineAt?: number; aiBudgetMs?: number }
 ): Promise<AiAssistantResult> {
   const cleanQuery = query.trim();
   if (!cleanQuery || availableJobs.length === 0) {
@@ -457,11 +460,19 @@ export async function askJobAssistantWithAi(
   })();
 
   inFlightRequests.set(cacheKey, task);
-  // Hard cap: never leave the user on "Thinking..." — fall back at 8s.
+  // Warm target <3s: keyword fallback wins if AI exceeds its budget or the
+  // route-level deadline (which already covers catalog load) runs out.
+  const budget = Math.max(
+    1,
+    Math.min(
+      opts?.aiBudgetMs ?? ASSISTANT_AI_BUDGET_MS,
+      opts?.deadlineAt ? opts.deadlineAt - Date.now() : AI_TIMEOUT_MS
+    )
+  );
   return Promise.race([
     task,
     new Promise<AiAssistantResult>((resolve) =>
-      setTimeout(() => resolve(findMatchingJobsFallback(openJobs, cleanQuery, profile, 6)), AI_TIMEOUT_MS)
+      setTimeout(() => resolve(findMatchingJobsFallback(openJobs, cleanQuery, profile, 6)), budget)
     ),
   ]);
 }

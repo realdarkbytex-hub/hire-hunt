@@ -197,7 +197,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
                   </p>
                   <p className="inline-flex items-center gap-1 text-[14px] font-semibold text-[var(--color-ink)] tabular-nums">
                     <Calendar className="h-3.5 w-3.5 shrink-0 text-[var(--color-ink-secondary)]" aria-hidden="true" />
-                    {formatRelativeTime(job.postedAt)}
+                    {formatRelativeTime(job.postedAt, new Date(), { dateOnly: job.postedDateClamped })}
                   </p>
                 </div>
               </div>
