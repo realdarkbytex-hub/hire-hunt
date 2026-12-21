@@ -137,7 +137,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
           {/* Main Job Content */}
           <article className="space-y-6 min-w-0">
             {/* Header Card */}
-            <div className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-7">
+            <div className="rounded-[14px] hh-glass-card p-5 sm:p-7">
               <div className="flex items-start gap-4">
                 <div
                   className="w-14 h-14 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] flex items-center justify-center font-display font-bold text-[18px] text-[var(--color-dark)] shrink-0"
@@ -218,7 +218,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
             </div>
 
             {/* Description */}
-            <section className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-7 space-y-6">
+            <section className="rounded-[14px] hh-glass-card p-5 sm:p-7 space-y-6">
               <div>
                 <h2 className="font-display text-[18px] font-semibold text-[var(--color-ink)] mb-3">
                   Role overview
@@ -308,7 +308,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
                 href={job.applyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[8px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-semibold text-[15px] transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[10px] bg-[var(--color-primary)] hover:bg-[var(--color-accent-dark)] motion-safe:hover:scale-[1.02] active:scale-[0.97] text-white font-semibold text-[15px] transition-[background-color,transform] duration-150"
               >
                 <span>Apply on company site</span>
                 <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
