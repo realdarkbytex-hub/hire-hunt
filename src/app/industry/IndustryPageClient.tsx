@@ -35,6 +35,8 @@ interface IndustryPageClientProps {
   roadmaps: CareerTrackRoadmap[];
   apis: PublicApiDescriptor[];
   skillDemand: Array<{ skill: string; count: number; sharePct: number }>;
+  catalogCount: number;
+  isSampleCatalog: boolean;
 }
 
 const TOPICS: Array<'All' | IndustryArticle['topic']> = [
@@ -50,6 +52,8 @@ export function IndustryPageClient({
   roadmaps,
   apis,
   skillDemand,
+  catalogCount,
+  isSampleCatalog,
 }: IndustryPageClientProps) {
   const [activeTab, setActiveTab] = useState<'pulse' | 'growth' | 'apis'>('pulse');
   const [articles, setArticles] = useState<IndustryArticle[]>(initialArticles);
@@ -162,6 +166,7 @@ export function IndustryPageClient({
                       key={topic}
                       type="button"
                       onClick={() => setSelectedTopic(topic)}
+                      aria-pressed={selectedTopic === topic}
                       className={cn(
                         'filter-pill',
                         selectedTopic === topic && 'filter-pill-active'
@@ -237,7 +242,7 @@ export function IndustryPageClient({
                         Top In-Demand Skills
                       </CardTitle>
                       <CardDescription>
-                        Computed directly from indexed Hire Hunt roles
+                        Computed from the {catalogCount} roles in the HireHunt {isSampleCatalog ? 'sample catalog' : 'catalog'} shown in listings
                       </CardDescription>
                     </CardHeader>
                     <CardContent>

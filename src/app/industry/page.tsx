@@ -5,15 +5,18 @@ import {
   PUBLIC_API_CATALOG,
   computeSkillDemand,
 } from '@/lib/jobs/public-apis';
-import { MOCK_JOBS } from '@/lib/jobs/mock-data';
+import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
+import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { IndustryPageClient } from './IndustryPageClient';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Job Industry & Career Growth',
   description:
     'Tech industry news, hiring trends, skill demand rankings, career progression roadmaps, and public job API integrations for Indian tech talent.',
   openGraph: {
-    title: 'Hire Hunt — Job Industry & Career Growth',
+    title: 'HireHunt — Job Industry & Career Growth',
     description:
       'Tech industry discussions, career growth roadmaps, and public job API feeds.',
     type: 'website',
@@ -21,8 +24,10 @@ export const metadata: Metadata = {
 };
 
 export default async function IndustryPage() {
-  const [articles] = await Promise.all([fetchIndustryPulse()]);
-  const skillDemand = computeSkillDemand(MOCK_JOBS);
+  const [articles, allJobs] = await Promise.all([fetchIndustryPulse(), getJobsFromDbOrMock()]);
+  // Same open, deduped catalog (and denominator) as home listings and collections.
+  const catalogJobs = allJobs.filter((j) => !isJobFulfilled(j));
+  const skillDemand = computeSkillDemand(catalogJobs);
 
   return (
     <IndustryPageClient
@@ -30,6 +35,8 @@ export default async function IndustryPage() {
       roadmaps={CAREER_ROADMAPS}
       apis={PUBLIC_API_CATALOG}
       skillDemand={skillDemand}
+      catalogCount={catalogJobs.length}
+      isSampleCatalog={catalogJobs.length > 0 && catalogJobs.every((j) => j.isSample)}
     />
   );
 }
