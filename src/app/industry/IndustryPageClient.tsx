@@ -93,22 +93,22 @@ export function IndustryPageClient({
   const maxSkillCount = Math.max(...skillDemand.map(s => s.count), 1);
 
   return (
-    <div className="min-h-screen bg-[#0E0E0E] text-white relative">
-      <div className="iris-top-glow" aria-hidden="true" />
+    <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-ink)] relative">
+      
 
       {/* Page Header */}
-      <header className="border-b border-white/[0.08] bg-[#0E0E0E]/90 backdrop-blur-md sticky top-16 z-10">
+      <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
         <div className="container-hh py-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-[#93C5FD] mb-1.5">
+              <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-[var(--color-primary)] mb-1.5">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 Powered by public-apis
               </div>
-              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--color-ink)]">
                 Job Industry &amp; Career Growth
               </h1>
-              <p className="text-body text-[#8C8C8C] mt-1.5">
+              <p className="text-body text-[var(--color-ink-secondary)] mt-1.5">
                 Live tech market news, career growth roadmaps, skill demand rankings, and open zero-auth job APIs
               </p>
             </div>
@@ -189,11 +189,11 @@ export function IndustryPageClient({
                             </Badge>
                           </div>
 
-                          <h2 className="font-display text-heading-sm text-white group-hover:text-[#93C5FD] transition-colors line-clamp-2">
+                          <h2 className="font-display text-heading-sm text-[var(--color-ink)] group-hover:text-[var(--color-primary)] transition-colors line-clamp-2">
                             {article.title}
                           </h2>
                           {article.summary && (
-                            <p className="text-body-sm text-[#8C8C8C] mt-2 line-clamp-3">
+                            <p className="text-body-sm text-[var(--color-ink-secondary)] mt-2 line-clamp-3">
                               {article.summary}
                             </p>
                           )}
@@ -206,13 +206,13 @@ export function IndustryPageClient({
                               {formatRelativeTime(article.publishedAt)}
                             </span>
                             {typeof article.reactions === 'number' && article.reactions > 0 && (
-                              <span className="flex items-center gap-1 text-[#93C5FD]">
+                              <span className="flex items-center gap-1 text-[var(--color-primary)]">
                                 <ThumbsUp className="h-3 w-3" />
                                 {article.reactions}
                               </span>
                             )}
                           </div>
-                          <ExternalLink className="h-3.5 w-3.5 text-[#8C8C8C] group-hover:text-white transition-colors" />
+                          <ExternalLink className="h-3.5 w-3.5 text-[var(--color-ink-secondary)] group-hover:text-[var(--color-ink)] transition-colors" />
                         </div>
                       </Card>
                     </motion.a>
@@ -227,7 +227,7 @@ export function IndustryPageClient({
                   <Card variant="elevated" padding="lg" className="lg:col-span-1 h-fit">
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
-                        <TrendingUp className="h-5 w-5 text-[#2F6BFF]" />
+                        <TrendingUp className="h-5 w-5 text-[var(--color-primary)]" />
                         Top In-Demand Skills
                       </CardTitle>
                       <CardDescription>
@@ -239,14 +239,14 @@ export function IndustryPageClient({
                         {skillDemand.map(item => (
                           <div key={item.skill}>
                             <div className="flex items-center justify-between text-body-sm mb-1">
-                              <span className="font-mono text-white">{item.skill}</span>
-                              <span className="font-mono text-caption text-[#93C5FD] tabular-nums">
+                              <span className="font-mono text-[var(--color-ink)]">{item.skill}</span>
+                              <span className="font-mono text-caption text-[var(--color-primary)] tabular-nums">
                                 {item.sharePct}% ({item.count})
                               </span>
                             </div>
-                            <div className="h-2 rounded-full bg-[#1D1D1D] overflow-hidden">
+                            <div className="h-2 rounded-full bg-[var(--color-surface-muted)] overflow-hidden">
                               <div
-                                className="h-full rounded-full bg-gradient-to-r from-[#2F6BFF] to-[#5A4CF5]"
+                                className="h-full rounded-full bg-[var(--color-primary)]"
                                 style={{ width: `${Math.round((item.count / maxSkillCount) * 100)}%` }}
                               />
                             </div>
@@ -263,13 +263,13 @@ export function IndustryPageClient({
                         <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
                           <div>
                             <div className="flex items-center gap-2 mb-1">
-                              <Compass className="h-4 w-4 text-[#2F6BFF]" />
-                              <span className="text-caption font-mono text-[#93C5FD]">
+                              <Compass className="h-4 w-4 text-[var(--color-primary)]" />
+                              <span className="text-caption font-mono text-[var(--color-primary)]">
                                 {track.targetAudience}
                               </span>
                             </div>
-                            <h2 className="font-display text-heading-lg text-white">{track.title}</h2>
-                            <p className="text-caption text-[#8C8C8C] mt-1 font-mono">{track.growthTrajectory}</p>
+                            <h2 className="font-display text-heading-lg text-[var(--color-ink)]">{track.title}</h2>
+                            <p className="text-caption text-[var(--color-ink-secondary)] mt-1 font-mono">{track.growthTrajectory}</p>
                           </div>
 
                           <div className="text-right">
@@ -309,11 +309,11 @@ export function IndustryPageClient({
                         <div className="space-y-2.5 border-t border-white/[0.07] pt-4">
                           {track.milestones.map(m => (
                             <div key={m.stage} className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 text-body-sm">
-                              <span className="font-mono text-caption text-[#93C5FD] shrink-0 w-24">
+                              <span className="font-mono text-caption text-[var(--color-primary)] shrink-0 w-24">
                                 {m.stage}
                               </span>
-                              <span className="text-white/90 flex-1">{m.focus}</span>
-                              <span className="text-caption text-[#8C8C8C] flex items-center gap-1">
+                              <span className="text-[var(--color-ink)] flex-1">{m.focus}</span>
+                              <span className="text-caption text-[var(--color-ink-secondary)] flex items-center gap-1">
                                 <BookOpen className="h-3 w-3 shrink-0" />
                                 {m.outcome}
                               </span>
@@ -339,10 +339,10 @@ export function IndustryPageClient({
                 <Card variant="elevated" padding="lg" className="mb-6">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                      <h2 className="font-display text-heading-lg text-white">
+                      <h2 className="font-display text-heading-lg text-[var(--color-ink)]">
                         Integrated Open APIs (public-apis/public-apis)
                       </h2>
-                      <p className="text-body-sm text-[#8C8C8C] mt-1">
+                      <p className="text-body-sm text-[var(--color-ink-secondary)] mt-1">
                         Zero-auth HTTPS endpoints for real remote/global engineering roles and career intelligence
                       </p>
                     </div>
@@ -357,7 +357,7 @@ export function IndustryPageClient({
                   </div>
 
                   {publicJobsResult && (
-                    <div className="mt-4 pt-4 border-t border-white/[0.08] flex flex-wrap items-center gap-3">
+                    <div className="mt-4 pt-4 border-t border-[var(--color-border)] flex flex-wrap items-center gap-3">
                       {publicJobsResult.sources.map(src => (
                         <Badge key={src.id} variant={src.ok ? 'success' : 'danger'} className="font-mono gap-1.5">
                           <CheckCircle2 className="h-3.5 w-3.5" />
@@ -374,10 +374,10 @@ export function IndustryPageClient({
                     <Card key={api.id} variant="default" padding="md" hover>
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <Badge variant="moss" size="sm">{api.category}</Badge>
-                        <span className="font-mono text-[11px] text-[#93C5FD]">Auth: {api.auth} · CORS: {api.cors}</span>
+                        <span className="font-mono text-[11px] text-[var(--color-primary)]">Auth: {api.auth} · CORS: {api.cors}</span>
                       </div>
-                      <h3 className="font-display text-heading-md text-white">{api.name}</h3>
-                      <p className="text-body-sm text-[#8C8C8C] mt-1.5">{api.description}</p>
+                      <h3 className="font-display text-heading-md text-[var(--color-ink)]">{api.name}</h3>
+                      <p className="text-body-sm text-[var(--color-ink-secondary)] mt-1.5">{api.description}</p>
                       <div className="mt-4 pt-3 border-t border-white/[0.07] flex items-center justify-between">
                         <span className="font-mono text-[11px] text-[#6E6E6E] truncate max-w-[200px]">
                           {api.endpoint}
@@ -386,7 +386,7 @@ export function IndustryPageClient({
                           href={api.docsUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-caption text-[#93C5FD] hover:text-white inline-flex items-center gap-1"
+                          className="text-caption text-[var(--color-primary)] hover:text-[var(--color-ink)] inline-flex items-center gap-1"
                         >
                           Docs <ExternalLink className="h-3 w-3" />
                         </a>
@@ -398,7 +398,7 @@ export function IndustryPageClient({
                 {/* Live Fetched Public Jobs Preview */}
                 {publicJobsResult && publicJobsResult.jobs.length > 0 && (
                   <div>
-                    <h3 className="font-display text-heading-lg text-white mb-4">
+                    <h3 className="font-display text-heading-lg text-[var(--color-ink)] mb-4">
                       Live Normalized Roles ({publicJobsResult.jobs.length})
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -406,8 +406,8 @@ export function IndustryPageClient({
                         <Card key={job.id} variant="default" padding="md" hover>
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
-                              <h4 className="font-display text-heading-sm text-white truncate">{job.title}</h4>
-                              <p className="text-body-sm text-[#8C8C8C] truncate">{job.company} · {job.location}</p>
+                              <h4 className="font-display text-heading-sm text-[var(--color-ink)] truncate">{job.title}</h4>
+                              <p className="text-body-sm text-[var(--color-ink-secondary)] truncate">{job.company} · {job.location}</p>
                             </div>
                             <Badge variant="primary" size="sm" className="shrink-0">
                               {job.sourceBoard.replace(' (Public API)', '')}
@@ -426,7 +426,7 @@ export function IndustryPageClient({
                               href={job.applyUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[#93C5FD] hover:text-white font-medium"
+                              className="inline-flex items-center gap-1 text-[var(--color-primary)] hover:text-[var(--color-ink)] font-medium"
                             >
                               Apply Direct <ExternalLink className="h-3.5 w-3.5" />
                             </a>

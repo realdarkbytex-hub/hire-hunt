@@ -280,7 +280,7 @@ Machine learning model for sentiment analysis"
             {/* Missing */}
             <Card variant="default" padding="md">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-violet-300">
+                <CardTitle className="flex items-center gap-2 text-[var(--color-danger)]">
                   <X className="h-5 w-5" />
                   Missing Skills ({result.missingSkills.length})
                 </CardTitle>

@@ -80,10 +80,10 @@ export function PipelineView({ stages, metrics, isLoading = false }: PipelineVie
               const status = stage?.status || 'pending';
 
               const statusColors = {
-                pending: 'text-[#8C8C8C] bg-[#1D1D1D] border-white/10',
-                running: 'text-sky-300 bg-sky-500/15 border-sky-400/30 animate-pulse',
-                completed: 'text-blue-300 bg-blue-500/15 border-blue-400/30',
-                error: 'text-violet-300 bg-violet-500/15 border-violet-400/30',
+                pending: 'text-[var(--color-ink-secondary)] bg-[var(--color-surface-muted)] border-[var(--color-border)]',
+                running: 'text-[var(--color-primary)] bg-[var(--color-primary-soft)] border-[#C8E2DC] animate-pulse',
+                completed: 'text-[var(--color-primary)] bg-[var(--color-primary-soft)] border-[#C8E2DC]',
+                error: 'text-[var(--color-danger)] bg-[var(--color-danger-soft)] border-[var(--color-danger-border)]',
               };
 
               const statusLabels = {
@@ -298,7 +298,7 @@ function MetricCard({ title, value, icon: Icon, subtitle, trend, trendUp, trendD
       {trend && (
         <div className={cn(
           'mt-2 flex items-center justify-center gap-1 text-caption font-medium',
-          trendUp ? 'text-blue-400' : trendDown ? 'text-violet-400' : 'text-[#8C8C8C]'
+          trendUp ? 'text-blue-400' : trendDown ? 'text-violet-400' : 'text-[var(--color-ink-secondary)]'
         )}>
           {trendUp && <TrendingUp className="h-3 w-3" />}
           {trendDown && <TrendingDown className="h-3 w-3" />}

@@ -368,7 +368,7 @@ export function ApplicationTracker({
           >
             {STATUS_OPTIONS.find(s => s.value === opt.key)?.icon || <Filter className="h-3 w-3" />}
             {opt.label}
-            <span className="font-mono text-metric bg-surface-lichen px-2 py-0.5 rounded">{opt.count}</span>
+            <span className="tabular-nums text-[12px] font-semibold bg-[var(--color-surface-muted)] text-[var(--color-ink)] px-2 py-0.5 rounded-full">{opt.count}</span>
           </button>
         ))}
       </div>
@@ -496,7 +496,7 @@ export function ApplicationTracker({
                             <Button variant="ghost" size="icon" onClick={() => startEdit(app)} aria-label="Edit application">
                               <Edit className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" onClick={() => deleteApplication(app.id)} aria-label="Delete application" className="text-violet-300 hover:text-white hover:bg-violet-500/20">
+                            <Button variant="ghost" size="icon" onClick={() => deleteApplication(app.id)} aria-label="Delete application" className="text-[var(--color-danger)] hover:text-[var(--color-ink)] hover:bg-[var(--color-danger-soft)]">
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>
@@ -527,7 +527,7 @@ export function ApplicationTracker({
       {/* Add Application Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowAddModal(false)} />
+          <div className="absolute inset-0 bg-[#0B2E29]/50" onClick={() => setShowAddModal(false)} />
           <Card variant="elevated" padding="lg" className="w-full max-w-md relative animate-scale-in">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-display text-heading-lg text-text-parchment">Add Application</h3>

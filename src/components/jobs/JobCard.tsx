@@ -1,14 +1,26 @@
 'use client';
 
-import { Job, WorkMode, GhostRiskLevel } from '@/types/job';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { formatRelativeTime, getWorkModeLabel, getExperienceLabel, getSpecializationLabel, cn } from '@/lib/utils';
-import { isJobFulfilled } from '@/lib/jobs/fulfilled';
-import { computeKeywordFitScore } from '@/lib/ai-fallback';
-import { Bookmark, ExternalLink, Zap, Globe, Building2, MapPin, Calendar, Link2, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { SpotlightGlassCard, GlassCard, ShimmerButton } from '@/components/ui/ShineEffects';
+import {
+  Bookmark,
+  ExternalLink,
+  MapPin,
+  Clock,
+  Globe,
+  Building2,
+  Briefcase,
+  CheckCircle2,
+} from 'lucide-react';
+import { Job, WorkMode } from '@/types/job';
+import {
+  formatRelativeTime,
+  getWorkModeLabel,
+  getExperienceLabel,
+  cn,
+} from '@/lib/utils';
+import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 
 export interface CardFitInfo {
   fitScore: number;
@@ -29,375 +41,286 @@ interface JobCardProps {
   style?: React.CSSProperties;
 }
 
+function getCompanyInitials(company: string): string {
+  const words = company.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return 'CO';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+
+function formatSalaryINR(job: Job): { label: string; isDisclosed: boolean } {
+  if (!job.salaryRange || (!job.salaryRange.min && !job.salaryRange.max)) {
+    return { label: 'Salary not disclosed', isDisclosed: false };
+  }
+  const { min, max, currency = 'INR' } = job.salaryRange;
+  const symbol = currency === 'INR' ? '₹' : `${currency} `;
+
+  if (currency === 'INR') {
+    const fmt = (val: number) => {
+      if (val >= 100000) {
+        const lpa = val / 100000;
+        return Number.isInteger(lpa) ? `${lpa}L` : `${lpa.toFixed(1)}L`;
+      }
+      if (val >= 1000) return `${Math.round(val / 1000)}k`;
+      return val.toLocaleString('en-IN');
+    };
+    if (min && max && min !== max) return { label: `${symbol}${fmt(min)}–${fmt(max)} / yr`, isDisclosed: true };
+    if (min) return { label: `${symbol}${fmt(min)}+ / yr`, isDisclosed: true };
+    if (max) return { label: `Up to ${symbol}${fmt(max)} / yr`, isDisclosed: true };
+  }
+
+  if (min && max && min !== max) return { label: `${symbol}${min.toLocaleString()}–${max.toLocaleString()}`, isDisclosed: true };
+  if (min) return { label: `${symbol}${min.toLocaleString()}+`, isDisclosed: true };
+  return { label: 'Salary not disclosed', isDisclosed: false };
+}
+
+function renderWorkModeIcon(mode: WorkMode) {
+  if (mode === 'remote') return <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />;
+  if (mode === 'hybrid') return <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />;
+  return <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />;
+}
+
 export function JobCard({
   job,
   onSave,
-  onQuickMatch,
   onViewDetails,
   isSaved = false,
   compact = false,
-  fitInfo,
-  isFitLoading = false,
   className,
-  style
+  style,
 }: JobCardProps) {
   const router = useRouter();
+  const [popKey, setPopKey] = useState(0);
   const fulfilled = isJobFulfilled(job);
-  const keywordFit = computeKeywordFitScore(job);
-  const resolvedFit: CardFitInfo = fitInfo ?? {
-    fitScore: keywordFit.fitScore,
-    reason: keywordFit.reason,
-    source: 'fallback',
+  const isFresherFriendly =
+    job.experienceLevel === 'fresher' || job.experienceLevel === 'internship';
+  const salary = formatSalaryINR(job);
+  const initials = getCompanyInitials(job.company);
+
+  const handleSave = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    setPopKey((k) => k + 1);
+    onSave?.(job);
   };
 
-  const openJobFulfilledOrDetails = () => {
+  const handleCardOpen = () => {
     if (fulfilled) {
       router.push(`/jobs/${job.slug}`);
       return;
     }
-    onViewDetails?.(job);
+    if (onViewDetails) {
+      onViewDetails(job);
+    } else {
+      router.push(`/jobs/${job.slug}`);
+    }
   };
-
-  const ghostRiskColors: Record<GhostRiskLevel, 'success' | 'warning' | 'danger'> = {
-    verified: 'success',
-    likely: 'warning',
-    stale: 'danger',
-  };
-
-  const renderWorkModeIcon = (mode: WorkMode) => {
-    if (mode === 'remote') return <Globe className="h-3.5 w-3.5" aria-hidden="true" />;
-    if (mode === 'hybrid') return <Building2 className="h-3.5 w-3.5" aria-hidden="true" />;
-    return <MapPin className="h-3.5 w-3.5" aria-hidden="true" />;
-  };
-
-  const uniqueTechStack = Array.from(new Set(job.techStack.map(t => t.trim()).filter(Boolean)));
-  const uniqueSpecializations = Array.from(new Set(job.specialization.map(s => s.trim()).filter(Boolean)));
-
-  if (compact) {
-    return (
-      <GlassCard
-        variant="default"
-        hover
-        onClick={openJobFulfilledOrDetails}
-        className={cn(
-          'group cursor-pointer',
-          fulfilled && 'opacity-60 grayscale-[40%]',
-          className
-        )}
-        style={style}
-        padding="sm"
-      >
-        <div className="flex items-start gap-3">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h3 className="font-display text-heading-sm text-text-parchment truncate pr-2">
-                  {job.title}
-                </h3>
-                <p className="text-body-sm text-muted-sage truncate">{job.company}</p>
-              </div>
-              {fulfilled ? (
-                <span
-                  className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold text-white shrink-0"
-                  style={{ background: 'linear-gradient(90deg, #5A3B8C 0%, #8B7CC7 100%)' }}
-                >
-                  Filled
-                </span>
-              ) : (
-                <Badge variant={ghostRiskColors[job.ghostRiskLevel]} size="sm" dot>
-                  {job.ghostRiskLevel === 'verified' ? 'Fresh' : job.ghostRiskLevel === 'likely' ? 'Active' : 'Stale'}
-                </Badge>
-              )}
-            </div>
-            <div className="mt-2 flex flex-wrap gap-1.5 items-center">
-              {!fulfilled && (
-                isFitLoading ? (
-                  <span
-                    className="inline-flex h-5 w-16 animate-pulse rounded-full bg-[#5A3B8C]/40"
-                    aria-label="Calculating AI fit"
-                  />
-                ) : (
-                  <span
-                    className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold text-white"
-                    style={{ backgroundColor: '#2A1E4D', border: '1px solid #8B7CC7' }}
-                  >
-                    <span>Fit {resolvedFit.fitScore}%</span>
-                    {resolvedFit.source === 'ai' && (
-                      <span
-                        className="rounded px-1 text-[0.6rem] uppercase text-white"
-                        style={{ backgroundColor: '#5A3B8C' }}
-                      >
-                        AI
-                      </span>
-                    )}
-                  </span>
-                )
-              )}
-              <Badge variant="moss" size="sm">{getWorkModeLabel(job.workMode)}</Badge>
-              <Badge variant="outline" size="sm">{getExperienceLabel(job.experienceLevel)}</Badge>
-              {Array.from(new Set(job.specialization.map(s => s.trim()).filter(Boolean))).slice(0, 2).map((spec, index) => (
-                <Badge key={`${spec}-${index}`} variant="outline" size="sm">{getSpecializationLabel(spec)}</Badge>
-              ))}
-            </div>
-            <div className="mt-2 flex items-center gap-3 text-caption text-muted-sage">
-              <span className="flex items-center gap-1">
-                <span className="font-mono">{formatRelativeTime(job.postedAt)}</span>
-              </span>
-              <span className="flex items-center gap-1 font-mono">{job.location}</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => onSave?.(job)}
-              aria-label={isSaved ? 'Remove from saved' : 'Save job'}
-              className={cn(isSaved && 'text-blue-400')}
-            >
-              <Bookmark className={cn('h-5 w-5', isSaved && 'fill-current')} />
-            </Button>
-            <Button variant="ghost" size="icon" onClick={() => onQuickMatch?.(job)} aria-label="Quick match">
-              <Zap className="h-5 w-5" />
-            </Button>
-            <Button variant="ghost" size="icon" onClick={openJobFulfilledOrDetails} aria-label="View details">
-              <ExternalLink className="h-5 w-5" />
-            </Button>
-          </div>
-        </div>
-      </GlassCard>
-    );
-  }
 
   return (
-    <SpotlightGlassCard
-      hoverable={!fulfilled}
-      onClick={fulfilled ? openJobFulfilledOrDetails : undefined}
+    <article
+      style={style}
+      onClick={handleCardOpen}
       className={cn(
-        'group relative transition-all duration-300 ease-out hover:-translate-y-0.5 p-5',
-        fulfilled && 'opacity-60 grayscale-[40%] cursor-pointer hover:translate-y-0',
+        'group rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--shadow-sm)] cursor-pointer transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]',
+        !fulfilled && 'card-interactive',
+        fulfilled && 'bg-[var(--color-surface-muted)] opacity-85',
+        compact ? 'p-4' : 'p-4 sm:p-5',
         className
       )}
-      style={style}
     >
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex items-start gap-3.5 sm:gap-4">
+        {/* Company Initial Tile */}
+        <div
+          className={cn(
+            'shrink-0 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] flex items-center justify-center font-display font-bold text-[var(--color-dark)] select-none',
+            compact ? 'w-10 h-10 text-[13px]' : 'w-11 h-11 sm:w-12 sm:h-12 text-[14px]'
+          )}
+          aria-hidden="true"
+        >
+          {initials}
+        </div>
+
+        {/* Main Content */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2 mb-2">
-            <div className="flex-1 min-w-0">
-              <h3 className="font-display text-heading-md text-text-parchment truncate pr-2">
-                {job.title}
-              </h3>
-              <p className="text-body text-muted-sage truncate mt-0.5">{job.company}</p>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              {fulfilled ? (
-                <span
-                  className="inline-flex items-center rounded-full px-3 py-0.5 text-xs font-semibold text-white whitespace-nowrap"
-                  style={{ background: 'linear-gradient(90deg, #5A3B8C 0%, #8B7CC7 100%)' }}
-                >
-                  Filled
-                </span>
-              ) : (
-                <>
-                  {isFitLoading ? (
-                    <span
-                      className="inline-flex h-6 w-20 animate-pulse rounded-full bg-[#5A3B8C]/40"
-                      aria-label="Calculating AI fit"
-                    />
-                  ) : (
-                    <span
-                      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold text-white whitespace-nowrap"
-                      style={{ backgroundColor: '#2A1E4D', border: '1px solid #8B7CC7' }}
-                    >
-                      <Sparkles className="h-3 w-3 text-[#8B7CC7]" aria-hidden="true" />
-                      <span className="font-mono tabular-nums">Fit {resolvedFit.fitScore}%</span>
-                      {resolvedFit.source === 'ai' && (
-                        <span
-                          className="rounded px-1 text-[0.625rem] font-bold uppercase text-white"
-                          style={{ backgroundColor: '#5A3B8C' }}
-                        >
-                          AI
-                        </span>
-                      )}
-                    </span>
-                  )}
-                  <Badge
-                    variant={ghostRiskColors[job.ghostRiskLevel]}
-                    dot
-                    className="whitespace-nowrap"
+          {/* Top Row: Title + Company + Save */}
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-display text-[16px] sm:text-[17px] font-semibold text-[var(--color-ink)] leading-snug group-hover:text-[var(--color-primary)] transition-colors">
+                  <Link
+                    href={`/jobs/${job.slug}`}
+                    onClick={(e) => {
+                      if (!fulfilled && onViewDetails) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onViewDetails(job);
+                      } else {
+                        e.stopPropagation();
+                      }
+                    }}
+                    className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] rounded"
                   >
-                    {job.ghostRiskLevel === 'verified' ? 'Verified Fresh' : job.ghostRiskLevel === 'likely' ? 'Likely Active' : 'Stale Warning'}
-                  </Badge>
-                </>
-              )}
-              {job.salaryRange && (
-                <Badge variant="success" dot className="whitespace-nowrap font-mono tabular-nums">
-                  ₹{Math.round(job.salaryRange.min / 100000)}L–{Math.round(job.salaryRange.max / 100000)}L
-                </Badge>
-              )}
+                    {job.title}
+                  </Link>
+                </h3>
+                {fulfilled && (
+                  <span className="inline-flex items-center rounded-full bg-[var(--color-danger-soft)] border border-[var(--color-danger-border)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-danger)]">
+                    Closed
+                  </span>
+                )}
+              </div>
+              <p className="text-[14px] font-medium text-[var(--color-ink-secondary)] mt-0.5 truncate">
+                {job.company}
+              </p>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <Badge variant="moss" className="gap-1.5">
-              {renderWorkModeIcon(job.workMode)}
-              {getWorkModeLabel(job.workMode)}
-            </Badge>
-            <Badge variant="outline">{getExperienceLabel(job.experienceLevel)}</Badge>
-            {job.isRemoteIndia && (
-              <Badge variant="info" className="gap-1.5">
-                <MapPin className="h-3 w-3" aria-hidden="true" />
-                Remote India
-              </Badge>
-            )}
-            {uniqueSpecializations.map((spec, index) => (
-              <Badge key={`${spec}-${index}`} variant="outline">{getSpecializationLabel(spec)}</Badge>
-            ))}
-          </div>
-
-          <p className="text-body-sm text-text-parchment/80 clamp-2 mb-3">
-            {job.description}
-          </p>
-
-          {!fulfilled && (
-            <div
-              className="mb-3 rounded-lg border px-3 py-1.5 text-xs flex items-center gap-2"
-              style={{ backgroundColor: '#2A1E4D', borderColor: '#3A3A52', color: '#C9C2E3' }}
-            >
-              {isFitLoading ? (
-                <div className="h-3.5 w-3/4 animate-pulse rounded bg-[#5A3B8C]/40" />
-              ) : (
-                <>
-                  {resolvedFit.source === 'ai' && (
-                    <span
-                      className="rounded px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase text-white shrink-0"
-                      style={{ backgroundColor: '#5A3B8C' }}
-                    >
-                      AI
-                    </span>
+            {/* Save Button (44x44px touch target) */}
+            {onSave && (
+              <button
+                type="button"
+                onClick={handleSave}
+                aria-label={isSaved ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
+                aria-pressed={isSaved}
+                className={cn(
+                  'shrink-0 inline-flex items-center justify-center w-11 h-11 -mt-1.5 -mr-1.5 rounded-[8px] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]',
+                  isSaved
+                    ? 'text-[var(--color-primary)] bg-[var(--color-primary-soft)]'
+                    : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
+                )}
+              >
+                <Bookmark
+                  key={popKey}
+                  className={cn(
+                    'h-[18px] w-[18px]',
+                    isSaved && 'fill-current',
+                    popKey > 0 && 'animate-save-pop'
                   )}
-                  <span className="truncate">{resolvedFit.reason}</span>
-                </>
+                  aria-hidden="true"
+                />
+              </button>
+            )}
+          </div>
+
+          {/* Scan Strip: Location + Work mode + Experience + Salary */}
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px]">
+            <span className="inline-flex items-center gap-1.5 text-[var(--color-ink)] font-medium">
+              {renderWorkModeIcon(job.workMode)}
+              <span>
+                {job.location}
+                {job.workMode ? ` · ${getWorkModeLabel(job.workMode)}` : ''}
+              </span>
+            </span>
+
+            <span
+              className={cn(
+                'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold border',
+                isFresherFriendly
+                  ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent-ink)] border-[#F2D9A6]'
+                  : 'bg-[var(--color-surface-muted)] text-[var(--color-ink)] border-[var(--color-border)]'
               )}
+            >
+              <Briefcase className="h-3 w-3 shrink-0" aria-hidden="true" />
+              {getExperienceLabel(job.experienceLevel)}
+            </span>
+
+            <span
+              className={cn(
+                'inline-flex items-center text-[13px] font-semibold tabular-nums',
+                salary.isDisclosed
+                  ? 'text-[var(--color-ink)] bg-[var(--color-primary-soft)] border border-[#C8E2DC] rounded-full px-2.5 py-0.5'
+                  : 'text-[var(--color-ink-secondary)] font-medium'
+              )}
+            >
+              {salary.label}
+            </span>
+          </div>
+
+          {/* Skills (max 3 for quick scan) */}
+          {!compact && job.techStack && job.techStack.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {Array.from(new Set(job.techStack.map((t) => t.trim()).filter(Boolean)))
+                .slice(0, 4)
+                .map((tech) => (
+                  <span
+                    key={tech}
+                    className="inline-flex items-center rounded-[6px] bg-[var(--color-bg)] border border-[var(--color-border)] px-2 py-0.5 text-[12px] font-medium text-[var(--color-ink-secondary)]"
+                  >
+                    {tech}
+                  </span>
+                ))}
             </div>
           )}
 
-          <div className="flex flex-wrap gap-1.5 mb-3" role="list" aria-label="Tech stack">
-            {uniqueTechStack.slice(0, 6).map((tech) => (
-              <Badge key={tech} variant="outline" size="sm" className="font-mono">
-                {tech}
-              </Badge>
-            ))}
-            {uniqueTechStack.length > 6 && (
-              <Badge variant="outline" size="sm" className="text-muted-sage">
-                +{uniqueTechStack.length - 6} more
-              </Badge>
-            )}
-          </div>
+          {/* Footer Row: Source + Posted + Single Clear Apply Action */}
+          <div className="mt-3.5 pt-3 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--color-ink-secondary)]">
+              <span className="inline-flex items-center gap-1 font-medium text-[var(--color-ink)]">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-primary)] shrink-0" aria-hidden="true" />
+                Company career page
+              </span>
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Posted {formatRelativeTime(job.postedAt)}
+              </span>
+            </div>
 
-          <div className="flex items-center justify-between text-caption text-muted-sage">
-            <span className="flex items-center gap-1.5 font-mono tabular-nums">
-              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-              {formatRelativeTime(job.postedAt)}
-            </span>
-            <span className="flex items-center gap-1.5 font-mono">
-              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-              {job.location}
-            </span>
-            <span className="flex items-center gap-1.5 font-mono">
-              <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-              {job.sourceBoard}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-col items-end gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => onSave?.(job)}
-            aria-label={isSaved ? 'Remove from saved' : 'Save job'}
-            leftIcon={<Bookmark className={cn('h-4 w-4', isSaved && 'fill-current text-blue-400')} />}
-            className={cn(
-              'transition-colors',
-              isSaved ? 'text-blue-300 border-[#2F6BFF]/45 bg-[#2F6BFF]/15' : 'text-white'
-            )}
-          >
-            {isSaved ? 'Saved' : 'Save'}
-          </Button>
-
-          <div className="flex items-center gap-1.5">
-            <Button
-              variant="secondary"
-              size="sm"
-              leftIcon={<Zap className="h-4 w-4" />}
-              onClick={() => onQuickMatch?.(job)}
-              className="hidden sm:inline-flex whitespace-nowrap"
-            >
-              Quick Match
-            </Button>
-            <ShimmerButton
-              size="sm"
-              onClick={openJobFulfilledOrDetails}
-              leftIcon={<ExternalLink className="h-4 w-4" />}
-              className="hidden sm:inline-flex whitespace-nowrap"
-            >
-              View Details
-            </ShimmerButton>
-            <ShimmerButton
-              size="sm"
-              onClick={openJobFulfilledOrDetails}
-              leftIcon={<ExternalLink className="h-4 w-4" />}
-              className="sm:hidden w-full whitespace-nowrap"
-            >
-              View Details
-            </ShimmerButton>
+            <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+              {fulfilled ? (
+                <Link
+                  href={`/jobs/${job.slug}`}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 rounded-[8px] text-[13px] font-medium border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:border-[var(--color-primary)] transition-colors"
+                >
+                  View similar jobs
+                </Link>
+              ) : (
+                <a
+                  href={job.applyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 rounded-[8px] text-[13px] font-semibold bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2"
+                >
+                  <span>Apply</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </div>
-    </SpotlightGlassCard>
+    </article>
   );
 }
 
 export function JobCardSkeleton({ compact = false }: { compact?: boolean }) {
   return (
-    <GlassCard variant="default" padding={compact ? 'sm' : 'md'} className="animate-pulse">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex-1">
-          <div className="flex items-start justify-between gap-2 mb-2">
-            <div>
-              <div className="h-6 w-3/4 bg-surface-lichen rounded" />
-              <div className="h-4 w-1/2 bg-surface-lichen rounded mt-1" />
+    <div
+      className={cn(
+        'rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)]',
+        compact ? 'p-4' : 'p-4 sm:p-5'
+      )}
+      aria-hidden="true"
+    >
+      <div className="flex items-start gap-3.5 sm:gap-4">
+        <div className="skeleton w-11 h-11 sm:w-12 sm:h-12 rounded-[10px] shrink-0" />
+        <div className="flex-1 min-w-0 space-y-2.5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-2 flex-1">
+              <div className="skeleton h-5 w-3/5 max-w-[260px]" />
+              <div className="skeleton h-4 w-2/5 max-w-[160px]" />
             </div>
-            <div className="h-5 w-24 bg-surface-lichen rounded-full shrink-0" />
+            <div className="skeleton w-9 h-9 rounded-[8px] shrink-0" />
           </div>
-          <div className="flex flex-wrap gap-2 mb-3">
-            <div className="h-5 w-20 bg-surface-lichen rounded-full" />
-            <div className="h-5 w-24 bg-surface-lichen rounded-full" />
-            <div className="h-5 w-20 bg-surface-lichen rounded-full" />
+          <div className="flex flex-wrap gap-2">
+            <div className="skeleton h-6 w-32 rounded-full" />
+            <div className="skeleton h-6 w-24 rounded-full" />
+            <div className="skeleton h-6 w-28 rounded-full" />
           </div>
-          <div className="h-4 w-full bg-surface-lichen rounded mb-2" />
-          <div className="h-4 w-5/6 bg-surface-lichen rounded mb-2" />
-          <div className="flex flex-wrap gap-1.5 mb-3">
-            <div className="h-5 w-16 bg-surface-lichen rounded-full" />
-            <div className="h-5 w-20 bg-surface-lichen rounded-full" />
-            <div className="h-5 w-16 bg-surface-lichen rounded-full" />
-            <div className="h-5 w-20 bg-surface-lichen rounded-full" />
-            <div className="h-5 w-16 bg-surface-lichen rounded-full" />
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="h-4 w-28 bg-surface-lichen rounded" />
-            <div className="h-4 w-24 bg-surface-lichen rounded" />
-            <div className="h-4 w-28 bg-surface-lichen rounded" />
-          </div>
-        </div>
-        <div className="flex flex-col items-end gap-2 shrink-0">
-          <div className="h-10 w-10 bg-surface-lichen rounded-lg" />
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-24 bg-surface-lichen rounded-lg" />
-            <div className="h-8 w-20 bg-surface-lichen rounded-lg" />
+          <div className="pt-3 mt-1 border-t border-[var(--color-border)] flex items-center justify-between gap-3">
+            <div className="skeleton h-4 w-44" />
+            <div className="skeleton h-9 w-24 rounded-[8px]" />
           </div>
         </div>
       </div>
-    </GlassCard>
+    </div>
   );
 }

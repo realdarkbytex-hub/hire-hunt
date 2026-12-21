@@ -17,7 +17,7 @@ export default async function SignInRoutePage() {
   };
 
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#0E0E0E]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[var(--color-bg)]" />}>
       <SignInClient oauthEnabled={oauthEnabled} />
     </Suspense>
   );

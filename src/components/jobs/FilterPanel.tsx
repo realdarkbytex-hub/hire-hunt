@@ -1,14 +1,17 @@
 'use client';
 
-import { JobFilters, SPECIALIZATION_OPTIONS, EXPERIENCE_OPTIONS, FRESHNESS_OPTIONS, GHOST_RISK_OPTIONS, WORK_MODE_OPTIONS, POPULAR_TECH_STACK } from '@/types/job';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Badge } from '@/components/ui/Badge';
-import { cn, debounce } from '@/lib/utils';
-import { X, ChevronDown, ChevronUp, Filter, SlidersHorizontal, Check, Loader2, Search } from 'lucide-react';
 import { useState, useCallback, useMemo, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { GlassCard } from '@/components/ui/ShineEffects';
+import {
+  JobFilters,
+  SPECIALIZATION_OPTIONS,
+  EXPERIENCE_OPTIONS,
+  FRESHNESS_OPTIONS,
+  WORK_MODE_OPTIONS,
+  POPULAR_TECH_STACK,
+} from '@/types/job';
+import { cn } from '@/lib/utils';
+import { X, ChevronDown, SlidersHorizontal, Search, GraduationCap } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 
 interface FilterPanelProps {
   filters: JobFilters;
@@ -23,51 +26,102 @@ interface FilterPanelProps {
   mode?: 'desktop' | 'mobile';
 }
 
-function MultiSelectFilter({
+function FilterSection({
+  title,
+  expanded,
+  onToggle,
+  children,
+}: {
+  title: string;
+  expanded: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="border-t border-[var(--color-border)] pt-4 first:border-t-0 first:pt-0">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        className="flex items-center justify-between w-full text-left py-1 text-[14px] font-display font-semibold text-[var(--color-ink)] hover:text-[var(--color-primary)] transition-colors cursor-pointer"
+      >
+        <span>{title}</span>
+        <ChevronDown
+          className={cn(
+            'h-4 w-4 text-[var(--color-ink-secondary)] transition-transform duration-150',
+            expanded && 'rotate-180'
+          )}
+          aria-hidden="true"
+        />
+      </button>
+      {expanded && <div className="mt-2.5 animate-fade-in">{children}</div>}
+    </div>
+  );
+}
+
+function CheckboxList({
   options,
   selected,
   onToggle,
   searchable = false,
+  searchPlaceholder = 'Filter options...',
 }: {
   options: Array<{ value: string; label: string }>;
   selected: string[];
   onToggle: (value: string) => void;
   searchable?: boolean;
+  searchPlaceholder?: string;
 }) {
-  const [search, setSearch] = useState('');
-  const filteredOptions = searchable
-    ? options.filter(o => o.label.toLowerCase().includes(search.toLowerCase()))
+  const [query, setQuery] = useState('');
+  const filtered = searchable
+    ? options.filter((o) => o.label.toLowerCase().includes(query.toLowerCase()))
     : options;
 
   return (
     <div className="space-y-2">
       {searchable && (
-        <Input
-          placeholder="Search..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          leftIcon={<Search className="h-4 w-4" />}
-          className="max-w-xs"
-        />
+        <div className="relative">
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--color-ink-secondary)] pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={searchPlaceholder}
+            className="w-full min-h-[38px] rounded-[8px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] pl-8 pr-3 py-1.5 text-[13px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-soft)]"
+          />
+        </div>
       )}
-      <div className="max-h-48 overflow-y-auto space-y-1.5 custom-scrollbar">
-        {filteredOptions.map(option => (
-          <label
-            key={option.value}
-            className="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-surface-lichen/50 transition-colors"
-          >
-            <input
-              type="checkbox"
-              checked={selected.includes(option.value)}
-              onChange={() => onToggle(option.value)}
-              className="w-4 h-4 rounded border-accent-moss/30 bg-surface-lichen text-text-parchment focus:ring-2 focus:ring-text-parchment/20 accent-text-parchment transition-transform hover:scale-105"
-            />
-            <span className="text-body-sm text-text-parchment">{option.label}</span>
-            {selected.includes(option.value) && (
-              <Check className="h-4 w-4 text-text-parchment ml-auto" />
-            )}
-          </label>
-        ))}
+      <div className={cn('space-y-1', searchable && 'max-h-44 overflow-y-auto custom-scrollbar pr-1')}>
+        {filtered.map((option) => {
+          const checked = selected.includes(option.value);
+          return (
+            <label
+              key={option.value}
+              className="flex items-center gap-2.5 min-h-[38px] px-2 rounded-[8px] cursor-pointer hover:bg-[var(--color-bg)] transition-colors select-none"
+            >
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={() => onToggle(option.value)}
+                className="h-4 w-4 rounded border-[var(--color-border-strong)] accent-[#0E6B5C] cursor-pointer shrink-0"
+              />
+              <span
+                className={cn(
+                  'text-[13px] leading-snug',
+                  checked ? 'font-semibold text-[var(--color-ink)]' : 'text-[var(--color-ink-secondary)]'
+                )}
+              >
+                {option.label}
+              </span>
+            </label>
+          );
+        })}
+        {filtered.length === 0 && (
+          <p className="text-[12px] text-[var(--color-ink-secondary)] px-2 py-2">No matches</p>
+        )}
       </div>
     </div>
   );
@@ -78,671 +132,309 @@ export function FilterPanel({
   onFiltersChange,
   onClose,
   jobCount,
-  isLoading = false,
   availableTechStack = POPULAR_TECH_STACK,
   availableLocations = [],
-  availableCompanies = [],
   isOpen = true,
   mode = 'desktop',
 }: FilterPanelProps) {
-  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
-    specialization: true,
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({
     experience: true,
-    freshness: true,
-    ghostRisk: true,
     workMode: true,
-    location: false,
+    specialization: true,
+    posted: true,
+    location: true,
     techStack: false,
-    company: false,
   });
 
-  const [searchText, setSearchText] = useState('');
-  const [localFilters, setLocalFilters] = useState<JobFilters>(filters);
+  useEffect(() => {
+    if (mode !== 'mobile' || !isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mode, isOpen, onClose]);
 
-  // Debounced filter update
-  const debouncedUpdate = useMemo(
-    () => debounce((newFilters: JobFilters) => {
-      onFiltersChange(newFilters);
-    }, 300),
-    [onFiltersChange]
+  const toggleSection = (key: string) => {
+    setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const toggleArrayFilter = useCallback(
+    <K extends 'specialization' | 'experienceLevel' | 'workMode' | 'location' | 'techStack'>(
+      key: K,
+      value: string
+    ) => {
+      const current = (filters[key] as string[] | undefined) || [];
+      const next = current.includes(value)
+        ? current.filter((v) => v !== value)
+        : [...current, value];
+      onFiltersChange({ ...filters, [key]: next.length > 0 ? next : undefined });
+    },
+    [filters, onFiltersChange]
   );
 
-  // Update local filters when props change
-  useEffect(() => {
-    setLocalFilters(filters);
+  const isFresherFriendly = useMemo(() => {
+    const exp = filters.experienceLevel || [];
+    return exp.includes('fresher') || exp.includes('internship');
+  }, [filters.experienceLevel]);
+
+  const toggleFresherFriendly = useCallback(() => {
+    if (isFresherFriendly) {
+      const rest = (filters.experienceLevel || []).filter(
+        (v) => v !== 'fresher' && v !== 'internship'
+      );
+      onFiltersChange({
+        ...filters,
+        experienceLevel: rest.length > 0 ? rest : undefined,
+      });
+    } else {
+      onFiltersChange({
+        ...filters,
+        experienceLevel: ['fresher', 'internship'],
+      });
+    }
+  }, [filters, isFresherFriendly, onFiltersChange]);
+
+  const activeCount = useMemo(() => {
+    let count = 0;
+    if (filters.experienceLevel?.length) count += filters.experienceLevel.length;
+    if (filters.workMode?.length) count += filters.workMode.length;
+    if (filters.specialization?.length) count += filters.specialization.length;
+    if (filters.location?.length) count += filters.location.length;
+    if (filters.techStack?.length) count += filters.techStack.length;
+    if (filters.postedWithin) count += 1;
+    if (filters.ghostRiskLevel?.length) count += filters.ghostRiskLevel.length;
+    return count;
   }, [filters]);
 
-  // Apply filters locally and debounce to parent
-  const updateFilter = useCallback((key: keyof JobFilters, value: unknown) => {
-    const newFilters = { ...localFilters, [key]: value };
-    setLocalFilters(newFilters);
-    debouncedUpdate(newFilters);
-  }, [localFilters, debouncedUpdate]);
+  const clearAll = () => {
+    onFiltersChange(filters.search ? { search: filters.search } : {});
+  };
 
-  const toggleArrayFilter = useCallback((key: keyof JobFilters, value: string) => {
-    const current = (localFilters[key] as string[]) || [];
-    const newValue = current.includes(value)
-      ? current.filter(v => v !== value)
-      : [...current, value];
-    updateFilter(key, newValue);
-  }, [localFilters, updateFilter]);
+  const locationOptions = useMemo(
+    () =>
+      availableLocations
+        .filter(Boolean)
+        .map((loc) => ({ value: loc, label: loc })),
+    [availableLocations]
+  );
 
-  const clearAllFilters = useCallback(() => {
-    const cleared: JobFilters = {};
-    setLocalFilters(cleared);
-    onFiltersChange(cleared);
-  }, [onFiltersChange]);
+  const techOptions = useMemo(
+    () => availableTechStack.map((t) => ({ value: t, label: t })),
+    [availableTechStack]
+  );
 
-  const hasActiveFilters = useMemo(() => {
-    return Object.entries(localFilters).some(([_, value]) => {
-      if (Array.isArray(value)) return value.length > 0;
-      return value !== undefined && value !== null && value !== '';
-    });
-  }, [localFilters]);
-
-  const activeFilterCount = useMemo(() => {
-    let count = 0;
-    for (const [_, value] of Object.entries(localFilters)) {
-      if (Array.isArray(value)) count += value.length;
-      else if (value !== undefined && value !== null && value !== '') count += 1;
-    }
-    return count;
-  }, [localFilters]);
-
-  const isDesktop = mode === 'desktop';
-
-  const renderSection = (title: string, key: string, children: React.ReactNode) => (
-    <motion.div className="border-t border-accent-moss/20 pt-4 first:border-t-0 first:pt-0">
+  const filterBody = (
+    <div className="space-y-4">
+      {/* Fresher-friendly toggle */}
       <button
         type="button"
-        onClick={() => setExpandedSections(prev => ({ ...prev, [key]: !prev[key] }))}
-        className="flex items-center justify-between w-full text-left font-display text-heading-sm text-text-parchment transition-colors hover:text-muted-sage"
-        aria-expanded={expandedSections[key]}
-      >
-        <span>{title}</span>
-        <motion.span
-          className="transition-transform duration-200 ease-out"
-          animate={{ rotate: expandedSections[key] ? 180 : 0 }}
-          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <ChevronDown className="h-5 w-5" />
-        </motion.span>
-      </button>
-      <AnimatePresence>
-        {expandedSections[key] && (
-          <motion.div
-            initial={{ height: 0, opacity: 0, marginTop: 0 }}
-            animate={{ height: 'auto', opacity: 1, marginTop: '1rem' }}
-            exit={{ height: 0, opacity: 0, marginTop: 0 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="overflow-hidden"
-          >
-            <div className="mt-3">{children}</div>
-          </motion.div>
+        onClick={toggleFresherFriendly}
+        aria-pressed={isFresherFriendly}
+        className={cn(
+          'w-full flex items-center justify-between gap-2 min-h-[44px] px-3.5 py-2.5 rounded-[10px] border text-[13px] font-semibold transition-colors cursor-pointer',
+          isFresherFriendly
+            ? 'bg-[var(--color-accent-soft)] border-[#E2B55A] text-[var(--color-accent-ink)]'
+            : 'bg-[var(--color-bg)] border-[var(--color-border-strong)] text-[var(--color-ink)] hover:border-[var(--color-primary)]'
         )}
-      </AnimatePresence>
-    </motion.div>
-  );
-
-  const renderMultiSelect = (
-    options: Array<{ value: string; label: string }>,
-    selected: string[],
-    onToggle: (value: string) => void,
-    searchable = false
-  ) => (
-    <MultiSelectFilter
-      options={options}
-      selected={selected}
-      onToggle={onToggle}
-      searchable={searchable}
-    />
-  );
-
-  const renderChips = (selected: string[], onRemove: (value: string) => void, getLabel: (v: string) => string) => (
-    <div className="flex flex-wrap gap-1.5">
-      {selected.map(value => (
-        <motion.button
-          key={value}
-          onClick={() => onRemove(value)}
-          className="badge-moss gap-1.5 cursor-pointer hover:bg-accent-moss/40 transition-colors"
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
+      >
+        <span className="inline-flex items-center gap-2">
+          <GraduationCap className="h-4 w-4 shrink-0" aria-hidden="true" />
+          Fresher-friendly (0–1 yrs)
+        </span>
+        <span
+          className={cn(
+            'w-9 h-5 rounded-full p-0.5 transition-colors flex items-center',
+            isFresherFriendly ? 'bg-[var(--color-primary)] justify-end' : 'bg-[var(--color-border-strong)] justify-start'
+          )}
+          aria-hidden="true"
         >
-          {getLabel(value)}
-          <X className="h-3 w-3" />
-        </motion.button>
-      ))}
+          <span className="w-4 h-4 rounded-full bg-white shadow-xs" />
+        </span>
+      </button>
+
+      {/* Experience */}
+      <FilterSection
+        title="Experience"
+        expanded={expanded.experience}
+        onToggle={() => toggleSection('experience')}
+      >
+        <CheckboxList
+          options={EXPERIENCE_OPTIONS}
+          selected={filters.experienceLevel || []}
+          onToggle={(v) => toggleArrayFilter('experienceLevel', v)}
+        />
+      </FilterSection>
+
+      {/* Work Mode */}
+      <FilterSection
+        title="Work mode"
+        expanded={expanded.workMode}
+        onToggle={() => toggleSection('workMode')}
+      >
+        <CheckboxList
+          options={WORK_MODE_OPTIONS}
+          selected={filters.workMode || []}
+          onToggle={(v) => toggleArrayFilter('workMode', v)}
+        />
+      </FilterSection>
+
+      {/* Category / Specialization */}
+      <FilterSection
+        title="Category"
+        expanded={expanded.specialization}
+        onToggle={() => toggleSection('specialization')}
+      >
+        <CheckboxList
+          options={SPECIALIZATION_OPTIONS}
+          selected={filters.specialization || []}
+          onToggle={(v) => toggleArrayFilter('specialization', v)}
+        />
+      </FilterSection>
+
+      {/* Posted Date */}
+      <FilterSection
+        title="Date posted"
+        expanded={expanded.posted}
+        onToggle={() => toggleSection('posted')}
+      >
+        <div className="space-y-1">
+          <label className="flex items-center gap-2.5 min-h-[38px] px-2 rounded-[8px] cursor-pointer hover:bg-[var(--color-bg)]">
+            <input
+              type="radio"
+              name={`posted-${mode}`}
+              checked={!filters.postedWithin}
+              onChange={() => onFiltersChange({ ...filters, postedWithin: undefined })}
+              className="h-4 w-4 accent-[#0E6B5C] cursor-pointer"
+            />
+            <span className="text-[13px] text-[var(--color-ink)]">Any time</span>
+          </label>
+          {FRESHNESS_OPTIONS.map((opt) => (
+            <label
+              key={opt.value}
+              className="flex items-center gap-2.5 min-h-[38px] px-2 rounded-[8px] cursor-pointer hover:bg-[var(--color-bg)]"
+            >
+              <input
+                type="radio"
+                name={`posted-${mode}`}
+                checked={filters.postedWithin === opt.value}
+                onChange={() => onFiltersChange({ ...filters, postedWithin: opt.value })}
+                className="h-4 w-4 accent-[#0E6B5C] cursor-pointer"
+              />
+              <span className="text-[13px] text-[var(--color-ink)]">{opt.label}</span>
+            </label>
+          ))}
+        </div>
+      </FilterSection>
+
+      {/* Location */}
+      {locationOptions.length > 0 && (
+        <FilterSection
+          title="Location"
+          expanded={expanded.location}
+          onToggle={() => toggleSection('location')}
+        >
+          <CheckboxList
+            options={locationOptions}
+            selected={filters.location || []}
+            onToggle={(v) => toggleArrayFilter('location', v)}
+            searchable={locationOptions.length > 6}
+            searchPlaceholder="Search city..."
+          />
+        </FilterSection>
+      )}
+
+      {/* Tech Stack */}
+      <FilterSection
+        title="Skills"
+        expanded={expanded.techStack}
+        onToggle={() => toggleSection('techStack')}
+      >
+        <CheckboxList
+          options={techOptions}
+          selected={filters.techStack || []}
+          onToggle={(v) => toggleArrayFilter('techStack', v)}
+          searchable
+          searchPlaceholder="Search skill..."
+        />
+      </FilterSection>
     </div>
   );
 
-  // Mobile drawer
-  if (!isDesktop) {
+  // Mobile Drawer
+  if (mode === 'mobile') {
+    if (!isOpen) return null;
     return (
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            <motion.div
-              className="fixed inset-0 bg-bg-obsidian/60 backdrop-blur-sm z-40 lg:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+      <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filter jobs">
+        <div
+          className="fixed inset-0 bg-[#0B2E29]/50 animate-fade-in"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+        <aside className="fixed inset-y-0 right-0 w-full max-w-sm bg-[var(--color-surface)] border-l border-[var(--color-border)] shadow-[var(--shadow-lg)] flex flex-col">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)]">
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+              <h2 className="font-display text-[16px] font-semibold text-[var(--color-ink)]">
+                Filters {activeCount > 0 ? `(${activeCount})` : ''}
+              </h2>
+            </div>
+            <button
+              type="button"
               onClick={onClose}
-              aria-hidden="true"
-            />
-            <motion.aside
-              className="fixed inset-y-0 right-0 z-50 w-full max-w-md glass-card border-l border-accent-moss/45 shadow-xl lg:hidden"
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              role="dialog"
-              aria-label="Job filters"
-              aria-modal="true"
+              aria-label="Close filters"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-[8px] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] cursor-pointer"
             >
-              {/* Header */}
-              <div className="flex items-center justify-between p-4 border-b border-accent-moss/30 sticky top-0 glass-strong-surface z-10">
-                <div className="flex items-center gap-3">
-                  <SlidersHorizontal className="h-6 w-6 text-text-parchment" />
-                  <h2 className="font-display text-heading-lg text-text-parchment">Filters</h2>
-                  {activeFilterCount > 0 && (
-                    <Badge variant="primary">{activeFilterCount}</Badge>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  {hasActiveFilters && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={clearAllFilters}
-                      className="text-muted-sage hover:text-text-parchment"
-                    >
-                      Clear all
-                    </Button>
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={onClose}
-                    aria-label="Close filters"
-                  >
-                    <X className="h-5 w-5" />
-                  </Button>
-                </div>
-              </div>
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
 
-              {/* Results count */}
-              <div className="p-4 border-b border-accent-moss/30 glass-surface">
-                <div className="flex items-center justify-between">
-                  <p className="text-body-sm text-text-parchment">
-                    <span className="font-mono text-metric text-text-parchment">{jobCount}</span>{' '}
-                    {jobCount === 1 ? 'job' : 'jobs'} found
-                  </p>
-                  {isLoading && (
-                    <Loader2 className="h-5 w-5 animate-spin text-text-parchment" />
-                  )}
-                </div>
-              </div>
+          <div className="flex-1 overflow-y-auto px-5 py-4 custom-scrollbar">{filterBody}</div>
 
-              {/* Filter sections */}
-              <div className="p-4 overflow-y-auto max-h-[calc(100vh-200px)] custom-scrollbar">
-                <div className="space-y-0">
-                  {/* Search */}
-                  <div className="border-t border-accent-moss/20 pt-4 first:border-t-0 first:pt-0">
-                    <label htmlFor="filter-search" className="label">Keywords</label>
-                    <Input
-                      id="filter-search"
-                      placeholder="Role, company, skill, location..."
-                      value={searchText}
-                      onChange={e => {
-                        setSearchText(e.target.value);
-                        updateFilter('search', e.target.value || undefined);
-                      }}
-                      leftIcon={<Search className="h-4 w-4" />}
-                    />
-                  </div>
-
-                  {/* Specialization */}
-                  {renderSection(
-                    'Specialization',
-                    'specialization',
-                    renderMultiSelect(
-                      SPECIALIZATION_OPTIONS.map(o => ({ value: o.value, label: o.label })),
-                      localFilters.specialization || [],
-                      v => toggleArrayFilter('specialization', v)
-                    )
-                  )}
-
-                  {/* Experience Level */}
-                  {renderSection(
-                    'Experience Level',
-                    'experience',
-                    renderMultiSelect(
-                      EXPERIENCE_OPTIONS.map(o => ({ value: o.value, label: o.label })),
-                      localFilters.experienceLevel || [],
-                      v => toggleArrayFilter('experienceLevel', v)
-                    )
-                  )}
-
-                  {/* Posted Within */}
-                  {renderSection(
-                    'Posted Within',
-                    'freshness',
-                    <div className="space-y-2">
-                      {FRESHNESS_OPTIONS.map(option => (
-                        <label
-                          key={option.value}
-                          className="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-surface-lichen/50 transition-colors"
-                        >
-                          <input
-                            type="radio"
-                            name="freshness"
-                            checked={localFilters.postedWithin === option.value}
-                            onChange={() => updateFilter('postedWithin', option.value)}
-                            className="w-4 h-4 rounded border-accent-moss/30 bg-surface-lichen text-text-parchment focus:ring-2 focus:ring-text-parchment/20 accent-text-parchment"
-                          />
-                          <span className="text-body-sm text-text-parchment">{option.label}</span>
-                        </label>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Posting Reality / Ghost Risk */}
-                  {renderSection(
-                    'Posting Reality',
-                    'ghostRisk',
-                    <div className="space-y-2">
-                      {GHOST_RISK_OPTIONS.map(option => (
-                        <label
-                          key={option.value}
-                          className="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-surface-lichen/50 transition-colors"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={(localFilters.ghostRiskLevel || []).includes(option.value)}
-                            onChange={() => toggleArrayFilter('ghostRiskLevel', option.value)}
-                            className="w-4 h-4 rounded border-accent-moss/30 bg-surface-lichen text-text-parchment focus:ring-2 focus:ring-text-parchment/20 accent-text-parchment"
-                          />
-                          <Badge variant="outline" size="sm" className="shrink-0">
-                            <span className="w-2 h-2 rounded-full mr-1.5" style={{ backgroundColor: option.color === 'green' ? '#22c55e' : option.color === 'yellow' ? '#eab308' : '#ef4444' }} />
-                            {option.label}
-                          </Badge>
-                        </label>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Work Mode */}
-                  {renderSection(
-                    'Work Mode',
-                    'workMode',
-                    renderMultiSelect(
-                      WORK_MODE_OPTIONS.map(o => ({ value: o.value, label: o.label })),
-                      localFilters.workMode || [],
-                      v => toggleArrayFilter('workMode', v)
-                    )
-                  )}
-
-                  {/* Location */}
-                  {renderSection(
-                    'Location',
-                    'location',
-                    <div className="space-y-2">
-                      <Input
-                        placeholder="Search locations..."
-                        value={searchText}
-                        onChange={e => setSearchText(e.target.value)}
-                        leftIcon={<Search className="h-4 w-4" />}
-                      />
-                      <div className="max-h-48 overflow-y-auto space-y-1.5 custom-scrollbar">
-                        {availableLocations.filter(l => l.toLowerCase().includes(searchText.toLowerCase())).map(location => (
-                          <label
-                            key={location}
-                            className="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-surface-lichen/50 transition-colors"
-                          >
-                            <input
-                              type="checkbox"
-                              checked={(localFilters.location || []).includes(location)}
-                              onChange={() => toggleArrayFilter('location', location)}
-                              className="w-4 h-4 rounded border-accent-moss/30 bg-surface-lichen text-text-parchment focus:ring-2 focus:ring-text-parchment/20 accent-text-parchment"
-                            />
-                            <span className="text-body-sm text-text-parchment">{location}</span>
-                            {(localFilters.location || []).includes(location) && (
-                              <Check className="h-4 w-4 text-text-parchment ml-auto" />
-                            )}
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Tech Stack */}
-                  {renderSection(
-                    'Tech Stack',
-                    'techStack',
-                    renderMultiSelect(
-                      availableTechStack.map(t => ({ value: t, label: t })),
-                      localFilters.techStack || [],
-                      v => toggleArrayFilter('techStack', v),
-                      true
-                    )
-                  )}
-
-                  {/* Company Type */}
-                  {renderSection(
-                    'Company Type',
-                    'company',
-                    renderMultiSelect(
-                      [
-                        { value: 'product', label: 'Product Company' },
-                        { value: 'startup', label: 'Startup' },
-                        { value: 'enterprise', label: 'Enterprise' },
-                        { value: 'service', label: 'Service Company' },
-                      ],
-                      localFilters.companyType || [],
-                      v => toggleArrayFilter('companyType', v)
-                    )
-                  )}
-                </div>
-              </div>
-
-              {/* Active filters summary */}
-              {hasActiveFilters && (
-                <div className="p-4 border-t border-accent-moss/30 sticky bottom-0 bg-surface-pine/95 backdrop-blur-sm">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-display text-heading-sm text-text-parchment">Active Filters</h3>
-                    <Button variant="ghost" size="sm" onClick={clearAllFilters} className="text-muted-sage hover:text-text-parchment">
-                      Clear all
-                    </Button>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {Object.entries(localFilters).map(([key, value]) => {
-                      if (Array.isArray(value)) {
-                        return value.map(v => (
-                          <motion.button
-                            key={`${key}-${v}`}
-                            onClick={() => toggleArrayFilter(key as keyof JobFilters, v)}
-                            className="badge-moss gap-1.5 cursor-pointer hover:bg-accent-moss/40 transition-colors"
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
-                          >
-                            {v}
-                            <X className="h-3 w-3" />
-                          </motion.button>
-                        ));
-                      }
-                      if (value !== undefined && value !== null && value !== '') {
-                        return (
-                          <motion.button
-                            key={key}
-                            onClick={() => updateFilter(key as keyof JobFilters, undefined)}
-                            className="badge-moss gap-1.5 cursor-pointer hover:bg-accent-moss/40 transition-colors"
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
-                          >
-                            {String(value)}
-                            <X className="h-3 w-3" />
-                          </motion.button>
-                        );
-                      }
-                      return null;
-                    })}
-                  </div>
-                </div>
-              )}
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+          <div className="p-4 border-t border-[var(--color-border)] bg-[var(--color-surface)] flex items-center gap-3">
+            {activeCount > 0 && (
+              <Button variant="secondary" onClick={clearAll} className="shrink-0">
+                Clear
+              </Button>
+            )}
+            <Button variant="primary" fullWidth onClick={onClose}>
+              Show {jobCount} {jobCount === 1 ? 'role' : 'roles'}
+            </Button>
+          </div>
+        </aside>
+      </div>
     );
   }
 
-  // Desktop sidebar
+  // Desktop Sidebar
   return (
-    <GlassCard
-      variant="default"
-      className="lg:sticky lg:top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-2xl p-4 lg:p-6 custom-scrollbar"
-      role="complementary"
+    <aside
       aria-label="Job filters"
+      className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sticky top-20"
     >
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6 pb-4 border-b border-accent-moss/20">
-        <div className="flex items-center gap-3">
-          <SlidersHorizontal className="h-6 w-6 text-text-parchment" />
-          <h2 className="font-display text-heading-lg text-text-parchment">Filters</h2>
-          {activeFilterCount > 0 && (
-            <Badge variant="primary">{activeFilterCount}</Badge>
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <SlidersHorizontal className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+          <h2 className="font-display text-[15px] font-semibold text-[var(--color-ink)]">
+            Filters
+          </h2>
+          {activeCount > 0 && (
+            <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--color-primary)] text-white text-[11px] font-semibold tabular-nums">
+              {activeCount}
+            </span>
           )}
         </div>
-        {hasActiveFilters && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={clearAllFilters}
-            className="text-muted-sage hover:text-text-parchment"
+        {activeCount > 0 && (
+          <button
+            type="button"
+            onClick={clearAll}
+            className="text-[12px] font-semibold text-[var(--color-primary)] hover:underline cursor-pointer"
           >
             Clear all
-          </Button>
+          </button>
         )}
       </div>
-
-      {/* Results count */}
-      <div className="mb-6 pb-4 border-b border-accent-moss/20">
-        <div className="flex items-center justify-between">
-          <p className="text-body-sm text-text-parchment">
-            <span className="font-mono text-metric text-text-parchment">{jobCount}</span>{' '}
-            {jobCount === 1 ? 'job' : 'jobs'} found
-          </p>
-          {isLoading && (
-            <Loader2 className="h-5 w-5 animate-spin text-text-parchment" />
-          )}
-        </div>
-      </div>
-
-      {/* Filter sections */}
-      <div className="space-y-0">
-        {/* Search */}
-        <div className="mb-6">
-          <label htmlFor="filter-search" className="label">Keywords</label>
-          <Input
-            id="filter-search"
-            placeholder="Role, company, skill, location..."
-            value={searchText}
-            onChange={e => {
-              setSearchText(e.target.value);
-              updateFilter('search', e.target.value || undefined);
-            }}
-            leftIcon={<Search className="h-4 w-4" />}
-          />
-        </div>
-
-        {/* Specialization */}
-        {renderSection(
-          'Specialization',
-          'specialization',
-          renderMultiSelect(
-            SPECIALIZATION_OPTIONS.map(o => ({ value: o.value, label: o.label })),
-            localFilters.specialization || [],
-            v => toggleArrayFilter('specialization', v)
-          )
-        )}
-
-        {/* Experience Level */}
-        {renderSection(
-          'Experience Level',
-          'experience',
-          renderMultiSelect(
-            EXPERIENCE_OPTIONS.map(o => ({ value: o.value, label: o.label })),
-            localFilters.experienceLevel || [],
-            v => toggleArrayFilter('experienceLevel', v)
-          )
-        )}
-
-        {/* Posted Within */}
-        {renderSection(
-          'Posted Within',
-          'freshness',
-          <div className="space-y-2">
-            {FRESHNESS_OPTIONS.map(option => (
-              <label
-                key={option.value}
-                className="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-surface-lichen/50 transition-colors"
-              >
-                <input
-                  type="radio"
-                  name="freshness"
-                  checked={localFilters.postedWithin === option.value}
-                  onChange={() => updateFilter('postedWithin', option.value)}
-                  className="w-4 h-4 rounded border-accent-moss/30 bg-surface-lichen text-text-parchment focus:ring-2 focus:ring-text-parchment/20 accent-text-parchment"
-                />
-                <span className="text-body-sm text-text-parchment">{option.label}</span>
-              </label>
-            ))}
-          </div>
-        )}
-
-        {/* Posting Reality / Ghost Risk */}
-        {renderSection(
-          'Posting Reality',
-          'ghostRisk',
-          <div className="space-y-2">
-            {GHOST_RISK_OPTIONS.map(option => (
-              <label
-                key={option.value}
-                className="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-surface-lichen/50 transition-colors"
-              >
-                <input
-                  type="checkbox"
-                  checked={(localFilters.ghostRiskLevel || []).includes(option.value)}
-                  onChange={() => toggleArrayFilter('ghostRiskLevel', option.value)}
-                  className="w-4 h-4 rounded border-accent-moss/30 bg-surface-lichen text-text-parchment focus:ring-2 focus:ring-text-parchment/20 accent-text-parchment"
-                />
-                <Badge variant="outline" size="sm" className="shrink-0">
-                  <span className="w-2 h-2 rounded-full mr-1.5" style={{ backgroundColor: option.color === 'green' ? '#22c55e' : option.color === 'yellow' ? '#eab308' : '#ef4444' }} />
-                  {option.label}
-                </Badge>
-              </label>
-            ))}
-          </div>
-        )}
-
-        {/* Work Mode */}
-        {renderSection(
-          'Work Mode',
-          'workMode',
-          renderMultiSelect(
-            WORK_MODE_OPTIONS.map(o => ({ value: o.value, label: o.label })),
-            localFilters.workMode || [],
-            v => toggleArrayFilter('workMode', v)
-          )
-        )}
-
-        {/* Location */}
-        {renderSection(
-          'Location',
-          'location',
-          <div className="space-y-2">
-            <Input
-              placeholder="Search locations..."
-              value={searchText}
-              onChange={e => setSearchText(e.target.value)}
-              leftIcon={<Search className="h-4 w-4" />}
-            />
-            <div className="max-h-48 overflow-y-auto space-y-1.5 custom-scrollbar">
-              {availableLocations.filter(l => l.toLowerCase().includes(searchText.toLowerCase())).map(location => (
-                <label
-                  key={location}
-                  className="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-surface-lichen/50 transition-colors"
-                >
-                  <input
-                    type="checkbox"
-                    checked={(localFilters.location || []).includes(location)}
-                    onChange={() => toggleArrayFilter('location', location)}
-                    className="w-4 h-4 rounded border-accent-moss/30 bg-surface-lichen text-text-parchment focus:ring-2 focus:ring-text-parchment/20 accent-text-parchment"
-                  />
-                  <span className="text-body-sm text-text-parchment">{location}</span>
-                  {(localFilters.location || []).includes(location) && (
-                    <Check className="h-4 w-4 text-text-parchment ml-auto" />
-                  )}
-                </label>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Tech Stack */}
-        {renderSection(
-          'Tech Stack',
-          'techStack',
-          renderMultiSelect(
-            availableTechStack.map(t => ({ value: t, label: t })),
-            localFilters.techStack || [],
-            v => toggleArrayFilter('techStack', v),
-            true
-          )
-        )}
-
-        {/* Company Type */}
-        {renderSection(
-          'Company Type',
-          'company',
-          renderMultiSelect(
-            [
-              { value: 'product', label: 'Product Company' },
-              { value: 'startup', label: 'Startup' },
-              { value: 'enterprise', label: 'Enterprise' },
-              { value: 'service', label: 'Service Company' },
-            ],
-            localFilters.companyType || [],
-            v => toggleArrayFilter('companyType', v)
-          )
-        )}
-      </div>
-
-      {/* Active filters summary */}
-      {hasActiveFilters && (
-        <div className="mt-6 pt-4 border-t border-accent-moss/20">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display text-heading-sm text-text-parchment">Active Filters</h3>
-            <Button variant="ghost" size="sm" onClick={clearAllFilters} className="text-muted-sage hover:text-text-parchment">
-              Clear all
-            </Button>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {Object.entries(localFilters).map(([key, value]) => {
-              if (Array.isArray(value)) {
-                return value.map(v => (
-                  <motion.button
-                    key={`${key}-${v}`}
-                    onClick={() => toggleArrayFilter(key as keyof JobFilters, v)}
-                    className="badge-moss gap-1.5 cursor-pointer hover:bg-accent-moss/40 transition-colors"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    {v}
-                    <X className="h-3 w-3" />
-                  </motion.button>
-                ));
-              }
-              if (value !== undefined && value !== null && value !== '') {
-                return (
-                  <motion.button
-                    key={key}
-                    onClick={() => updateFilter(key as keyof JobFilters, undefined)}
-                    className="badge-moss gap-1.5 cursor-pointer hover:bg-accent-moss/40 transition-colors"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    {String(value)}
-                    <X className="h-3 w-3" />
-                  </motion.button>
-                );
-              }
-              return null;
-            })}
-          </div>
-        </div>
-      )}
-    </GlassCard>
+      {filterBody}
+    </aside>
   );
 }

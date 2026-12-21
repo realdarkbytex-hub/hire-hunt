@@ -2,113 +2,120 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
-import { Menu, X, Briefcase, Globe, Database, Target, TrendingUp } from 'lucide-react';
-import { Logo } from '@/components/ui/Logo';
-import { GlassNavbar, NavPill } from '@/components/ui/ShineEffects';
-import { UserMenu } from '@/components/auth/UserMenu';
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import { Menu, X } from 'lucide-react';
+import { Logo } from '@/components/ui/Logo';
+import { UserMenu } from '@/components/auth/UserMenu';
+import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Jobs', icon: Briefcase },
-  { href: '/collections', label: 'Collections', icon: Globe },
-  { href: '/industry', label: 'Industry & Growth', icon: TrendingUp },
-  { href: '/pipeline', label: 'Pipeline', icon: Database },
-  { href: '/tracker', label: 'Toolkit', icon: Target },
+  { href: '/', label: 'Jobs' },
+  { href: '/collections', label: 'Collections' },
+  { href: '/industry', label: 'Industry' },
+  { href: '/tracker', label: 'Tracker' },
 ] as const;
 
 export function Header() {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  if (pathname === '/') {
-    return null;
-  }
+  const isRouteActive = (href: string) => {
+    if (href === '/') return pathname === '/' || pathname.startsWith('/jobs');
+    return pathname === href || pathname.startsWith(href + '/');
+  };
 
   return (
-    <>
-      <GlassNavbar aria-label="Main navigation">
-        <div className="container-hh">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo */}
-            <Link href="/" className="flex items-center gap-2 text-text-parchment hover:opacity-80 transition-opacity" aria-label="Hire Hunt Home">
-              <Logo size="md" showText />
-            </Link>
+    <header className="sticky top-0 z-40 w-full bg-[var(--color-dark)] border-b border-[var(--color-dark-border)]">
+      <div className="container-hh">
+        <div className="flex items-center justify-between h-16 gap-4">
+          {/* Logo */}
+          <Link
+            href="/"
+            className="inline-flex items-center min-h-[44px] shrink-0 rounded-[8px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-dark)]"
+            aria-label="HireHunt Home"
+            onClick={() => setIsMobileMenuOpen(false)}
+          >
+            <Logo size="md" showText tone="dark" />
+          </Link>
 
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-1">
-              {NAV_ITEMS.map((item, i) => {
-                const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+            {NAV_ITEMS.map((item) => {
+              const active = isRouteActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex items-center min-h-[40px] px-3.5 rounded-[8px] text-[14px] font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]',
+                    active
+                      ? 'bg-white/14 text-white'
+                      : 'text-[var(--color-dark-muted)] hover:text-white hover:bg-white/10'
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Desktop Right Actions */}
+          <div className="hidden md:flex items-center gap-3 shrink-0">
+            <UserMenu variant="dark" />
+          </div>
+
+          {/* Mobile Menu Toggle */}
+          <button
+            type="button"
+            className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[8px] text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-nav-menu"
+            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          >
+            {isMobileMenuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+
+        {/* Mobile Navigation Drawer */}
+        {isMobileMenuOpen && (
+          <nav
+            id="mobile-nav-menu"
+            aria-label="Mobile navigation"
+            className="md:hidden py-3 border-t border-[var(--color-dark-border)] animate-fade-in"
+          >
+            <div className="flex flex-col gap-1">
+              {NAV_ITEMS.map((item) => {
+                const active = isRouteActive(item.href);
                 return (
-                  <Link key={`${item.href}-${item.label}-${i}`} href={item.href} aria-current={isActive ? 'page' : undefined}>
-                    <NavPill
-                      isActive={isActive}
-                      leftIcon={<item.icon className="h-4 w-4" aria-hidden="true" />}
-                    >
-                      {item.label}
-                    </NavPill>
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={cn(
+                      'flex items-center min-h-[44px] px-3 rounded-[8px] text-[15px] font-medium transition-colors',
+                      active
+                        ? 'bg-white/14 text-white'
+                        : 'text-[var(--color-dark-muted)] hover:text-white hover:bg-white/10'
+                    )}
+                  >
+                    {item.label}
                   </Link>
                 );
               })}
-            </div>
-
-            {/* Desktop CTA - Single minimal action */}
-            <div className="hidden md:flex items-center gap-3 shrink-0">
-              <UserMenu variant="dark" />
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              className="md:hidden p-2 rounded-lg text-muted-sage hover:text-text-parchment hover:bg-surface-lichen/50 transition-colors"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-expanded={isMobileMenuOpen}
-              aria-controls="mobile-menu"
-              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
-            >
-              {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
-          </div>
-
-          {/* Mobile Menu */}
-          {isMobileMenuOpen && (
-            <motion.div
-              id="mobile-menu"
-              className="md:hidden py-4 border-t border-accent-moss/20"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className="flex flex-col gap-2">
-                {NAV_ITEMS.map((item, i) => {
-                  const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
-                  return (
-                    <Link
-                      key={`${item.href}-${item.label}-${i}`}
-                      href={item.href}
-                      className={cn(
-                        'flex items-center gap-3 px-3 py-3 rounded-lg text-body font-medium transition-colors',
-                        isActive
-                          ? 'bg-accent-moss/20 text-text-parchment'
-                          : 'text-muted-sage hover:text-text-parchment hover:bg-surface-lichen/50'
-                      )}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      <item.icon className="h-5 w-5" aria-hidden="true" />
-                      {item.label}
-                    </Link>
-                  );
-                })}
-                <div className="pt-2 border-t border-accent-moss/20 flex flex-col gap-2">
-                  <UserMenu variant="dark" mobile onNavigate={() => setIsMobileMenuOpen(false)} />
-                </div>
+              <div className="pt-3 mt-2 border-t border-[var(--color-dark-border)]">
+                <UserMenu variant="dark" mobile onNavigate={() => setIsMobileMenuOpen(false)} />
               </div>
-            </motion.div>
-          )}
-        </div>
-      </GlassNavbar>
-      <div className="h-16" aria-hidden="true" />
-    </>
+            </div>
+          </nav>
+        )}
+      </div>
+    </header>
   );
 }

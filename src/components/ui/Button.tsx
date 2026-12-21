@@ -29,24 +29,24 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      'inline-flex items-center justify-center gap-2 font-medium leading-none rounded-[10px] transition-all duration-fast ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2F6BFF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E0E0E] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+      'inline-flex items-center justify-center gap-2 font-medium leading-none rounded-[8px] transition-[background-color,color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)] disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer';
 
     const variants = {
       primary:
-        'bg-gradient-to-r from-[#2F6BFF] to-[#5A4CF5] text-white font-medium hover:brightness-110 shadow-[0_6px_20px_rgba(47,107,255,0.28)] btn-primary-text',
+        'bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]',
       secondary:
-        'bg-[#1D1D1D] text-white hover:bg-[#252525] border border-white/10',
+        'bg-[var(--color-surface)] text-[var(--color-ink)] border border-[var(--color-border-strong)] hover:bg-[var(--color-surface-muted)]',
       ghost:
-        'bg-transparent text-[#D4D4D8] hover:text-white hover:bg-[#1D1D1D]',
+        'bg-transparent text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]',
       outline:
-        'border border-white/15 bg-[#151515] text-white hover:bg-[#1D1D1D] hover:border-[#2F6BFF]/50',
+        'border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]',
     };
 
     const sizes = {
-      sm: 'px-3.5 py-2 text-caption',
-      md: 'px-5 py-2.5 text-body-sm',
-      lg: 'px-6 py-3 text-body',
-      icon: 'p-2 rounded-lg',
+      sm: 'min-h-[36px] px-3.5 py-2 text-[13px]',
+      md: 'min-h-[44px] px-4 py-2.5 text-[14px]',
+      lg: 'min-h-[48px] px-6 py-3 text-[15px]',
+      icon: 'min-h-[44px] min-w-[44px] p-2 rounded-[8px]',
     };
 
     return (
@@ -59,7 +59,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {loading && (
           <svg
-            className="animate-spin h-4 w-4"
+            className="animate-spin h-4 w-4 shrink-0"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"
@@ -73,9 +73,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             />
           </svg>
         )}
-        {!loading && leftIcon && <span aria-hidden="true">{leftIcon}</span>}
-        <span>{children}</span>
-        {!loading && rightIcon && <span aria-hidden="true">{rightIcon}</span>}
+        {!loading && leftIcon && <span className="shrink-0" aria-hidden="true">{leftIcon}</span>}
+        {size === 'icon' ? children : <span>{children}</span>}
+        {!loading && rightIcon && <span className="shrink-0" aria-hidden="true">{rightIcon}</span>}
       </button>
     );
   }

@@ -5,7 +5,6 @@ import {
   PrismaClient,
   Specialization,
 } from '@prisma/client';
-import bcrypt from 'bcryptjs';
 import { getCollections, MOCK_JOBS } from '../src/lib/jobs/mock-data';
 import type {
   Collection as DomainCollection,
@@ -40,9 +39,9 @@ const COLLECTION_TYPE_MAP: Record<DomainCollection['type'], CollectionType> = {
 };
 
 async function main() {
-  console.log('Seeding HireHunt PostgreSQL database...');
+  console.log('Seeding HireHunt PostgreSQL database (jobs & collections only)...');
 
-  // 1. Seed 200 mock jobs idempotently
+  // 1. Seed jobs idempotently
   for (const job of MOCK_JOBS) {
     const data = {
       slug: job.slug,
@@ -80,7 +79,7 @@ async function main() {
     });
   }
 
-  // 2. Seed curated collections
+  // 2. Seed curated collections idempotently
   const collections = getCollections();
   for (const coll of collections) {
     const data = {
@@ -104,80 +103,12 @@ async function main() {
     });
   }
 
-  // 3. Seed demo user + profile + sample applications
-  const demoPasswordHash = await bcrypt.hash('HireHuntDemo123!', 10);
-  const demoUser = await prisma.user.upsert({
-    where: { email: 'demo@hirehunt.dev' },
-    update: {
-      name: 'Aarav Sharma',
-      passwordHash: demoPasswordHash,
-    },
-    create: {
-      email: 'demo@hirehunt.dev',
-      name: 'Aarav Sharma',
-      passwordHash: demoPasswordHash,
-    },
-  });
-
-  await prisma.userProfile.upsert({
-    where: { userId: demoUser.id },
-    update: {
-      headline: 'Full-Stack Developer | Next.js, TypeScript & PostgreSQL',
-      skills: ['TypeScript', 'React', 'Next.js', 'Node.js', 'PostgreSQL', 'Docker'],
-      experience: 'Fresher (0-1 yrs)',
-      preferredLocations: ['Bengaluru', 'Remote India'],
-      preferredWorkModes: ['remote', 'hybrid'],
-    },
-    create: {
-      userId: demoUser.id,
-      headline: 'Full-Stack Developer | Next.js, TypeScript & PostgreSQL',
-      skills: ['TypeScript', 'React', 'Next.js', 'Node.js', 'PostgreSQL', 'Docker'],
-      experience: 'Fresher (0-1 yrs)',
-      preferredLocations: ['Bengaluru', 'Remote India'],
-      preferredWorkModes: ['remote', 'hybrid'],
-    },
-  });
-
-  const sampleJobs = MOCK_JOBS.slice(0, 3);
-  const sampleStatuses = ['saved', 'applied', 'interview'] as const;
-  for (let i = 0; i < sampleJobs.length; i++) {
-    const job = sampleJobs[i];
-    await prisma.application.upsert({
-      where: {
-        userId_jobId: {
-          userId: demoUser.id,
-          jobId: job.id,
-        },
-      },
-      update: {
-        jobRefId: job.id,
-        jobSlug: job.slug,
-        jobTitle: job.title,
-        company: job.company,
-        status: sampleStatuses[i],
-      },
-      create: {
-        userId: demoUser.id,
-        jobId: job.id,
-        jobRefId: job.id,
-        jobSlug: job.slug,
-        jobTitle: job.title,
-        company: job.company,
-        status: sampleStatuses[i],
-        notes: `Sample tracked role at ${job.company}`,
-      },
-    });
-  }
-
-  const [jobCount, collectionCount, appCount] = await Promise.all([
+  const [jobCount, collectionCount] = await Promise.all([
     prisma.job.count(),
     prisma.collection.count(),
-    prisma.application.count(),
   ]);
 
-  console.log(
-    `Seed complete: ${jobCount} jobs, ${collectionCount} collections, ${appCount} applications (demo user: demo@hirehunt.dev).`
-  );
+  console.log(`Seed complete: ${jobCount} jobs, ${collectionCount} collections (no demo user created).`);
 }
 
 main()

@@ -101,12 +101,12 @@ export function PipelinePageClient({
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <header className="border-b border-white/[0.08] bg-[#0E0E0E]/90 backdrop-blur-md sticky top-16 z-10">
+      <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
         <div className="container-hh py-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">Live Data Pipeline</h1>
-              <p className="text-body text-[#8C8C8C] mt-1.5">Real-time ingestion → normalization → enrichment → deduplication → freshness scoring</p>
+              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--color-ink)]">Live Data Pipeline</h1>
+              <p className="text-body text-[var(--color-ink-secondary)] mt-1.5">Real-time ingestion → normalization → enrichment → deduplication → freshness scoring</p>
             </div>
             <div className="flex items-center gap-3">
               <Badge variant={autoRefresh ? 'success' : 'outline'} className="gap-1.5">
@@ -169,7 +169,7 @@ export function PipelinePageClient({
                   <div className="flex items-center gap-3">
                     <div className={cn(
                       'w-10 h-10 rounded-xl flex items-center justify-center',
-                      source.enabled ? 'bg-[#2F6BFF]/15 text-[#93C5FD] border border-[#2F6BFF]/30' : 'bg-[#1D1D1D] text-[#8C8C8C]'
+                      source.enabled ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[#C8E2DC]' : 'bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)]'
                     )}>
                       <Database className="h-5 w-5" aria-hidden="true" />
                     </div>
@@ -251,7 +251,7 @@ export function PipelinePageClient({
                         <div className="flex items-center gap-3">
                           <div className="w-32 h-2 bg-surface-lichen rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-purple-500 rounded-full"
+                              className="h-full bg-[var(--color-accent)] rounded-full"
                               style={{ width: `${metrics.totalJobs > 0 ? (count / metrics.totalJobs) * 100 : 0}%` }}
                             />
                           </div>
@@ -278,7 +278,7 @@ export function PipelinePageClient({
                         <div className="flex items-center gap-3">
                           <div className="w-32 h-2 bg-surface-lichen rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-blue-500 rounded-full"
+                              className="h-full bg-[var(--color-primary)] rounded-full"
                               style={{ width: `${metrics.totalJobs > 0 ? (count / metrics.totalJobs) * 100 : 0}%` }}
                             />
                           </div>

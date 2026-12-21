@@ -243,12 +243,12 @@ export function CollectionsPageClient({
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <header className="border-b border-white/[0.08] bg-[#0E0E0E]/90 backdrop-blur-md sticky top-16 z-10">
+      <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
         <div className="container-hh py-6">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
-              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">Curated Collections</h1>
-              <p className="text-body text-[#8C8C8C] mt-1.5">Browse verified roles by region, tech stack, or role track</p>
+              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--color-ink)]">Curated Collections</h1>
+              <p className="text-body text-[var(--color-ink-secondary)] mt-1.5">Browse verified roles by region, tech stack, or role track</p>
             </div>
             <div className="flex items-center gap-2">
               <Badge variant="moss" className="gap-1.5">
@@ -278,7 +278,7 @@ export function CollectionsPageClient({
               >
                 {tab.icon}
                 {tab.label}
-                <span className="font-mono tabular-nums text-metric bg-surface-lichen px-2 py-0.5 rounded">
+                <span className="tabular-nums text-[12px] font-semibold bg-[var(--color-surface-muted)] text-[var(--color-ink)] px-2 py-0.5 rounded-full">
                   {tab.id === 'all' ? initialCollections.length : initialCollections.filter(c => c.type === tab.id).length}
                 </span>
               </button>
@@ -316,9 +316,9 @@ export function CollectionsPageClient({
                   <div className="flex items-start gap-4">
                     <div className={cn(
                       'w-12 h-12 rounded-xl flex items-center justify-center shrink-0',
-                      collection.type === 'region' && 'bg-[#2F6BFF]/15 text-[#93C5FD] border border-[#2F6BFF]/30',
-                      collection.type === 'tech-stack' && 'bg-[#5A4CF5]/15 text-[#C4B5FD] border border-[#5A4CF5]/30',
-                      collection.type === 'role-track' && 'bg-sky-500/15 text-sky-300 border border-sky-400/30',
+                      collection.type === 'region' && 'bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[#C8E2DC]',
+                      collection.type === 'tech-stack' && 'bg-[var(--color-accent-soft)] text-[var(--color-accent-ink)] border border-[#F2D9A6]',
+                      collection.type === 'role-track' && 'bg-[var(--color-surface-muted)] text-[var(--color-ink)] border border-[var(--color-border-strong)]',
                     )}>
                       <CollectionIcon type={collection.type} />
                     </div>

@@ -20,13 +20,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={inputId} className="block text-body-sm font-medium text-white mb-1.5">
+          <label
+            htmlFor={inputId}
+            className="block text-[14px] font-medium text-[var(--color-ink)] mb-1.5"
+          >
             {label}
           </label>
         )}
         <div className="relative">
           {leftIcon && (
-            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8C8C8C] pointer-events-none" aria-hidden="true">
+            <div
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-secondary)] pointer-events-none"
+              aria-hidden="true"
+            >
               {leftIcon}
             </div>
           )}
@@ -34,13 +40,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={cn(
-              'w-full bg-[#181818] border text-white placeholder:text-[#6E6E6E] rounded-[10px] transition-colors duration-fast focus:outline-none focus:ring-2 focus:ring-[#2F6BFF]/25',
-              leftIcon ? 'pl-10' : 'pl-4',
-              rightIcon ? 'pr-10' : 'pr-4',
-              'py-2.5 text-body-sm',
+              'w-full min-h-[44px] bg-[var(--color-surface)] border text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] rounded-[8px] transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-soft)]',
+              leftIcon ? 'pl-10' : 'pl-3.5',
+              rightIcon ? 'pr-10' : 'pr-3.5',
+              'py-2.5 text-[14px]',
               error
-                ? 'border-indigo-400 focus:border-indigo-300 focus:ring-indigo-400/20'
-                : 'border-white/10 focus:border-[#2F6BFF]',
+                ? 'border-[var(--color-danger)] focus:border-[var(--color-danger)] focus:ring-[var(--color-danger-soft)]'
+                : 'border-[var(--color-border-strong)] focus:border-[var(--color-primary)]',
               className
             )}
             aria-invalid={error ? 'true' : 'false'}
@@ -48,18 +54,21 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
           {rightIcon && (
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8C8C8C] pointer-events-none" aria-hidden="true">
+            <div
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-secondary)] pointer-events-none"
+              aria-hidden="true"
+            >
               {rightIcon}
             </div>
           )}
         </div>
         {error && (
-          <p id={errorId} className="mt-1.5 text-caption text-indigo-300" role="alert">
+          <p id={errorId} className="mt-1.5 text-[12px] text-[var(--color-danger)] font-medium" role="alert">
             {error}
           </p>
         )}
         {hint && !error && (
-          <p id={hintId} className="mt-1.5 text-caption text-[#8C8C8C]">
+          <p id={hintId} className="mt-1.5 text-[12px] text-[var(--color-ink-secondary)]">
             {hint}
           </p>
         )}
@@ -85,7 +94,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={textareaId} className="block text-body-sm font-medium text-white mb-1.5">
+          <label
+            htmlFor={textareaId}
+            className="block text-[14px] font-medium text-[var(--color-ink)] mb-1.5"
+          >
             {label}
           </label>
         )}
@@ -93,10 +105,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           id={textareaId}
           className={cn(
-            'w-full bg-[#181818] border text-white placeholder:text-[#6E6E6E] rounded-[10px] px-4 py-3 text-body-sm resize-y min-h-[100px] transition-colors duration-fast focus:outline-none focus:ring-2 focus:ring-[#2F6BFF]/25',
+            'w-full bg-[var(--color-surface)] border text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] rounded-[8px] px-3.5 py-2.5 text-[14px] resize-y min-h-[100px] transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-soft)]',
             error
-              ? 'border-indigo-400 focus:border-indigo-300 focus:ring-indigo-400/20'
-              : 'border-white/10 focus:border-[#2F6BFF]',
+              ? 'border-[var(--color-danger)] focus:border-[var(--color-danger)] focus:ring-[var(--color-danger-soft)]'
+              : 'border-[var(--color-border-strong)] focus:border-[var(--color-primary)]',
             className
           )}
           aria-invalid={error ? 'true' : 'false'}
@@ -104,12 +116,12 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           {...props}
         />
         {error && (
-          <p id={errorId} className="mt-1.5 text-caption text-indigo-300" role="alert">
+          <p id={errorId} className="mt-1.5 text-[12px] text-[var(--color-danger)] font-medium" role="alert">
             {error}
           </p>
         )}
         {hint && !error && (
-          <p id={hintId} className="mt-1.5 text-caption text-[#8C8C8C]">
+          <p id={hintId} className="mt-1.5 text-[12px] text-[var(--color-ink-secondary)]">
             {hint}
           </p>
         )}

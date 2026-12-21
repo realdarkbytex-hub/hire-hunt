@@ -1,176 +1,145 @@
 'use client';
 
+import { useState, useCallback } from 'react';
+import Link from 'next/link';
+import { Briefcase, Target, ArrowLeft, ArrowRight, Zap } from 'lucide-react';
 import { Job } from '@/types/job';
 import { SkillMatcher } from '@/components/jobs/SkillMatcher';
 import { ApplicationTracker } from '@/components/jobs/ApplicationTracker';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/Tabs';
-import { cn } from '@/lib/utils';
-import {
-  Zap,
-  Briefcase,
-  Target,
-  Brain,
-  ClipboardList,
-  ArrowRight,
-  ArrowLeft
-} from 'lucide-react';
-import { useState, useCallback } from 'react';
-import Link from 'next/link';
-import { motion } from 'motion/react';
+import { Button } from '@/components/ui/Button';
 
 interface TrackerPageClientProps {
   allJobs: Job[];
 }
 
 export function TrackerPageClient({ allJobs }: TrackerPageClientProps) {
-  const [activeTab, setActiveTab] = useState<'matcher' | 'tracker'>('matcher');
+  const [activeTab, setActiveTab] = useState<'tracker' | 'matcher'>('tracker');
   const [selectedJobForMatch, setSelectedJobForMatch] = useState<Job | null>(null);
-  const [matchResult, setMatchResult] = useState<any>(null);
 
   const handleJobSelect = useCallback((job: Job) => {
     setSelectedJobForMatch(job);
     setActiveTab('matcher');
   }, []);
 
-  const handleMatchComplete = useCallback((result: any) => {
-    setMatchResult(result);
-  }, []);
-
   const handleTabChange = useCallback((value: string) => {
-    setActiveTab(value as 'matcher' | 'tracker');
+    setActiveTab(value as 'tracker' | 'matcher');
   }, []);
 
   return (
-    <div className="min-h-screen">
-      {/* Header */}
-      <header className="border-b border-white/[0.08] bg-[#0E0E0E]/90 backdrop-blur-md sticky top-16 z-10">
-        <div className="container-hh py-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="min-h-screen bg-[var(--color-bg)]">
+      {/* Page Header */}
+      <section className="bg-[var(--color-surface)] border-b border-[var(--color-border)]">
+        <div className="container-hh py-7">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
-              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">Placement Toolkit</h1>
-              <p className="text-body text-[#8C8C8C] mt-1.5">Match skills to job descriptions, identify gaps, generate bullets, and track applications</p>
+              <h1 className="font-display text-[26px] sm:text-[32px] font-bold text-[var(--color-ink)] leading-tight">
+                Application tracker &amp; skill matcher
+              </h1>
+              <p className="text-[15px] text-[var(--color-ink-secondary)] mt-1.5 max-w-2xl">
+                Track roles from saved to offer and compare your skills against job descriptions.
+              </p>
             </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="moss" className="gap-1.5">
-                <Brain className="h-3 w-3" />
-                AI-Powered Analysis
-              </Badge>
-            </div>
-          </div>
-
-          {/* Tab Navigation */}
-          <div className="mt-4" role="tablist">
-            <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-              <TabsList className="grid grid-cols-2">
-                <TabsTrigger value="matcher" className="gap-2">
-                  <Zap className="h-4 w-4" />
-                  <span>Skill Matcher</span>
-                </TabsTrigger>
-                <TabsTrigger value="tracker" className="gap-2">
-                  <Briefcase className="h-4 w-4" />
-                  <span>Application Tracker</span>
-                </TabsTrigger>
-              </TabsList>
-
-              {/* Skill Matcher Tab */}
-              <TabsContent value="matcher" className="mt-4">
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                >
-          {selectedJobForMatch ? (
-            <div className="max-w-4xl mx-auto">
-              <div className="mb-6 p-4 bg-surface-pine/50 border border-accent-moss/20 rounded-xl">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <h2 className="font-display text-heading-md text-text-parchment">{selectedJobForMatch.title}</h2>
-                    <p className="text-body text-muted-sage mt-1">{selectedJobForMatch.company} · {selectedJobForMatch.location}</p>
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {Array.from(new Set(selectedJobForMatch.techStack)).slice(0, 5).map((tech, index) => (
-                        <span key={`${tech}-${index}`} className="badge font-mono">{tech}</span>
-                      ))}
-                    </div>
-                  </div>
-                  <Button variant="ghost" size="icon" onClick={() => setSelectedJobForMatch(null)} aria-label="Clear selection">
-                    <ArrowLeft className="h-5 w-5" />
-                  </Button>
-                </div>
-              </div>
-
-              <SkillMatcher
-                initialJobDescription={selectedJobForMatch.description + '\n\nRequirements:\n' + selectedJobForMatch.requirements.join('\n')}
-                onMatch={handleMatchComplete}
-              />
-            </div>
-          ) : (
-            <div className="max-w-4xl mx-auto">
-              <SkillMatcher onMatch={handleMatchComplete} />
-
-              {/* Quick select from jobs */}
-              <Card variant="outlined" padding="lg" className="mt-8">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Target className="h-5 w-5" />
-                    Quick Select from Job Listings
-                  </CardTitle>
-                  <CardDescription>
-                    Pick a job from our database to pre-fill the job description.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {allJobs.slice(0, 12).map(job => (
-                      <Button
-                        key={job.id}
-                        variant="outline"
-                        className="h-auto p-3 text-left gap-3 justify-start"
-                        onClick={() => setSelectedJobForMatch(job)}
-                      >
-                        <div className="flex-1 text-left">
-                          <p className="font-display text-body-sm text-text-parchment truncate">{job.title}</p>
-                          <p className="text-caption text-muted-sage truncate">{job.company}</p>
-                        </div>
-                        <ArrowRight className="h-4 w-4 shrink-0" />
-                      </Button>
-                    ))}
-                  </div>
-                  <div className="text-center mt-4">
-                    <Button variant="ghost" onClick={() => window.location.href = '/'}>
-                      View all jobs →
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          )}
-                </motion.div>
-        </TabsContent>
-
-              {/* Application Tracker Tab */}
-              <TabsContent value="tracker" className="mt-4">
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <ApplicationTracker
-                    jobs={allJobs}
-                    onJobSelect={handleJobSelect}
-                  />
-                </motion.div>
-              </TabsContent>
-            </Tabs>
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center min-h-[42px] px-4 rounded-[8px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[14px] font-medium text-[var(--color-ink)] hover:border-[var(--color-primary)] transition-colors shrink-0"
+            >
+              Browse jobs
+            </Link>
           </div>
         </div>
-      </header>
+      </section>
 
-      <main className="container-hh py-8 pb-16">
-        {/* Content is rendered via TabsContent above */}
-      </main>
+      {/* Main Content */}
+      <div className="container-hh py-7 pb-16">
+        <Tabs value={activeTab} onValueChange={handleTabChange}>
+          <TabsList className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex">
+            <TabsTrigger value="tracker">
+              <Briefcase className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Application tracker</span>
+            </TabsTrigger>
+            <TabsTrigger value="matcher">
+              <Zap className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Skill matcher</span>
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Application Tracker Tab */}
+          <TabsContent value="tracker" className="mt-6">
+            <ApplicationTracker jobs={allJobs} onJobSelect={handleJobSelect} />
+          </TabsContent>
+
+          {/* Skill Matcher Tab */}
+          <TabsContent value="matcher" className="mt-6">
+            <div className="max-w-4xl space-y-6">
+              {selectedJobForMatch && (
+                <div className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-4 flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <h2 className="font-display text-[16px] font-semibold text-[var(--color-ink)]">
+                      {selectedJobForMatch.title}
+                    </h2>
+                    <p className="text-[14px] text-[var(--color-ink-secondary)] mt-0.5">
+                      {selectedJobForMatch.company} · {selectedJobForMatch.location}
+                    </p>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setSelectedJobForMatch(null)}
+                    aria-label="Clear selected job"
+                  >
+                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </div>
+              )}
+
+              <SkillMatcher
+                initialJobDescription={
+                  selectedJobForMatch
+                    ? selectedJobForMatch.description +
+                      '\n\nRequirements:\n' +
+                      selectedJobForMatch.requirements.join('\n')
+                    : undefined
+                }
+              />
+
+              {!selectedJobForMatch && (
+                <section className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-6">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Target className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+                    <h2 className="font-display text-[16px] font-semibold text-[var(--color-ink)]">
+                      Quick select from open jobs
+                    </h2>
+                  </div>
+                  <p className="text-[14px] text-[var(--color-ink-secondary)] mb-4">
+                    Pick a listing below to pre-fill the job description.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {allJobs.slice(0, 9).map((job) => (
+                      <button
+                        key={job.id}
+                        type="button"
+                        onClick={() => setSelectedJobForMatch(job)}
+                        className="flex items-center justify-between gap-2 p-3 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] hover:border-[var(--color-primary)] text-left transition-colors cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-[14px] font-semibold text-[var(--color-ink)] truncate">
+                            {job.title}
+                          </p>
+                          <p className="text-[12px] text-[var(--color-ink-secondary)] truncate">
+                            {job.company}
+                          </p>
+                        </div>
+                        <ArrowRight className="h-4 w-4 text-[var(--color-ink-secondary)] shrink-0" aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 }

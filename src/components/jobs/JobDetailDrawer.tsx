@@ -1,14 +1,27 @@
 'use client';
 
-import { Job, ApplicationStatus, GhostRiskLevel } from '@/types/job';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/Card';
+import { useEffect } from 'react';
+import Link from 'next/link';
+import {
+  X,
+  ExternalLink,
+  Bookmark,
+  MapPin,
+  Briefcase,
+  Clock,
+  CheckCircle2,
+  Globe,
+  Building2,
+} from 'lucide-react';
+import { Job, ApplicationStatus } from '@/types/job';
+import {
+  cn,
+  formatRelativeTime,
+  getWorkModeLabel,
+  getExperienceLabel,
+  getSpecializationLabel,
+} from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
-import { Input, Textarea } from '@/components/ui/Input';
-import { cn, formatRelativeTime, getWorkModeLabel, getExperienceLabel, getSpecializationLabel, getGhostRiskLabel, getGhostRiskColor } from '@/lib/utils';
-import { X, ExternalLink, Bookmark, Share2, Check, X as XIcon, Clock, MapPin, Building, DollarSign, Tag, Zap, Shield, ArrowLeft, Globe } from 'lucide-react';
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 
 interface JobDetailDrawerProps {
   job: Job | null;
@@ -23,493 +36,194 @@ interface JobDetailDrawerProps {
   applicationNotes?: string;
 }
 
+function formatSalaryINR(job: Job): string {
+  if (!job.salaryRange || (!job.salaryRange.min && !job.salaryRange.max)) {
+    return 'Salary not disclosed';
+  }
+  const { min, max, currency = 'INR' } = job.salaryRange;
+  const symbol = currency === 'INR' ? '₹' : `${currency} `;
+  if (currency === 'INR') {
+    const fmt = (v: number) => {
+      if (v >= 100000) {
+        const lpa = v / 100000;
+        return Number.isInteger(lpa) ? `${lpa}L` : `${lpa.toFixed(1)}L`;
+      }
+      if (v >= 1000) return `${Math.round(v / 1000)}k`;
+      return v.toLocaleString('en-IN');
+    };
+    if (min && max && min !== max) return `${symbol}${fmt(min)}–${fmt(max)} / yr`;
+    if (min) return `${symbol}${fmt(min)}+ / yr`;
+    if (max) return `Up to ${symbol}${fmt(max)} / yr`;
+  }
+  return 'Salary not disclosed';
+}
+
 export function JobDetailDrawer({
   job,
   isOpen,
   onClose,
   onSave,
-  onApply,
-  onStatusChange,
   isSaved = false,
-  applicationStatus,
-  applicationNotes = '',
 }: JobDetailDrawerProps) {
-  const [activeTab, setActiveTab] = useState<'details' | 'match' | 'tracker'>('details');
-  const [notes, setNotes] = useState(applicationNotes);
-  const [matchResult, setMatchResult] = useState<{
-    matched: string[];
-    missing: string[];
-    percentage: number;
-  } | null>(null);
-  const [userSkills, setUserSkills] = useState('');
-
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
+    if (!isOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
     };
-  }, [isOpen]);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen, onClose]);
 
-  useEffect(() => {
-    if (job && userSkills) {
-      const skills = userSkills.split(',').map(s => s.trim().toLowerCase());
-      const jobSkills = job.techStack.map(s => s.toLowerCase());
-      const matched = skills.filter(s => jobSkills.includes(s));
-      const missing = jobSkills.filter(s => !skills.includes(s)).slice(0, 8);
-      const percentage = jobSkills.length > 0 ? Math.round((matched.length / jobSkills.length) * 100) : 0;
-      setMatchResult({ matched, missing, percentage });
-    }
-  }, [job, userSkills]);
-
-  const ghostRiskColors: Record<GhostRiskLevel, 'success' | 'warning' | 'danger'> = {
-    verified: 'success',
-    likely: 'warning',
-    stale: 'danger',
-  };
-
-  const statusColors: Record<ApplicationStatus, 'info' | 'moss' | 'warning' | 'success' | 'danger'> = {
-    saved: 'info',
-    applied: 'moss',
-    interview: 'warning',
-    offer: 'success',
-    rejected: 'danger',
-  };
-
-  const statusLabels: Record<ApplicationStatus, string> = {
-    saved: 'Saved',
-    applied: 'Applied',
-    interview: 'Interview',
-    offer: 'Offer',
-    rejected: 'Rejected',
-  };
+  if (!isOpen || !job) return null;
 
   return (
-    <AnimatePresence>
-      {isOpen && job && (
-        <>
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={job.title}>
+      <div
+        className="fixed inset-0 bg-[#0B2E29]/50 animate-fade-in"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <aside className="fixed inset-y-0 right-0 w-full max-w-xl bg-[var(--color-surface)] border-l border-[var(--color-border)] shadow-[var(--shadow-lg)] flex flex-col">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 p-5 border-b border-[var(--color-border)]">
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--color-primary)] mb-1">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Company career page
+            </span>
+            <h2 className="font-display text-[20px] font-bold text-[var(--color-ink)] leading-snug">
+              {job.title}
+            </h2>
+            <p className="text-[14px] font-medium text-[var(--color-ink-secondary)] mt-0.5">
+              {job.company}
+            </p>
+          </div>
+          <button
+            type="button"
             onClick={onClose}
-            aria-hidden="true"
-          />
-
-          {/* Drawer */}
-          <motion.aside
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-y-0 right-0 z-50 w-full max-w-3xl bg-[#121214] border-l border-white/10 shadow-2xl"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="job-detail-title"
+            aria-label="Close job preview"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-[8px] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] shrink-0 cursor-pointer"
           >
-            {/* Header */}
-            <div className="flex items-start justify-between p-4 border-b border-accent-moss/30 sticky top-0 bg-surface-pine/95 backdrop-blur-sm z-10">
-              <div className="flex-1 pr-4">
-                <h2 id="job-detail-title" className="font-display text-heading-lg text-text-parchment">{job.title}</h2>
-                <p className="text-body text-muted-sage mt-1">{job.company}</p>
-              </div>
-              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close job details">
-                <X className="h-6 w-6" />
-              </Button>
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar">
+          {/* Summary Strip */}
+          <div className="grid grid-cols-2 gap-3 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-border)] p-4 text-[13px]">
+            <div>
+              <p className="text-[var(--color-ink-secondary)] text-[12px] mb-0.5">Salary</p>
+              <p className="font-semibold text-[var(--color-ink)] tabular-nums">{formatSalaryINR(job)}</p>
             </div>
-
-            {/* Content */}
-            <div className="overflow-y-auto max-h-[calc(100vh-80px)] p-4">
-              {/* Quick meta bar */}
-              <div className="flex flex-wrap items-center gap-2 mb-4">
-                <Badge variant={ghostRiskColors[job.ghostRiskLevel]} dot className="gap-1.5">
-                  <Shield className="h-3 w-3" />
-                  {getGhostRiskLabel(job.ghostRiskLevel)}
-                </Badge>
-                <Badge variant="moss" className="gap-1.5">
-                  <MapPin className="h-3 w-3" />
-                  {getWorkModeLabel(job.workMode)}
-                </Badge>
-                <Badge variant="outline" className="gap-1.5">
-                  <Clock className="h-3 w-3" />
-                  {getExperienceLabel(job.experienceLevel)}
-                </Badge>
-                {job.salaryRange && (
-                  <Badge variant="success" className="gap-1.5 font-mono">
-                    <DollarSign className="h-3 w-3" />
-                    ₹{Math.round(job.salaryRange.min / 100000)}L–{Math.round(job.salaryRange.max / 100000)}L
-                  </Badge>
+            <div>
+              <p className="text-[var(--color-ink-secondary)] text-[12px] mb-0.5">Experience</p>
+              <p className="inline-flex items-center gap-1 font-semibold text-[var(--color-ink)]">
+                <Briefcase className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {getExperienceLabel(job.experienceLevel)}
+              </p>
+            </div>
+            <div>
+              <p className="text-[var(--color-ink-secondary)] text-[12px] mb-0.5">Location</p>
+              <p className="inline-flex items-center gap-1 font-semibold text-[var(--color-ink)]">
+                {job.workMode === 'remote' ? (
+                  <Globe className="h-3.5 w-3.5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
+                ) : job.workMode === 'hybrid' ? (
+                  <Building2 className="h-3.5 w-3.5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
+                ) : (
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
                 )}
-                {job.isRemoteIndia && (
-                  <Badge variant="info" className="gap-1.5">
-                    <Globe className="h-3 w-3" />
-                    Remote India
-                  </Badge>
-                )}
-              </div>
+                {job.location} · {getWorkModeLabel(job.workMode)}
+              </p>
+            </div>
+            <div>
+              <p className="text-[var(--color-ink-secondary)] text-[12px] mb-0.5">Posted</p>
+              <p className="inline-flex items-center gap-1 font-semibold text-[var(--color-ink)] tabular-nums">
+                <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--color-ink-secondary)]" aria-hidden="true" />
+                {formatRelativeTime(job.postedAt)}
+              </p>
+            </div>
+          </div>
 
-              {/* Tabs */}
-              <div className="flex gap-1 bg-surface-lichen rounded-lg p-1 mb-4" role="tablist">
-                {[
-                  { id: 'details', label: 'Details', icon: <Building className="h-4 w-4" /> },
-                  { id: 'match', label: 'Skill Match', icon: <Zap className="h-4 w-4" /> },
-                  { id: 'tracker', label: 'Tracker', icon: <Tag className="h-4 w-4" /> },
-                ].map(tab => (
-                  <button
-                    key={tab.id}
-                    role="tab"
-                    aria-selected={activeTab === tab.id}
-                    aria-controls={`panel-${tab.id}`}
-                    id={`tab-${tab.id}`}
-                    onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                    className={cn(
-                      'flex items-center gap-2 px-4 py-2 rounded-md text-body-sm font-medium transition-colors duration-fast cursor-pointer',
-                      activeTab === tab.id
-                        ? 'bg-[#1D1D1D] text-white shadow-sm border border-[#2F6BFF]/40'
-                        : 'text-[#8C8C8C] hover:text-white'
-                    )}
-                  >
-                    <span aria-hidden="true">{tab.icon}</span>
-                    {tab.label}
-                  </button>
+          {/* Description */}
+          <div>
+            <h3 className="font-display text-[15px] font-semibold text-[var(--color-ink)] mb-2">
+              About the role
+            </h3>
+            <p className="text-[14px] text-[var(--color-ink)] leading-relaxed whitespace-pre-line">
+              {job.description}
+            </p>
+          </div>
+
+          {job.requirements?.length > 0 && (
+            <div>
+              <h3 className="font-display text-[15px] font-semibold text-[var(--color-ink)] mb-2">
+                Requirements
+              </h3>
+              <ul className="space-y-1.5 text-[14px] text-[var(--color-ink)] list-disc pl-5">
+                {job.requirements.map((r, i) => (
+                  <li key={i}>{r}</li>
                 ))}
-              </div>
-
-              {/* Tab Panels */}
-              <AnimatePresence mode="wait">
-                {activeTab === 'details' && (
-                  <motion.div
-                    key="details"
-                    role="tabpanel"
-                    id="panel-details"
-                    aria-labelledby="tab-details"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <div className="space-y-6">
-                      {/* Company & Location */}
-                      <Card variant="outlined" padding="md">
-                        <div className="flex items-center gap-4">
-                          <div className="w-14 h-14 rounded-xl bg-accent-moss/20 flex items-center justify-center text-text-parchment font-display text-2xl font-bold">
-                            {job.company.charAt(0)}
-                          </div>
-                          <div>
-                            <h3 className="font-display text-heading-md text-text-parchment">{job.company}</h3>
-                            <p className="text-body-sm text-muted-sage">{job.companyType} · {job.location}</p>
-                            <div className="flex items-center gap-3 mt-2 text-caption text-muted-sage">
-                              <span className="flex items-center gap-1"><Building className="h-3 w-3" /> {job.companyType}</span>
-                              <span className="flex items-center gap-1"><MapPin className="h-3 w-3" /> {job.location}</span>
-                              <span className="flex items-center gap-1"><Tag className="h-3 w-3" /> {job.sourceBoard}</span>
-                            </div>
-                          </div>
-                        </div>
-                      </Card>
-
-                      {/* Description */}
-                      <Card variant="outlined" padding="md">
-                        <CardHeader>
-                          <CardTitle>About this role</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="prose prose-invert max-w-none text-body-sm text-white/85 whitespace-pre-wrap">
-                            {job.description}
-                          </div>
-                        </CardContent>
-                      </Card>
-
-                      {/* Requirements */}
-                      {job.requirements.length > 0 && (
-                        <Card variant="outlined" padding="md">
-                          <CardHeader>
-                            <CardTitle>Requirements</CardTitle>
-                          </CardHeader>
-                          <CardContent>
-                            <ul className="space-y-2">
-                              {job.requirements.map((req, i) => (
-                                <li key={i} className="flex items-start gap-2 text-body-sm text-text-parchment/90">
-                                  <Check className="h-5 w-5 text-blue-400 shrink-0 mt-0.5" />
-                                  {req}
-                                </li>
-                              ))}
-                            </ul>
-                          </CardContent>
-                        </Card>
-                      )}
-
-                      {/* Highlights */}
-                      {job.highlights.length > 0 && (
-                        <Card variant="outlined" padding="md">
-                          <CardHeader>
-                            <CardTitle>Highlights</CardTitle>
-                          </CardHeader>
-                          <CardContent>
-                            <ul className="space-y-2">
-                              {job.highlights.map((highlight, i) => (
-                                <li key={i} className="flex items-center gap-2 text-body-sm text-text-parchment/90">
-                                  <Zap className="h-5 w-5 text-violet-400 shrink-0" />
-                                  {highlight}
-                                </li>
-                              ))}
-                            </ul>
-                          </CardContent>
-                        </Card>
-                      )}
-
-                      {/* Tech Stack */}
-                      <Card variant="outlined" padding="md">
-                        <CardHeader>
-                          <CardTitle className="flex items-center gap-2">
-                            <Tag className="h-5 w-5" />
-                            Tech Stack ({job.techStack.length})
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="flex flex-wrap gap-2">
-                            {Array.from(new Set(job.techStack)).map((tech, index) => (
-                              <Badge key={`${tech}-${index}`} variant="outline" className="font-mono">
-                                {tech}
-                              </Badge>
-                            ))}
-                          </div>
-                        </CardContent>
-                      </Card>
-
-                      {/* Meta info */}
-                      <Card variant="outlined" padding="md">
-                        <CardHeader>
-                          <CardTitle>Posting Details</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <dl className="grid grid-cols-2 gap-4 text-body-sm">
-                            <div>
-                              <dt className="text-muted-sage">Posted</dt>
-                              <dd className="font-mono text-text-parchment">{formatRelativeTime(job.postedAt)}</dd>
-                            </div>
-                            <div>
-                              <dt className="text-muted-sage">Freshness</dt>
-                              <dd className="font-mono text-text-parchment capitalize">{job.freshnessTag}</dd>
-                            </div>
-                            <div>
-                              <dt className="text-muted-sage">Ghost Risk</dt>
-                              <dd className="font-mono text-text-parchment">{job.ghostRiskScore}/100</dd>
-                            </div>
-                            <div>
-                              <dt className="text-muted-sage">Source</dt>
-                              <dd className="font-mono text-text-parchment">{job.sourceBoard}</dd>
-                            </div>
-                          </dl>
-                        </CardContent>
-                      </Card>
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Skill Match Tab */}
-                {activeTab === 'match' && (
-                  <motion.div
-                    key="match"
-                    role="tabpanel"
-                    id="panel-match"
-                    aria-labelledby="tab-match"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <Card variant="outlined" padding="md">
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          <Zap className="h-5 w-5" />
-                          JD vs. Your Skills Matcher
-                        </CardTitle>
-                        <CardDescription>
-                          Paste your skills (comma-separated) to see how well you match this job's requirements.
-                          Results are grounded strictly in your input — no invented experience.
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <Textarea
-                          label="Your Skills & Technologies"
-                          placeholder="React, TypeScript, Node.js, PostgreSQL, AWS, Docker, GraphQL..."
-                          value={userSkills}
-                          onChange={e => setUserSkills(e.target.value)}
-                          rows={3}
-                        />
-
-                        {matchResult && (
-                          <div className="space-y-4">
-                            {/* Match percentage */}
-                            <div className="p-4 bg-surface-lichen rounded-xl">
-                              <div className="flex items-center justify-between mb-2">
-                                <span className="font-display text-heading-sm text-text-parchment">Overall Match</span>
-                                <span className="font-mono text-metric-lg text-text-parchment">{matchResult.percentage}%</span>
-                              </div>
-                              <div className="h-2 bg-surface-pine rounded-full overflow-hidden">
-                                <div
-                                  className="h-full rounded-full transition-all duration-500"
-                                  style={{
-                                    width: `${matchResult.percentage}%`,
-                                    backgroundColor: matchResult.percentage >= 70 ? '#22c55e' : matchResult.percentage >= 40 ? '#eab308' : '#ef4444',
-                                  }}
-                                />
-                              </div>
-                            </div>
-
-                            {/* Matched skills */}
-                            {matchResult.matched.length > 0 && (
-                              <div>
-                                <h4 className="font-display text-heading-sm text-blue-300 mb-2 flex items-center gap-2">
-                                  <Check className="h-5 w-5" />
-                                  Matched Skills ({matchResult.matched.length})
-                                </h4>
-                                <div className="flex flex-wrap gap-2">
-                                  {matchResult.matched.map((skill, index) => (
-                                    <Badge key={`${skill}-${index}`} variant="success" dot className="font-mono">
-                                      {skill}
-                                    </Badge>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Missing skills */}
-                            {matchResult.missing.length > 0 && (
-                              <div>
-                                <h4 className="font-display text-heading-sm text-violet-300 mb-2 flex items-center gap-2">
-                                  <XIcon className="h-5 w-5" />
-                                  Missing Skills ({matchResult.missing.length})
-                                </h4>
-                                <div className="flex flex-wrap gap-2">
-                                  {matchResult.missing.map(skill => (
-                                    <Badge key={skill} variant="danger" dot className="font-mono">
-                                      {skill}
-                                    </Badge>
-                                  ))}
-                                </div>
-                                <p className="text-caption text-muted-sage mt-2">
-                                  Focus on learning these to improve your match. Consider adding relevant projects to your portfolio.
-                                </p>
-                              </div>
-                            )}
-
-                            {matchResult.matched.length === 0 && matchResult.missing.length === 0 && (
-                              <p className="text-body-sm text-muted-sage text-center py-4">
-                                Enter your skills above to see the match analysis.
-                              </p>
-                            )}
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                )}
-
-                {/* Application Tracker Tab */}
-                {activeTab === 'tracker' && (
-                  <motion.div
-                    key="tracker"
-                    role="tabpanel"
-                    id="panel-tracker"
-                    aria-labelledby="tab-tracker"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <Card variant="outlined" padding="md">
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          <Tag className="h-5 w-5" />
-                          Application Tracker
-                        </CardTitle>
-                        <CardDescription>
-                          Track your application progress from saved to offer.
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        {/* Status selector */}
-                        <div>
-                          <label className="label">Current Status</label>
-                          <div className="flex flex-wrap gap-2">
-                            {(Object.keys(statusLabels) as ApplicationStatus[]).map(status => (
-                              <button
-                                key={status}
-                                onClick={() => onStatusChange?.(job.id, status)}
-                                className={cn(
-                                  'filter-pill active:scale-[0.98] transition-transform',
-                                  applicationStatus === status && 'filter-pill-active'
-                                )}
-                                aria-pressed={applicationStatus === status}
-                              >
-                                {statusLabels[status]}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Notes */}
-                        <Textarea
-                          label="Notes"
-                          placeholder="Interview dates, contact person, follow-up reminders, salary discussion..."
-                          value={notes}
-                          onChange={e => setNotes(e.target.value)}
-                          rows={4}
-                        />
-
-                        {/* Actions */}
-                        <div className="flex flex-wrap gap-3 pt-4 border-t border-accent-moss/20">
-                          <Button
-                            variant={isSaved ? 'secondary' : 'primary'}
-                            leftIcon={<Bookmark className="h-4 w-4" />}
-                            onClick={() => onSave?.(job)}
-                          >
-                            {isSaved ? 'Saved' : 'Save Job'}
-                          </Button>
-                          <Button
-                            variant="primary"
-                            leftIcon={<ExternalLink className="h-4 w-4" />}
-                            onClick={() => {
-                              window.open(job.applyUrl, '_blank', 'noopener,noreferrer');
-                              onApply?.(job);
-                            }}
-                          >
-                            Apply Now
-                          </Button>
-                          <Button
-                            variant="outline"
-                            leftIcon={<Share2 className="h-4 w-4" />}
-                            onClick={() => {
-                              if (navigator.share) {
-                                navigator.share({
-                                  title: `${job.title} at ${job.company}`,
-                                  text: job.description.slice(0, 200),
-                                  url: job.applyUrl,
-                                });
-                              } else {
-                                navigator.clipboard.writeText(job.applyUrl);
-                              }
-                            }}
-                          >
-                            Share
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              </ul>
             </div>
-          </motion.aside>
-        </>
-      )}
-    </AnimatePresence>
+          )}
+
+          {/* Skills */}
+          {(job.techStack?.length > 0 || job.specialization?.length > 0) && (
+            <div className="flex flex-wrap gap-1.5">
+              {Array.from(new Set(job.specialization || [])).map((spec, idx) => (
+                <span
+                  key={`${spec}-${idx}`}
+                  className="inline-flex items-center rounded-full bg-[var(--color-primary-soft)] border border-[#C8E2DC] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--color-primary)]"
+                >
+                  {getSpecializationLabel(spec)}
+                </span>
+              ))}
+              {Array.from(new Set(job.techStack || [])).map((tech, idx) => (
+                <span
+                  key={`${tech}-${idx}`}
+                  className="inline-flex items-center rounded-[6px] bg-[var(--color-bg)] border border-[var(--color-border)] px-2 py-0.5 text-[12px] font-medium text-[var(--color-ink-secondary)]"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Footer Actions */}
+        <div className="p-4 border-t border-[var(--color-border)] bg-[var(--color-surface)] flex flex-wrap items-center gap-2.5">
+          {onSave && (
+            <Button
+              variant="secondary"
+              onClick={() => onSave(job)}
+              leftIcon={<Bookmark className={cn('h-4 w-4', isSaved && 'fill-current text-[var(--color-primary)]')} />}
+            >
+              {isSaved ? 'Saved' : 'Save'}
+            </Button>
+          )}
+          <Link
+            href={`/jobs/${job.slug}`}
+            className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-[8px] border border-[var(--color-border-strong)] text-[14px] font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] transition-colors"
+          >
+            Full page
+          </Link>
+          <a
+            href={job.applyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-[8px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-[14px] font-semibold transition-colors"
+          >
+            <span>Apply</span>
+            <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </a>
+        </div>
+      </aside>
+    </div>
   );
 }

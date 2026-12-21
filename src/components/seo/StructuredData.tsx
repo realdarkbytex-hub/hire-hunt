@@ -68,7 +68,7 @@ export function JobPostingSchema({ job, baseUrl }: JobPostingSchemaProps) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(finalSchema) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(finalSchema).replace(/</g, '\\u003c') }}
     />
   );
 }
@@ -117,7 +117,7 @@ export function CollectionPageSchema({ collection, jobs, baseUrl }: CollectionPa
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
     />
   );
 }
@@ -167,7 +167,7 @@ export function WebApplicationSchema({ baseUrl, name = 'Hire Hunt', description 
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
     />
   );
 }
@@ -191,7 +191,7 @@ export function BreadcrumbSchema({ items }: BreadcrumbSchemaProps) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
     />
   );
 }
@@ -222,7 +222,7 @@ export function OrganizationSchema({ name, url, logo, sameAs }: OrganizationSche
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
     />
   );
 }
