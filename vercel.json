@@ -1,0 +1,9 @@
+{
+  "crons": [
+    { "path": "/api/cron/adzuna", "schedule": "0 1 * * *" },
+    { "path": "/api/cron/jooble", "schedule": "0 2 * * *" },
+    { "path": "/api/cron/ats", "schedule": "0 3 * * *" },
+    { "path": "/api/cron/remote", "schedule": "0 4 * * *" },
+    { "path": "/api/cron/news", "schedule": "0 5 * * *" }
+  ]
+}
