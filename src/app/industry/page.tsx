@@ -11,11 +11,11 @@ import { IndustryPageClient } from './IndustryPageClient';
 export const metadata: Metadata = {
   title: 'Job Industry & Career Growth',
   description:
-    'Live tech industry pulse, hiring trends, skill demand rankings, career progression roadmaps, and open public-apis job integrations for Indian tech talent.',
+    'Tech industry news, hiring trends, skill demand rankings, career progression roadmaps, and public job API integrations for Indian tech talent.',
   openGraph: {
     title: 'Hire Hunt — Job Industry & Career Growth',
     description:
-      'Live tech industry discussions, career growth roadmaps, and real-time job API feeds powered by public-apis.',
+      'Tech industry discussions, career growth roadmaps, and public job API feeds.',
     type: 'website',
   },
 };
