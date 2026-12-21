@@ -35,7 +35,7 @@ const FOOTER_SECTIONS = [
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-[var(--color-emerald-base)] text-white border-t border-[var(--color-dark-border)]">
+    <footer className="hh-footer-premium relative overflow-hidden bg-[var(--color-emerald-base)] text-white border-t border-[var(--color-dark-border)]">
       {/* Single soft blurred mint orb */}
       <div
         className="hh-orb hh-orb-mint w-72 h-72 -bottom-24 -right-16"
@@ -84,7 +84,11 @@ export function Footer() {
 
         <div className="mt-10 pt-6 border-t border-[var(--color-dark-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[13px] text-[var(--color-dark-muted)]">
           <p>© {new Date().getFullYear()} HireHunt. Built for Indian freshers and early-career talent.</p>
-          <p>Sample catalog — real job ingestion coming soon.</p>
+          <p>
+            Job sources:{' '}
+            <a href="https://www.adzuna.in" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-emerald-mint)]">Jobs by Adzuna</a>
+            {' · '}Company career pages · Jobicy · Himalayas · Jooble. Sample catalog shown until real ingestion runs.
+          </p>
         </div>
       </div>
     </footer>
