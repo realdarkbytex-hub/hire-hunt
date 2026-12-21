@@ -1,4 +1,5 @@
 import OpenAI from 'openai';
+import type { ChatCompletionCreateParamsNonStreaming } from 'openai/resources/chat/completions';
 import type { Job } from '@/types/job';
 import {
   DEFAULT_CANDIDATE_PROFILE,
@@ -23,7 +24,10 @@ export const NVIDIA_BASE_URL = 'https://integrate.api.nvidia.com/v1';
 export const NVIDIA_MODEL =
   process.env.NVIDIA_MODEL?.trim() || 'qwen/qwen4-35b-a3b';
 export const NVIDIA_TEMPERATURE = 0.3;
-export const NVIDIA_MAX_TOKENS = 500;
+// Qwen reasoning models burn tokens thinking before emitting content;
+// 500 truncated to empty content. Thinking is disabled below, and the
+// higher cap leaves room for the full JSON reply.
+export const NVIDIA_MAX_TOKENS = 1200;
 export const AI_TIMEOUT_MS = 12_000;
 export const ASSISTANT_ROUTE_DEADLINE_MS = 12_000;
 export const AI_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
@@ -114,7 +118,10 @@ async function runChatCompletion(
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-    },
+      // NVIDIA/Qwen extension (not in OpenAI SDK types): without this the
+      // model spends max_tokens on reasoning and returns empty content.
+      chat_template_kwargs: { enable_thinking: false },
+    } as ChatCompletionCreateParamsNonStreaming,
     { signal: AbortSignal.timeout(Math.max(1, budgetMs)) }
   );
   const content = response.choices[0]?.message?.content;

@@ -27,6 +27,7 @@ vi.mock('openai', () => {
 import {
   ASSISTANT_AI_BUDGET_MS,
   ASSISTANT_ROUTE_DEADLINE_MS,
+  NVIDIA_MAX_TOKENS,
   NVIDIA_MODEL,
   askJobAssistantWithAi,
   clearAiCaches,
@@ -146,6 +147,21 @@ describe('NVIDIA NIM AI integration & silent fallback', () => {
     expect(second.source).toBe('ai');
     expect(second.cached).toBe(true);
     expect(mockCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables qwen thinking and raises max_tokens so content is not empty', async () => {
+    process.env.NVIDIA_API_KEY = 'test-only-dummy-value';
+    mockCreate.mockResolvedValueOnce({
+      choices: [{ message: { content: JSON.stringify({ summary: 'Clean summary.', whyFits: 'Fits.' }) } }],
+    });
+
+    await summarizeJobWithAi(SAMPLE_JOBS[0], DEFAULT_CANDIDATE_PROFILE);
+
+    expect(NVIDIA_MAX_TOKENS).toBe(1200);
+    expect(mockCreate).toHaveBeenCalledTimes(1);
+    const request = mockCreate.mock.calls[0][0];
+    expect(request.max_tokens).toBe(1200);
+    expect(request.chat_template_kwargs).toEqual({ enable_thinking: false });
   });
 
   it('falls back silently on NVIDIA errors or timeouts for summarizer', async () => {
