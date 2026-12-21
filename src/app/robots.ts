@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = 'https://hirehunt.dev';
+  const baseUrl = 'https://hire-hunt-app.vercel.app';
 
   return {
     rules: [

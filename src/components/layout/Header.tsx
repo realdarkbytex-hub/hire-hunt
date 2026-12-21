@@ -7,6 +7,7 @@ import { motion, useReducedMotion, AnimatePresence } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { UserMenu } from '@/components/auth/UserMenu';
+import { AlertBell } from '@/components/phase5/AlertBell';
 import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
@@ -15,6 +16,9 @@ const NAV_ITEMS = [
   { href: '/industry', label: 'Industry' },
   { href: '/tracker', label: 'Tracker' },
   { href: '/resume', label: 'Resume' },
+  { href: '/companies', label: 'Companies' },
+  { href: '/salary', label: 'Salary' },
+  { href: '/interview', label: 'Interview' },
 ] as const;
 
 export function Header() {
@@ -66,7 +70,8 @@ export function Header() {
             })}
           </nav>
 
-          <div className="hidden md:flex items-center gap-3 shrink-0">
+          <div className="hidden md:flex items-center gap-2 shrink-0">
+            <AlertBell />
             <UserMenu variant="dark" />
           </div>
 

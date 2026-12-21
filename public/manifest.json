@@ -1,25 +1,16 @@
 {
-  "name": "Hire Hunt — Job Discovery & Placement Readiness",
-  "short_name": "Hire Hunt",
-  "description": "Discover direct company career openings, track applications, and match skills to job descriptions. Built for Indian students, freshers, and early-career tech professionals.",
+  "name": "HireHunt — Every Profession, Fresher First",
+  "short_name": "HireHunt",
+  "description": "Real jobs in every profession across India, fresher first, with AI fit score, alerts, resume builder and tracker.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#0F1F17",
-  "theme_color": "#0F1F17",
+  "background_color": "#071D16",
+  "theme_color": "#071D16",
   "orientation": "portrait-primary",
   "icons": [
-    {
-      "src": "/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ],
   "categories": ["business", "education", "productivity"],
   "lang": "en-IN",

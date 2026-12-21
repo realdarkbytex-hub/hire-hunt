@@ -25,6 +25,7 @@ import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { useUserSkills } from '@/lib/user-skills';
 import { computeKeywordFitScore } from '@/lib/ai-fallback';
 import { FitRing } from './AiPanel';
+import { companySlug } from '@/lib/phase5';
 
 export interface CardFitInfo {
   fitScore: number;
@@ -184,7 +185,7 @@ export function JobCard({
                 )}
               </div>
               <p className="text-[14px] font-medium text-[var(--color-ink-secondary)] mt-0.5 truncate">
-                {job.company}
+                <Link href={`/companies/${companySlug(job.company)}`} onClick={(e) => e.stopPropagation()} className="hover:text-[var(--color-primary)] hover:underline">{job.company}</Link>
               </p>
             </div>
 

@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Inter } from 'next/font/google';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
+import { InstallPrompt } from '@/components/phase5/InstallPrompt';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { MotionConfig } from 'motion/react';
 import './globals.css';
@@ -79,6 +80,8 @@ export const metadata: Metadata = {
     images: ['/og-image.svg'],
   },
   metadataBase: new URL('https://hire-hunt-app.vercel.app'),
+  manifest: '/manifest.json',
+  appleWebApp: { capable: true, title: 'HireHunt', statusBarStyle: 'black-translucent' },
   alternates: {
     canonical: 'https://hire-hunt-app.vercel.app',
   },
@@ -145,6 +148,7 @@ export default function RootLayout({
             </main>
             <Footer />
             <MobileBottomNav />
+            <InstallPrompt />
           </MotionConfig>
         </AuthProvider>
       </body>

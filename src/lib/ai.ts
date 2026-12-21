@@ -518,3 +518,25 @@ export async function improveBulletWithAi(bullet: string, role = ''): Promise<{ 
     return { source: 'fallback', suggestion: polishBulletFallback(clean) };
   }
 }
+
+export async function interviewQuestionsWithAi(profession: string): Promise<{ source: 'ai' | 'fallback'; questions: string[] }> {
+  const { interviewQuestions } = await import('@/lib/phase5');
+  const clean = profession.trim().slice(0, 60) || 'Software';
+  const fallback = interviewQuestions(clean);
+  const client = getNvidiaClient();
+  if (!client) return { source: 'fallback', questions: fallback };
+  try {
+    const raw = await runChatCompletion(client,
+      'You are an interview coach for Indian freshers. Reply with JSON only: {"questions":["..."]}. Exactly 8 practical interview questions for the profession, simple English, no numbering inside strings.',
+      `Profession: ${clean}`, 8_000);
+    const parsed = extractJsonObject(raw) as { questions?: unknown };
+    const questions = Array.isArray(parsed.questions)
+      ? parsed.questions.filter((q): q is string => typeof q === 'string' && q.trim().length > 8).map((q) => q.trim()).slice(0, 10)
+      : [];
+    if (questions.length < 4) return { source: 'fallback', questions: fallback };
+    return { source: 'ai', questions };
+  } catch (error) {
+    logAiFailure('interview', error);
+    return { source: 'fallback', questions: fallback };
+  }
+}
