@@ -371,7 +371,8 @@ export function FilterPanel({
           onClick={onClose}
           aria-hidden="true"
         />
-        <aside className="fixed inset-y-0 right-0 w-full max-w-sm bg-[var(--color-surface)] border-l border-[var(--color-border)] shadow-[var(--shadow-lg)] flex flex-col animate-fade-in">
+        <aside className="fixed inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[18px] bg-[var(--color-surface)] border-t border-[var(--color-border)] shadow-[var(--shadow-lg)] flex flex-col animate-fade-in pb-[env(safe-area-inset-bottom)]">
+          <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-[var(--color-border-strong)]" aria-hidden="true" />
           <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)]">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />

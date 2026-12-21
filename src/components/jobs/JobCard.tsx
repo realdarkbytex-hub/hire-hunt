@@ -11,10 +11,10 @@ import {
   Building2,
   Briefcase,
   CheckCircle2,
-  ArrowRight,
   IndianRupee,
 } from 'lucide-react';
 import { Job, WorkMode } from '@/types/job';
+import { formatSalary } from '@/lib/jobs/salary';
 import {
   formatRelativeTime,
   getWorkModeLabel,
@@ -25,6 +25,10 @@ import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { useUserSkills } from '@/lib/user-skills';
 import { computeKeywordFitScore } from '@/lib/ai-fallback';
 import { FitRing } from './AiPanel';
+import { companySlug } from '@/lib/phase5';
+import { fresherBadge } from '@/lib/prefs';
+import { usePrefs } from '@/components/providers/AppPrefs';
+import { ApplyButton, ShareButton } from './JobActions';
 
 export interface CardFitInfo {
   fitScore: number;
@@ -52,39 +56,6 @@ function getCompanyInitials(company: string): string {
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 
-function formatSalaryINR(job: Job): { label: string; isDisclosed: boolean; isEstimate: boolean } {
-  if (!job.salaryRange || (!job.salaryRange.min && !job.salaryRange.max)) {
-    return { label: 'Salary not disclosed', isDisclosed: false, isEstimate: false };
-  }
-  const { min, max, currency = 'INR' } = job.salaryRange;
-  const symbol = currency === 'INR' ? '₹' : `${currency} `;
-  const isIntern = job.experienceLevel === 'internship' || /intern/i.test(job.title);
-  // Seeded catalog entries use templated bands by experienceLevel; mark them clearly as estimates
-  const isEstimate = /^job-\d+$/.test(job.id) || Boolean(job.isSample);
-
-  if (currency === 'INR') {
-    const fmt = (val: number) => {
-      if (!isIntern && val >= 100000) {
-        const lpa = val / 100000;
-        return Number.isInteger(lpa) ? `${lpa}L` : `${lpa.toFixed(1)}L`;
-      }
-      if (val >= 1000) return `${Math.round(val / 1000)}k`;
-      return val.toLocaleString('en-IN');
-    };
-    const unit = isIntern ? '/ mo' : '/ yr';
-    const prefix = job.salaryRange.predicted ? 'Estimated (Adzuna) ' : isEstimate ? 'Level-based est. ' : '';
-    if (min && max && min !== max) {
-      return { label: `${prefix}${symbol}${fmt(min)}–${fmt(max)} ${unit}`, isDisclosed: true, isEstimate };
-    }
-    if (min) return { label: `${prefix}${symbol}${fmt(min)}+ ${unit}`, isDisclosed: true, isEstimate };
-    if (max) return { label: `${prefix}Up to ${symbol}${fmt(max)} ${unit}`, isDisclosed: true, isEstimate };
-  }
-
-  const prefix = isEstimate ? 'Est. ' : '';
-  if (min && max && min !== max) return { label: `${prefix}${symbol}${min.toLocaleString()}–${max.toLocaleString()}`, isDisclosed: true, isEstimate };
-  if (min) return { label: `${prefix}${symbol}${min.toLocaleString()}+`, isDisclosed: true, isEstimate };
-  return { label: 'Salary not disclosed', isDisclosed: false, isEstimate: false };
-}
 
 function renderWorkModeIcon(mode: WorkMode) {
   if (mode === 'remote') return <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />;
@@ -106,10 +77,12 @@ export function JobCard({
   const fulfilled = isJobFulfilled(job);
   const isFresherFriendly =
     job.experienceLevel === 'fresher' || job.experienceLevel === 'internship';
-  const salary = formatSalaryINR(job);
+  const salary = formatSalary(job);
   const { skills: userSkills } = useUserSkills();
   const fit = userSkills.length ? computeKeywordFitScore(job, { education: '', skills: userSkills }) : null;
   const initials = getCompanyInitials(job.company);
+  const { tr } = usePrefs();
+  const badge = fresherBadge(job);
 
   const handleSave = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -138,7 +111,7 @@ export function JobCard({
         'group rounded-[14px] hh-glass-card cursor-pointer',
         !fulfilled && 'hh-job-card',
         fulfilled && 'bg-[var(--color-surface-muted)] opacity-85',
-        compact ? 'p-4' : 'p-4 sm:p-5',
+        compact ? 'p-4' : 'p-4 sm:p-[18px]',
         className
       )}
     >
@@ -184,11 +157,11 @@ export function JobCard({
                 )}
               </div>
               <p className="text-[14px] font-medium text-[var(--color-ink-secondary)] mt-0.5 truncate">
-                {job.company}
+                <Link href={`/companies/${companySlug(job.company)}`} onClick={(e) => e.stopPropagation()} className="hover:text-[var(--color-primary)] hover:underline">{job.company}</Link>
               </p>
             </div>
 
-            {fit && <span className="flex flex-col items-center gap-0.5"><FitRing score={fit.fitScore} /><span className="text-[10px] font-semibold text-[var(--color-ink-secondary)]">{fit.hasSkillTags ? 'AI fit' : 'AI fit · no skill tags'}</span></span>}
+            {fit && <span className="flex flex-col items-center gap-0.5"><FitRing score={fit.fitScore} size={38} /><span className="text-[10px] font-semibold text-[var(--color-ink-secondary)]">AI fit</span></span>}
             {/* Save Button (44x44px touch target) */}
             {onSave && (
               <button
@@ -217,7 +190,7 @@ export function JobCard({
           </div>
 
           {/* Scan Strip: Location + Work mode + Experience + Salary */}
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px]">
+          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px]">
             <span className="inline-flex items-center gap-1.5 text-[var(--color-ink)] font-medium">
               {renderWorkModeIcon(job.workMode)}
               <span>
@@ -237,6 +210,11 @@ export function JobCard({
               <Briefcase className="h-3 w-3 shrink-0" aria-hidden="true" />
               {getExperienceLabel(job.experienceLevel)}
             </span>
+            {badge && (
+              <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold bg-[var(--color-emerald-primary)] text-white border border-[var(--color-emerald-primary)]">
+                {tr(badge)}
+              </span>
+            )}
 
             <span
               className={cn(
@@ -255,7 +233,7 @@ export function JobCard({
           {!compact && job.techStack && job.techStack.length > 0 && (
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {Array.from(new Set(job.techStack.map((t) => t.trim()).filter(Boolean)))
-                .slice(0, 4)
+                .slice(0, 3)
                 .map((tech) => (
                   <span
                     key={tech}
@@ -268,7 +246,7 @@ export function JobCard({
           )}
 
           {/* Footer Row: Source + Posted + Single Clear Apply Action */}
-          <div className="mt-3.5 pt-3 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div className="mt-3 pt-2.5 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--color-ink-secondary)]">
               <span className="hh-source-chip inline-flex items-center gap-1 font-medium text-[var(--color-ink)]">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-emerald-mid)] shrink-0" aria-hidden="true" />
@@ -295,15 +273,10 @@ export function JobCard({
                   View similar jobs
                 </Link>
               ) : job.applyUrl ? (
-                <a
-                  href={job.applyUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hh-apply-cta inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-[10px] text-[13.5px] font-semibold text-white motion-safe:hover:scale-[1.03] active:scale-[0.97] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
-                >
-                  <span>Apply</span>
-                  <ArrowRight className="hh-apply-arrow h-4 w-4 shrink-0" aria-hidden="true" />
-                </a>
+                <>
+                  <ShareButton job={job} />
+                  <ApplyButton job={job} />
+                </>
               ) : (
                 <span className="inline-flex items-center justify-center min-h-[44px] px-3.5 rounded-[10px] text-[12px] font-medium border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)]">
                   Apply link not available
@@ -322,7 +295,7 @@ export function JobCardSkeleton({ compact = false }: { compact?: boolean }) {
     <div
       className={cn(
         'rounded-[14px] hh-glass-card',
-        compact ? 'p-4' : 'p-4 sm:p-5'
+        compact ? 'p-4' : 'p-4 sm:p-[18px]'
       )}
       aria-hidden="true"
     >

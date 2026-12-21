@@ -25,7 +25,6 @@ export async function GET() {
       {
         ok: false,
         database: 'disconnected',
-        error: error instanceof Error ? error.message : 'Unknown database error',
       },
       { status: 503 }
     );

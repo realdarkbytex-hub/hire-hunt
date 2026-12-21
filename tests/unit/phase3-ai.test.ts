@@ -7,7 +7,7 @@ describe('phase3', () => {
   it('copy has no tech-only headline', () => {
     for (const f of ['src/app/HomePageClient.tsx','src/app/layout.tsx','src/app/page.tsx','src/components/layout/Footer.tsx'])
       expect(readFileSync(f,'utf8')).not.toMatch(/tech jobs|early-career tech/i);
-    expect(readFileSync('src/app/HomePageClient.tsx','utf8')).toContain('Every profession. Fresher first.');
+    expect(readFileSync('src/lib/prefs.ts','utf8')).toContain('Every profession. Fresher first.');
   });
   it('fit score fallback matches skills', () => {
     const r = computeKeywordFitScore(job({}), { education:'', skills:['Excel'] });

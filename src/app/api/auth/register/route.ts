@@ -2,8 +2,10 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/db';
 import { registerSchema } from '@/lib/validations';
+import { clientIp, rateLimit } from '@/lib/security';
 
 export async function POST(request: Request) {
+  if (!rateLimit(`register:${clientIp(request.headers)}`, 5, 15 * 60_000)) return NextResponse.json({ error: 'Too many attempts. Please wait and try again.' }, { status: 429 });
   try {
     const body = await request.json().catch(() => null);
     const parsed = registerSchema.safeParse(body);
@@ -25,9 +27,10 @@ export async function POST(request: Request) {
     });
 
     if (existingUser) {
+      // Generic message: never reveal whether an email is registered.
       return NextResponse.json(
-        { error: 'An account with this email already exists' },
-        { status: 409 }
+        { error: 'Could not create your account. Please check your details or sign in.' },
+        { status: 400 }
       );
     }
 

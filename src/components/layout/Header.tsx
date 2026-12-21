@@ -4,22 +4,31 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { motion, useReducedMotion, AnimatePresence } from 'motion/react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
+import { usePrefs } from '@/components/providers/AppPrefs';
+import type { LabelKey } from '@/lib/prefs';
 import { Logo } from '@/components/ui/Logo';
 import { UserMenu } from '@/components/auth/UserMenu';
+import { AlertBell } from '@/components/phase5/AlertBell';
 import { cn } from '@/lib/utils';
 
-const NAV_ITEMS = [
-  { href: '/', label: 'Jobs' },
-  { href: '/collections', label: 'Collections' },
-  { href: '/industry', label: 'Industry' },
-  { href: '/tracker', label: 'Tracker' },
-] as const;
+const NAV_ITEMS: { href: string; label: LabelKey }[] = [
+  { href: '/', label: 'jobs' },
+  { href: '/dashboard', label: 'dashboard' },
+  { href: '/collections', label: 'collections' },
+  { href: '/tracker', label: 'tracker' },
+  { href: '/resume', label: 'resume' },
+  { href: '/companies', label: 'companies' },
+  { href: '/salary', label: 'salary' },
+  { href: '/interview', label: 'interview' },
+  { href: '/industry', label: 'industry' },
+];
 
 export function Header() {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const reduceMotion = useReducedMotion();
+  const { theme, lang, toggleTheme, toggleLang, tr } = usePrefs();
 
   const isRouteActive = (href: string) => {
     if (href === '/') return pathname === '/' || pathname.startsWith('/jobs');
@@ -59,13 +68,22 @@ export function Header() {
                       : 'text-[var(--color-dark-muted)] hover:text-white hover:bg-white/10'
                   )}
                 >
-                  {item.label}
+                  {tr(item.label)}
                 </Link>
               );
             })}
           </nav>
 
-          <div className="hidden md:flex items-center gap-3 shrink-0">
+          <div className="hidden md:flex items-center gap-2 shrink-0">
+            <button type="button" onClick={toggleLang} aria-label="Hindi / English"
+              className="min-h-[44px] px-3 rounded-[8px] text-[13px] font-semibold text-[var(--color-emerald-pale)] hover:bg-white/10 cursor-pointer">
+              {lang === 'hi' ? 'EN' : 'हिं'}
+            </button>
+            <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Light mode' : 'Dark mode'} aria-pressed={theme === 'dark'}
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[8px] text-[var(--color-emerald-pale)] hover:bg-white/10 cursor-pointer">
+              {theme === 'dark' ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
+            </button>
+            <AlertBell />
             <UserMenu variant="dark" />
           </div>
 
@@ -112,10 +130,20 @@ export function Header() {
                           : 'text-[var(--color-dark-muted)] hover:text-white hover:bg-white/10'
                       )}
                     >
-                      {item.label}
+                      {tr(item.label)}
                     </Link>
                   );
                 })}
+                <div className="flex gap-2 pt-3 mt-2 border-t border-[var(--color-dark-border)]">
+                  <button type="button" onClick={toggleTheme} aria-pressed={theme === 'dark'}
+                    className="flex-1 min-h-[44px] rounded-[8px] bg-white/10 text-white text-[14px] font-medium cursor-pointer">
+                    {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+                  </button>
+                  <button type="button" onClick={toggleLang}
+                    className="flex-1 min-h-[44px] rounded-[8px] bg-white/10 text-white text-[14px] font-medium cursor-pointer">
+                    {lang === 'hi' ? 'English' : 'हिंदी / Hinglish'}
+                  </button>
+                </div>
                 <div className="pt-3 mt-2 border-t border-[var(--color-dark-border)]">
                   <UserMenu variant="dark" mobile onNavigate={() => setIsMobileMenuOpen(false)} />
                 </div>

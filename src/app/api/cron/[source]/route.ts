@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { runIngestion, type IngestionSourceId } from '@/lib/jobs/real-ingestion';
+import { timingSafeEqualStr } from '@/lib/security';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
@@ -15,7 +16,7 @@ async function handle(request: Request, source: string) {
   const secret = process.env.CRON_SECRET;
   const auth = request.headers.get('authorization');
   const headerSecret = request.headers.get('x-cron-secret');
-  if (!secret || (auth !== `Bearer ${secret}` && headerSecret !== secret)) {
+  if (!secret || !(timingSafeEqualStr(auth ?? '', `Bearer ${secret}`) || timingSafeEqualStr(headerSecret ?? '', secret))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   if (!SOURCES.includes(source as IngestionSourceId)) {

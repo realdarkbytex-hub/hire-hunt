@@ -3,7 +3,9 @@ import { Plus_Jakarta_Sans, Inter } from 'next/font/google';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
+import { InstallPrompt } from '@/components/phase5/InstallPrompt';
 import { AuthProvider } from '@/components/providers/AuthProvider';
+import { AppPrefsProvider, PREFS_INIT_SCRIPT } from '@/components/providers/AppPrefs';
 import { MotionConfig } from 'motion/react';
 import './globals.css';
 
@@ -79,6 +81,8 @@ export const metadata: Metadata = {
     images: ['/og-image.svg'],
   },
   metadataBase: new URL('https://hire-hunt-app.vercel.app'),
+  manifest: '/manifest.json',
+  appleWebApp: { capable: true, title: 'HireHunt', statusBarStyle: 'black-translucent' },
   alternates: {
     canonical: 'https://hire-hunt-app.vercel.app',
   },
@@ -109,7 +113,8 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-screen bg-[var(--color-bg)] text-[var(--color-ink)] font-body antialiased flex flex-col"
       >
-        <AuthProvider>
+        <script dangerouslySetInnerHTML={{ __html: PREFS_INIT_SCRIPT }} />
+        <AuthProvider><AppPrefsProvider>
           <MotionConfig reducedMotion="user">
             {/* Shared subtle SVG refraction filter for Liquid Glass edges (disabled on mobile & reduced-motion) */}
             <svg
@@ -145,8 +150,9 @@ export default function RootLayout({
             </main>
             <Footer />
             <MobileBottomNav />
+            <InstallPrompt />
           </MotionConfig>
-        </AuthProvider>
+        </AppPrefsProvider></AuthProvider>
       </body>
     </html>
   );

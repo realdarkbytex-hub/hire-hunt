@@ -16,6 +16,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Job } from '@/types/job';
+import { formatSalary } from '@/lib/jobs/salary';
 import {
   cn,
   formatRelativeTime,
@@ -34,32 +35,6 @@ interface JobDetailPageClientProps {
 
 import { readSavedJobIds, toggleSavedJobInStore } from '@/lib/jobs/saved-store';
 
-function formatSalaryINR(job: Job): { label: string; isDisclosed: boolean; isEstimate: boolean } {
-  if (!job.salaryRange || (!job.salaryRange.min && !job.salaryRange.max)) {
-    return { label: 'Salary not disclosed', isDisclosed: false, isEstimate: false };
-  }
-  const { min, max, currency = 'INR' } = job.salaryRange;
-  const symbol = currency === 'INR' ? '₹' : `${currency} `;
-  const isIntern = job.experienceLevel === 'internship' || /intern/i.test(job.title);
-  const isEstimate = job.isSample === true || job.salaryRange?.predicted === true || /^job-\d+$/.test(job.id);
-  if (currency === 'INR') {
-    const fmt = (v: number) => {
-      if (!isIntern && v >= 100000) {
-        const lpa = v / 100000;
-        return Number.isInteger(lpa) ? `${lpa}L` : `${lpa.toFixed(1)}L`;
-      }
-      if (v >= 1000) return `${Math.round(v / 1000)}k`;
-      return v.toLocaleString('en-IN');
-    };
-    const unit = isIntern ? '/ mo' : '/ yr';
-    const labelSuffix = isEstimate ? ' (Estimated range)' : '';
-    if (min && max && min !== max) return { label: `${symbol}${fmt(min)}–${fmt(max)} ${unit}${labelSuffix}`, isDisclosed: true, isEstimate };
-    if (min) return { label: `${symbol}${fmt(min)}+ ${unit}${labelSuffix}`, isDisclosed: true, isEstimate };
-    if (max) return { label: `Up to ${symbol}${fmt(max)} ${unit}${labelSuffix}`, isDisclosed: true, isEstimate };
-  }
-  if (min && max && min !== max) return { label: `${symbol}${min.toLocaleString()}–${max.toLocaleString()}`, isDisclosed: true, isEstimate };
-  return { label: 'Salary not disclosed', isDisclosed: false, isEstimate: false };
-}
 
 function getCompanyInitials(company: string): string {
   const words = company.trim().split(/\s+/).filter(Boolean);
@@ -71,7 +46,7 @@ function getCompanyInitials(company: string): string {
 export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientProps) {
   const [isSaved, setIsSaved] = useState(false);
   const [copied, setCopied] = useState(false);
-  const salary = formatSalaryINR(job);
+  const salary = formatSalary(job);
   const isFresher = job.experienceLevel === 'fresher' || job.experienceLevel === 'internship';
 
   useEffect(() => {

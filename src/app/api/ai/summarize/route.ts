@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { aiRateLimitOk, clientIp } from '@/lib/security';
 import { summarizeJobWithAi } from '@/lib/ai';
 import { DEFAULT_CANDIDATE_PROFILE } from '@/lib/ai-fallback';
 import { resolveJobDetailBySlug } from '@/lib/jobs/repository';
@@ -15,6 +16,7 @@ const SummarizeRequestSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  if (!aiRateLimitOk(clientIp(request.headers))) return NextResponse.json({ error: 'Too many requests. Please wait a bit.' }, { status: 429 });
   try {
     const body = await request.json().catch(() => null);
     const parsed = SummarizeRequestSchema.safeParse(body);

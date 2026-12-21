@@ -72,6 +72,7 @@ export function ApplicationTracker({
   const [newJobId, setNewJobId] = useState('');
   const [newStatus, setNewStatus] = useState<ApplicationStatus>('saved');
   const [newNotes, setNewNotes] = useState('');
+  const [view, setView] = useState<'board' | 'list'>('board');
 
   // Load & migrate localStorage applications to PostgreSQL when signed in
   useEffect(() => {
@@ -390,7 +391,57 @@ export function ApplicationTracker({
         />
       </div>
 
-      {/* Applications List */}
+
+      {/* View toggle */}
+      <div className="flex gap-2" role="tablist" aria-label="Tracker view">
+        {(['board', 'list'] as const).map((v) => (
+          <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}
+            className={cn('filter-pill capitalize', view === v && 'filter-pill-active')}>{v}</button>
+        ))}
+      </div>
+
+      {view === 'board' ? (
+        <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-5 items-start" aria-label="Application board">
+          {STATUS_OPTIONS.map((col) => {
+            const colApps = filteredApplications.filter((a) => a.status === col.value);
+            return (
+              <section key={col.value} className="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-muted)]/50 p-3 min-h-[180px]"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => { const id = e.dataTransfer.getData('text/plain'); if (id) updateApplication(id, { status: col.value }); }}>
+                <h3 className="font-display font-bold text-sm flex items-center gap-2 px-1">
+                  {col.icon} {col.label}
+                  <span className="ml-auto rounded-full bg-white px-2 py-0.5 text-[12px] tabular-nums">{colApps.length}</span>
+                </h3>
+                <ul className="grid gap-2 mt-3">
+                  {colApps.map((app) => {
+                    const job = getJob(app.jobId);
+                    const idx = STATUS_OPTIONS.findIndex((o) => o.value === app.status);
+                    return (
+                      <li key={app.id} draggable
+                        onDragStart={(e) => e.dataTransfer.setData('text/plain', app.id)}
+                        className="rounded-[10px] bg-white border border-[var(--color-border)] p-3 shadow-sm cursor-grab">
+                        <Link href={job ? `/jobs/${job.slug}` : '#'} className="font-semibold text-[13px] leading-snug block hover:text-[var(--color-primary)]">
+                          {job?.title || 'Unknown role'}
+                        </Link>
+                        <p className="text-[12px] text-[var(--color-ink-secondary)] mt-0.5">{job?.company} · {job?.location}</p>
+                        <div className="flex gap-1 mt-2">
+                          <button disabled={idx === 0} aria-label="Move back"
+                            onClick={() => updateApplication(app.id, { status: STATUS_OPTIONS[idx - 1].value })}
+                            className="min-h-[44px] flex-1 rounded-[8px] border border-[var(--color-border)] text-[12px] font-semibold disabled:opacity-40">← Back</button>
+                          <button disabled={idx === STATUS_OPTIONS.length - 1} aria-label="Move forward"
+                            onClick={() => updateApplication(app.id, { status: STATUS_OPTIONS[idx + 1].value })}
+                            className="min-h-[44px] flex-1 rounded-[8px] bg-[var(--color-primary)] text-white text-[12px] font-semibold disabled:opacity-40">Move →</button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                  {colApps.length === 0 && <li className="text-[12px] text-[var(--color-ink-secondary)] text-center py-6">Drop jobs here</li>}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+      ) : (
       <Card variant="default" padding="none">
         {filteredApplications.length === 0 ? (
           <div className="p-12 text-center">
@@ -530,7 +581,7 @@ export function ApplicationTracker({
           </div>
         )}
       </Card>
-
+      )}
       {/* Add Application Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
