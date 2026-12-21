@@ -60,8 +60,14 @@ export function IndustryPageClient({
   const [isSyncingJobs, setIsSyncingJobs] = useState(false);
 
   const filteredArticles = useMemo(() => {
-    if (selectedTopic === 'All') return articles;
-    return articles.filter(a => a.topic === selectedTopic);
+    const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const recent = articles.filter((a) => {
+      const ts = new Date(a.publishedAt).getTime();
+      return !Number.isNaN(ts) && ts >= thirtyDaysAgo;
+    });
+    const pool = recent.length > 0 ? recent : articles.slice(0, 9);
+    if (selectedTopic === 'All') return pool;
+    return pool.filter(a => a.topic === selectedTopic);
   }, [articles, selectedTopic]);
 
   const refreshPulse = useCallback(async () => {
@@ -109,7 +115,7 @@ export function IndustryPageClient({
                 Job Industry &amp; Career Growth
               </h1>
               <p className="text-body text-[var(--color-ink-secondary)] mt-1.5">
-                Live tech market news, career growth roadmaps, skill demand rankings, and open zero-auth job APIs
+                Recent tech market news, career growth roadmaps, skill demand rankings, and open zero-auth job APIs
               </p>
             </div>
 
@@ -352,7 +358,7 @@ export function IndustryPageClient({
                       loading={isSyncingJobs}
                       leftIcon={<RefreshCw className="h-4 w-4" />}
                     >
-                      {isSyncingJobs ? 'Fetching Live Jobs...' : 'Fetch Live Public API Jobs'}
+                      {isSyncingJobs ? 'Fetching Jobs...' : 'Fetch Public API Jobs'}
                     </Button>
                   </div>
 
@@ -399,7 +405,7 @@ export function IndustryPageClient({
                 {publicJobsResult && publicJobsResult.jobs.length > 0 && (
                   <div>
                     <h3 className="font-display text-heading-lg text-[var(--color-ink)] mb-4">
-                      Live Normalized Roles ({publicJobsResult.jobs.length})
+                      Normalized Roles ({publicJobsResult.jobs.length})
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {publicJobsResult.jobs.slice(0, 12).map((job: Job) => (

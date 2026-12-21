@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: JobDetailPageProps): Promise<
     const company = resolved.job?.company ?? resolved.inferredMeta?.company;
     return {
       title: company ? `${title} at ${company} — Filled` : `${title} — Filled`,
-      description: 'This role has been filled — explore similar open roles on HireHunt.',
+      description: 'This role has been filled — explore similar roles in the catalog on HireHunt.',
     };
   }
 

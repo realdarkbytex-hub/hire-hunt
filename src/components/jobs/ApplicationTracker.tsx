@@ -25,6 +25,7 @@ import {
   Cloud,
   HardDrive,
 } from 'lucide-react';
+import { mergeSavedIdsIntoApplications, removeSavedJobFromStore } from '@/lib/jobs/saved-store';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 
 const STORAGE_KEY = 'hire-hunt-applications';
@@ -57,7 +58,7 @@ export function ApplicationTracker({
   const hasSyncedRef = useRef(false);
 
   const [applications, setApplications] = useState<Application[]>(() =>
-    localStorageGet<Application[]>(STORAGE_KEY, [])
+    mergeSavedIdsIntoApplications(localStorageGet<Application[]>(STORAGE_KEY, []), jobs)
   );
   const [isSyncing, setIsSyncing] = useState(false);
   const [hasLoadedRemote, setHasLoadedRemote] = useState(false);
@@ -85,7 +86,10 @@ export function ApplicationTracker({
       setIsSyncing(true);
       setSyncError(null);
       try {
-        const localApps = localStorageGet<Application[]>(STORAGE_KEY, []);
+        const localApps = mergeSavedIdsIntoApplications(
+          localStorageGet<Application[]>(STORAGE_KEY, []),
+          jobs
+        );
         if (localApps.length > 0) {
           const res = await fetch('/api/applications/sync', {
             method: 'POST',
@@ -250,12 +254,14 @@ export function ApplicationTracker({
 
   const deleteApplication = async (id: string) => {
     setSyncError(null);
+    const target = applications.find((app) => app.id === id);
     if (isAuthenticated) {
       try {
         const res = await fetch(`/api/applications/${encodeURIComponent(id)}`, {
           method: 'DELETE',
         });
         if (!res.ok) throw new Error('Failed to delete application');
+        if (target) removeSavedJobFromStore(target.jobId);
         setApplications(prev => prev.filter(app => app.id !== id));
       } catch (err) {
         setSyncError(err instanceof Error ? err.message : 'Failed to delete application');
@@ -263,6 +269,7 @@ export function ApplicationTracker({
       return;
     }
 
+    if (target) removeSavedJobFromStore(target.jobId);
     setApplications(prev => prev.filter(app => app.id !== id));
   };
 
@@ -471,7 +478,7 @@ export function ApplicationTracker({
                           <div className="flex items-center gap-3 mt-2 text-caption text-muted-sage">
                             <span className="flex items-center gap-1 font-mono">
                               <Calendar className="h-3 w-3" />
-                              Applied: {formatRelativeTime(app.appliedAt)}
+                              {app.status === 'saved' ? 'Saved' : 'Applied'}: {formatRelativeTime(app.appliedAt)}
                             </span>
                             <span className="flex items-center gap-1 font-mono">
                               <Clock className="h-3 w-3" />

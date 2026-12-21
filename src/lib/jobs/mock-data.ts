@@ -217,14 +217,27 @@ function generateSlug(title: string, company: string, index: number): string {
   return `${base}-${suffix}`;
 }
 
-function randomDateWithin(days: number): string {
-  const now = new Date();
-  const past = new Date(now.getTime() - Math.random() * days * 24 * 60 * 60 * 1000);
+// Deterministic seeded PRNG (mulberry32) so catalog & counts are identical across all requests/lambdas
+function createSeededRng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const FIXED_ANCHOR_MS = Date.parse('2026-12-21T12:00:00.000Z');
+
+function seededDateWithin(rng: () => number, days: number): string {
+  const past = new Date(FIXED_ANCHOR_MS - rng() * days * 24 * 60 * 60 * 1000);
   return past.toISOString();
 }
 
 function calculateFreshnessTag(postedAt: string): FreshnessTag {
-  const hoursDiff = (Date.now() - new Date(postedAt).getTime()) / (1000 * 60 * 60);
+  const hoursDiff = (FIXED_ANCHOR_MS - new Date(postedAt).getTime()) / (1000 * 60 * 60);
   if (hoursDiff <= 24) return '24h';
   if (hoursDiff <= 72) return '3d';
   if (hoursDiff <= 168) return '7d';
@@ -232,10 +245,10 @@ function calculateFreshnessTag(postedAt: string): FreshnessTag {
   return 'older';
 }
 
-function calculateGhostRisk(freshnessTag: FreshnessTag, sourceBoard: string): { score: number; level: GhostRiskLevel } {
+function calculateGhostRisk(freshnessTag: FreshnessTag, sourceBoard: string, rng: () => number): { score: number; level: GhostRiskLevel } {
   const baseScore = freshnessTag === '24h' ? 10 : freshnessTag === '3d' ? 25 : freshnessTag === '7d' ? 45 : freshnessTag === '30d' ? 70 : 90;
   const sourceBonus = SOURCE_BOARDS.indexOf(sourceBoard) < 3 ? -10 : 0; // Direct career pages more trusted
-  const score = Math.max(0, Math.min(100, baseScore + sourceBonus + Math.floor(Math.random() * 15)));
+  const score = Math.max(0, Math.min(100, baseScore + sourceBonus + Math.floor(rng() * 15)));
 
   let level: GhostRiskLevel = 'verified';
   if (score > 60) level = 'stale';
@@ -245,28 +258,29 @@ function calculateGhostRisk(freshnessTag: FreshnessTag, sourceBoard: string): { 
 }
 
 export function generateMockJobs(count: number = 150): Job[] {
+  const rng = createSeededRng(20261221);
   const jobs: Job[] = [];
 
   for (let i = 0; i < count; i++) {
-    const template = JOB_TEMPLATES[Math.floor(Math.random() * JOB_TEMPLATES.length)];
-    const company = COMPANIES[Math.floor(Math.random() * COMPANIES.length)];
+    const template = JOB_TEMPLATES[Math.floor(rng() * JOB_TEMPLATES.length)];
+    const company = COMPANIES[Math.floor(rng() * COMPANIES.length)];
     const location = company.location === 'Remote' ? 'Remote India' :
-      (Math.random() > 0.3 ? company.location : LOCATIONS[Math.floor(Math.random() * LOCATIONS.length)]);
+      (rng() > 0.3 ? company.location : LOCATIONS[Math.floor(rng() * LOCATIONS.length)]);
     const workMode = location.includes('Remote') ? 'remote' :
-      (Math.random() > 0.6 ? 'hybrid' : 'onsite') as WorkMode;
-    const postedAt = randomDateWithin(60);
+      (rng() > 0.6 ? 'hybrid' : 'onsite') as WorkMode;
+    const postedAt = seededDateWithin(rng, 45);
     const freshnessTag = calculateFreshnessTag(postedAt);
-    const sourceBoard = SOURCE_BOARDS[Math.floor(Math.random() * SOURCE_BOARDS.length)];
-    const { score: ghostRiskScore, level: ghostRiskLevel } = calculateGhostRisk(freshnessTag, sourceBoard);
+    const sourceBoard = SOURCE_BOARDS[Math.floor(rng() * SOURCE_BOARDS.length)];
+    const { score: ghostRiskScore, level: ghostRiskLevel } = calculateGhostRisk(freshnessTag, sourceBoard, rng);
     const slug = generateSlug(template.title, company.name, i);
 
     // Add some variation to tech stack without duplicating existing entries
     const techSet = new Set(template.techStack);
-    if (Math.random() > 0.5) {
+    if (rng() > 0.5) {
       techSet.add('Git');
       techSet.add('CI/CD');
     }
-    if (Math.random() > 0.7) techSet.add('Docker');
+    if (rng() > 0.7) techSet.add('Docker');
     const techStack = Array.from(techSet);
 
     jobs.push({
@@ -284,8 +298,10 @@ export function generateMockJobs(count: number = 150): Job[] {
       freshnessTag,
       ghostRiskScore,
       ghostRiskLevel,
-      sourceBoard,
-      applyUrl: `https://${company.name.toLowerCase().replace(/\s+/g, '')}.com/careers/${slug}`,
+      sourceBoard: 'Sample Catalog',
+      // Do not fabricate fake employer /careers/<slug> URLs that 404.
+      // Live API jobs supply their real posting URL via /api/public-jobs.
+      applyUrl: '',
       description: template.baseDescription,
       requirements: template.baseRequirements,
       highlights: [
@@ -436,11 +452,11 @@ export function getCollections() {
       id: 'coll-11',
       slug: 'cloud-devops',
       title: 'Cloud / DevOps',
-      description: 'Infrastructure, CI/CD, and platform engineering',
+      description: 'Infrastructure, CI/CD, and platform engineering roles',
       icon: 'cloud',
-      type: 'tech-stack' as const,
-      jobCount: MOCK_JOBS.filter(j => j.techStack.includes('AWS') || j.techStack.includes('Docker') || j.techStack.includes('Kubernetes')).length,
-      filters: { techStack: ['AWS', 'Docker', 'Kubernetes'] } as JobFilters,
+      type: 'role-track' as const,
+      jobCount: MOCK_JOBS.filter(j => j.specialization.includes('devops-cloud')).length,
+      filters: { specialization: ['devops-cloud' as Specialization] } as JobFilters,
     },
     {
       id: 'coll-12',

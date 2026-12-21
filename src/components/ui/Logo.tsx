@@ -29,8 +29,8 @@ export function Logo({ size = 'md', className, showText = false, tone = 'dark' }
 
   const tileClasses =
     tone === 'dark'
-      ? 'bg-[var(--color-accent)] text-[var(--color-ink)]'
-      : 'bg-[var(--color-dark)] text-white';
+      ? 'bg-[var(--color-emerald-mint)] text-[var(--color-emerald-base)]'
+      : 'bg-[var(--color-emerald-primary)] text-white';
 
   const textClasses =
     tone === 'dark' ? 'text-white' : 'text-[var(--color-ink)]';

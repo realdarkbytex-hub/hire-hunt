@@ -11,7 +11,7 @@ const FOOTER_SECTIONS = [
       { label: 'All jobs', href: '/' },
       { label: 'Collections', href: '/collections' },
       { label: 'Industry & Growth', href: '/industry' },
-      { label: 'Live pipeline', href: '/pipeline' },
+      { label: 'Data pipeline', href: '/pipeline' },
     ],
   },
   {
@@ -35,28 +35,32 @@ const FOOTER_SECTIONS = [
 
 export function Footer() {
   return (
-    <footer className="bg-[var(--color-dark)] text-white border-t border-[var(--color-dark-border)]">
-      <div className="container-hh py-12">
+    <footer className="relative overflow-hidden bg-[var(--color-emerald-base)] text-white border-t border-[var(--color-dark-border)]">
+      {/* Single soft blurred mint orb */}
+      <div
+        className="hh-orb hh-orb-mint w-72 h-72 -bottom-24 -right-16"
+        aria-hidden="true"
+      />
+
+      <div className="container-hh py-12 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
-          {/* Brand & Trust */}
           <div className="sm:col-span-2">
             <Link href="/" className="inline-flex items-center mb-4" aria-label="HireHunt Home">
               <Logo size="md" showText tone="dark" />
             </Link>
             <p className="text-[14px] text-[var(--color-dark-muted)] max-w-sm leading-relaxed mb-4">
-              Jobs are sourced from official company career pages. Built for Indian freshers and
-              early-career tech talent (0–5 years), with zero reposts, zero fake counts, and no
-              invented salaries.
+              Built for Indian freshers and early-career tech talent (0–5 years). Explore a curated
+              sample catalog with level-based salary estimates clearly labeled. Real job ingestion
+              is coming soon.
             </p>
-            <div className="inline-flex items-start gap-2.5 rounded-[8px] border border-[var(--color-dark-border)] bg-[var(--color-dark-surface)] px-3.5 py-2.5 max-w-sm">
-              <ShieldCheck className="h-4 w-4 text-[var(--color-accent)] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="inline-flex items-start gap-2.5 rounded-[10px] border border-[var(--color-dark-border)] bg-[var(--color-emerald-deep)]/80 px-3.5 py-2.5 max-w-sm">
+              <ShieldCheck className="h-4 w-4 text-[var(--color-emerald-mint)] shrink-0 mt-0.5" aria-hidden="true" />
               <p className="text-[13px] text-white leading-snug">
                 HireHunt never charges money for a job. Never pay anyone for an offer letter.
               </p>
             </div>
           </div>
 
-          {/* Link Columns */}
           {FOOTER_SECTIONS.map((section) => (
             <div key={section.title}>
               <h3 className="font-display text-[14px] font-semibold text-white mb-3">
@@ -67,7 +71,7 @@ export function Footer() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-[14px] text-[var(--color-dark-muted)] hover:text-white transition-colors inline-flex items-center min-h-[28px]"
+                      className="text-[14px] text-[var(--color-dark-muted)] hover:text-[var(--color-emerald-mint)] transition-colors inline-flex items-center min-h-[28px]"
                     >
                       {link.label}
                     </Link>
@@ -80,7 +84,7 @@ export function Footer() {
 
         <div className="mt-10 pt-6 border-t border-[var(--color-dark-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[13px] text-[var(--color-dark-muted)]">
           <p>© {new Date().getFullYear()} HireHunt. Built for Indian freshers and early-career talent.</p>
-          <p>Direct links to official company career pages.</p>
+          <p>Sample catalog — real job ingestion coming soon.</p>
         </div>
       </div>
     </footer>

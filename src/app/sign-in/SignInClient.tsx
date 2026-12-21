@@ -103,7 +103,7 @@ export function SignInClient({ oauthEnabled }: SignInClientProps) {
           </p>
         </div>
 
-        <div className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-6 shadow-[var(--shadow-sm)] space-y-5">
+        <div className="rounded-[14px] hh-glass-card p-6 space-y-5">
           {/* Mode Toggle */}
           <div
             className="grid grid-cols-2 rounded-[8px] bg-[var(--color-surface-muted)] p-1 border border-[var(--color-border)]"

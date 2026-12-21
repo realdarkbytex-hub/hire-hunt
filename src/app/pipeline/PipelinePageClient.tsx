@@ -39,42 +39,24 @@ export function PipelinePageClient({
   const [stages, setStages] = useState<PipelineStage[]>(initialStages);
   const [metrics, setMetrics] = useState<CatalogMetrics>(initialMetrics);
   const [isRunning, setIsRunning] = useState(false);
-  const [lastRun, setLastRun] = useState<Date>(new Date());
+  const [lastRun, setLastRun] = useState<Date>(() => new Date(initialMetrics.lastSync));
   const [autoRefresh, setAutoRefresh] = useState(false);
 
   const runPipeline = useCallback(async () => {
+    // Honest recompute only: metrics are recalculated from the catalog
+    // actually shown. No simulated stages, counts, or timestamps —
+    // real ingestion arrives in Phase 2.
     setIsRunning(true);
-    // Simulate pipeline run
-    const newStages = initialStages.map((stage, index) => ({
-      ...stage,
-      status: 'pending' as const,
-    }));
-    setStages(newStages);
-
-    // Simulate each stage
-    for (let i = 0; i < newStages.length; i++) {
-      const stage = { ...newStages[i], status: 'running' as const };
-      setStages(prev => prev.map((s, idx) => idx === i ? stage : s));
-
-      // Simulate work
-      await new Promise(resolve => setTimeout(resolve, 500 + Math.random() * 500));
-
-      const completedStage = {
-        ...stage,
-        status: 'completed' as const,
-        count: Math.floor(Math.random() * 50) + 100,
-        lastRun: new Date().toISOString(),
-        duration: Math.floor(Math.random() * 200) + 50,
-      };
-      setStages(prev => prev.map((s, idx) => idx === i ? completedStage : s));
-    }
-
-    // Update metrics
     const newMetrics = computeCatalogMetrics(allJobs);
-    setMetrics(newMetrics);
-    setLastRun(new Date());
+    setMetrics({
+      ...newMetrics,
+      activeSources: sources.length,
+      lastSync: initialMetrics.lastSync,
+    });
+    setStages(initialStages);
+    setLastRun(new Date(initialMetrics.lastSync));
     setIsRunning(false);
-  }, [initialStages, allJobs]);
+  }, [initialStages, initialMetrics.lastSync, allJobs, sources.length]);
 
   useEffect(() => {
     if (!autoRefresh) return;
@@ -91,7 +73,7 @@ export function PipelinePageClient({
   };
 
   const STAGE_DESCRIPTIONS: Record<string, string> = {
-    'Source Ingest': 'Fetching jobs from career pages, job boards, and APIs',
+    'Source Ingest': 'Loading the catalog currently shown on HireHunt',
     'Normalize': 'Converting raw data to unified Job schema',
     'Enrich & Tag': 'Adding skill tags, company types, ghost risk scores',
     'Deduplicate': 'Removing duplicate listings across sources',
@@ -105,13 +87,13 @@ export function PipelinePageClient({
         <div className="container-hh py-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--color-ink)]">Live Data Pipeline</h1>
-              <p className="text-body text-[var(--color-ink-secondary)] mt-1.5">Real-time ingestion → normalization → enrichment → deduplication → freshness scoring</p>
+              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--color-ink)]">Data Pipeline</h1>
+              <p className="text-body text-[var(--color-ink-secondary)] mt-1.5">Catalog statistics computed from the roles currently shown — sample catalog until real ingestion ships</p>
             </div>
             <div className="flex items-center gap-3">
               <Badge variant={autoRefresh ? 'success' : 'outline'} className="gap-1.5">
                 <Activity className="h-3 w-3" />
-                {autoRefresh ? 'Auto-refresh ON' : 'Auto-refresh OFF'}
+                {autoRefresh ? 'Auto-recompute ON' : 'Auto-recompute OFF'}
               </Badge>
               <Button
                 variant="secondary"
@@ -128,7 +110,7 @@ export function PipelinePageClient({
                 disabled={isRunning}
                 leftIcon={isRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
               >
-                {isRunning ? 'Running...' : 'Run Pipeline'}
+                {isRunning ? 'Recomputing...' : 'Recompute metrics'}
               </Button>
             </div>
           </div>
@@ -137,11 +119,11 @@ export function PipelinePageClient({
           <div className="mt-4 flex items-center gap-4 text-caption text-muted-sage">
             <span className="flex items-center gap-1">
               <Activity className="h-3 w-3" />
-              Last run: {lastRun.toLocaleString()}
+              Catalog data as of: {lastRun.toLocaleString()}
             </span>
             <span className="flex items-center gap-1">
               <Server className="h-3 w-3" />
-              {sources.filter(s => s.enabled).length} active sources
+              {sources.length} contributing {sources.length === 1 ? 'source' : 'sources'}
             </span>
             <span className="flex items-center gap-1">
               <Database className="h-3 w-3" />

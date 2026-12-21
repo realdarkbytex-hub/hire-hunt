@@ -1,5 +1,6 @@
 'use client';
 
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Job } from '@/types/job';
 import { JobCard, JobCardSkeleton, type CardFitInfo } from './JobCard';
 import { cn } from '@/lib/utils';
@@ -35,18 +36,12 @@ export function JobList({
   emptyMessage = 'No jobs matched your current filters.',
   className,
 }: JobListProps) {
+  const reduceMotion = useReducedMotion();
   const skeletonCount = compact ? 6 : 5;
 
   if (isLoading) {
     return (
-      <div
-        className={cn(
-          compact ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-3',
-          className
-        )}
-        role="status"
-        aria-label="Loading jobs"
-      >
+      <div className={cn(compact ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-3', className)} role="status" aria-label="Loading jobs">
         {Array.from({ length: skeletonCount }).map((_, i) => (
           <JobCardSkeleton key={i} compact={compact} />
         ))}
@@ -56,17 +51,17 @@ export function JobList({
 
   if (jobs.length === 0) {
     return (
-      <div
-        className={cn(
-          'rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] px-6 py-14 text-center',
-          className
-        )}
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+        className={cn('rounded-[14px] hh-glass-card px-6 py-14 text-center', className)}
         role="status"
       >
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-[10px] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] mb-4">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-[10px] bg-[var(--color-emerald-pale)] text-[var(--color-emerald-primary)] mb-4">
           <Search className="h-5 w-5" aria-hidden="true" />
         </div>
-        <h3 className="font-display text-[17px] font-semibold text-[var(--color-ink)] mb-1.5">
+        <h3 className="font-display text-[17px] font-semibold text-[var(--color-emerald-deep)] mb-1.5">
           No matching roles found
         </h3>
         <p className="text-[14px] text-[var(--color-ink-secondary)] max-w-md mx-auto">
@@ -79,34 +74,40 @@ export function JobList({
             </Button>
           </div>
         )}
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div
-      className={cn(
-        'animate-fade-in',
-        compact ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-3',
-        className
-      )}
-      role="list"
-      aria-label="Job listings"
-    >
-      {jobs.map((job) => (
-        <div key={job.id} role="listitem">
-          <JobCard
-            job={job}
-            onSave={onSave}
-            onQuickMatch={onQuickMatch}
-            onViewDetails={onViewDetails}
-            isSaved={savedJobIds.has(job.id)}
-            fitInfo={aiRankings?.[job.id]}
-            isFitLoading={aiLoadingIds?.has(job.id) ?? false}
-            compact={compact}
-          />
-        </div>
-      ))}
+    <div className={cn(compact ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-3', className)} role="list" aria-label="Job listings">
+      <AnimatePresence mode="popLayout" initial={false}>
+        {jobs.map((job, index) => (
+          <motion.div
+            key={job.id}
+            role="listitem"
+            layout={!reduceMotion}
+            initial={reduceMotion ? false : { opacity: 0, y: 14, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={reduceMotion ? undefined : { opacity: 0, scale: 0.985, transition: { duration: 0.16 } }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.65,
+              ease: [0.23, 1, 0.32, 1],
+              delay: reduceMotion ? 0 : Math.min(index * 0.04, 0.28),
+            }}
+          >
+            <JobCard
+              job={job}
+              onSave={onSave}
+              onQuickMatch={onQuickMatch}
+              onViewDetails={onViewDetails}
+              isSaved={savedJobIds.has(job.id)}
+              fitInfo={aiRankings?.[job.id]}
+              isFitLoading={aiLoadingIds?.has(job.id) ?? false}
+              compact={compact}
+            />
+          </motion.div>
+        ))}
+      </AnimatePresence>
     </div>
   );
 }
@@ -127,7 +128,7 @@ export function JobListHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--color-border)] mb-4">
       <p className="text-[14px] text-[var(--color-ink-secondary)]" aria-live="polite">
-        <span className="font-display font-bold text-[var(--color-ink)] tabular-nums text-[16px]">
+        <span className="font-display font-bold text-[var(--color-emerald-deep)] tabular-nums text-[16px]">
           {count}
         </span>{' '}
         {count === 1 ? 'role found' : 'roles found'}
@@ -140,10 +141,8 @@ export function JobListHeader({
         <select
           id="sort-select"
           value={sortBy}
-          onChange={(e) =>
-            onSortChange(e.target.value as 'freshness' | 'relevance' | 'company' | 'title')
-          }
-          className="min-h-[40px] rounded-[8px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 py-1.5 text-[13px] font-medium text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-soft)] focus:border-[var(--color-primary)] cursor-pointer"
+          onChange={(e) => onSortChange(e.target.value as 'freshness' | 'relevance' | 'company' | 'title')}
+          className="min-h-[40px] rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface-glass)] px-3 py-1.5 text-[13px] font-medium text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-emerald-mid)]/30 focus:border-[var(--color-emerald-mid)] cursor-pointer"
         >
           <option value="freshness">Newest first</option>
           <option value="relevance">Best match</option>
@@ -151,19 +150,13 @@ export function JobListHeader({
           <option value="title">Title A–Z</option>
         </select>
 
-        <div
-          className="hidden sm:inline-flex items-center rounded-[8px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-0.5"
-          role="group"
-          aria-label="View mode"
-        >
+        <div className="hidden sm:inline-flex items-center rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface-glass)] p-0.5" role="group" aria-label="View mode">
           <button
             type="button"
             onClick={() => onViewModeChange('list')}
             className={cn(
-              'min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-[6px] transition-colors cursor-pointer',
-              viewMode === 'list'
-                ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]'
-                : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
+              'min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-[7px] transition-colors cursor-pointer',
+              viewMode === 'list' ? 'bg-[var(--color-emerald-pale)] text-[var(--color-emerald-primary)]' : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
             )}
             aria-pressed={viewMode === 'list'}
             aria-label="List view"
@@ -176,10 +169,8 @@ export function JobListHeader({
             type="button"
             onClick={() => onViewModeChange('grid')}
             className={cn(
-              'min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-[6px] transition-colors cursor-pointer',
-              viewMode === 'grid'
-                ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]'
-                : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
+              'min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-[7px] transition-colors cursor-pointer',
+              viewMode === 'grid' ? 'bg-[var(--color-emerald-pale)] text-[var(--color-emerald-primary)]' : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
             )}
             aria-pressed={viewMode === 'grid'}
             aria-label="Grid view"

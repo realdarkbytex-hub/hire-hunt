@@ -9,7 +9,8 @@ import { JobList } from '@/components/jobs/JobList';
 import { FilterPanel } from '@/components/jobs/FilterPanel';
 import { JobDetailDrawer } from '@/components/jobs/JobDetailDrawer';
 import { cn } from '@/lib/utils';
-import { filterJobs } from '@/lib/jobs/ingestion';
+import { readSavedJobIds, toggleSavedJobInStore } from '@/lib/jobs/saved-store';
+import { filterJobs, sortJobs } from '@/lib/jobs/ingestion';
 import {
   Globe,
   Code,
@@ -24,7 +25,7 @@ import {
   Grid,
   List
 } from 'lucide-react';
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
@@ -73,7 +74,12 @@ export function CollectionsPageClient({
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [savedJobIds, setSavedJobIds] = useState<Set<string>>(new Set());
+  const [visibleCount, setVisibleCount] = useState(24);
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    setSavedJobIds(readSavedJobIds());
+  }, []);
 
   const filteredCollections = useMemo(() => {
     if (activeTab === 'all') return initialCollections;
@@ -81,12 +87,8 @@ export function CollectionsPageClient({
   }, [initialCollections, activeTab]);
 
   const handleSave = useCallback((job: Job) => {
-    setSavedJobIds(prev => {
-      const next = new Set(prev);
-      if (next.has(job.id)) next.delete(job.id);
-      else next.add(job.id);
-      return next;
-    });
+    const next = toggleSavedJobInStore(job);
+    setSavedJobIds(new Set(next));
   }, []);
 
   const handleQuickMatch = useCallback((job: Job) => {
@@ -107,10 +109,11 @@ export function CollectionsPageClient({
 
   const handleCollectionClick = useCallback((collection: Collection) => {
     setSelectedCollection(collection);
-    const jobs = filterJobs(allJobs, collection.filters);
+    const jobs = sortJobs(filterJobs(allJobs, collection.filters), sortBy);
     setCollectionJobs(jobs);
     setFilters({});
-  }, [allJobs]);
+    router.replace(`/collections?collection=${encodeURIComponent(collection.slug)}`, { scroll: false });
+  }, [allJobs, sortBy, router]);
 
   const handleCloseDrawer = useCallback(() => {
     setSelectedJob(null);
@@ -119,7 +122,8 @@ export function CollectionsPageClient({
   const handleCloseCollection = useCallback(() => {
     setSelectedCollection(null);
     setCollectionJobs([]);
-  }, []);
+    router.replace('/collections', { scroll: false });
+  }, [router]);
 
   const handleSortChange = useCallback((sort: 'freshness' | 'relevance' | 'company' | 'title') => {
     setSortBy(sort);
@@ -202,9 +206,9 @@ export function CollectionsPageClient({
             </div>
           </div>
 
-          {/* Job List */}
+          {/* Job List (paginated 24 per batch) */}
           <JobList
-            jobs={collectionJobs}
+            jobs={sortJobs(collectionJobs, sortBy).slice(0, visibleCount)}
             isLoading={isLoading}
             onSave={handleSave}
             onQuickMatch={handleQuickMatch}
@@ -213,6 +217,13 @@ export function CollectionsPageClient({
             compact={viewMode === 'grid'}
             emptyMessage="No jobs in this collection match your filters."
           />
+          {collectionJobs.length > visibleCount && (
+            <div className="mt-6 text-center">
+              <Button variant="secondary" size="md" onClick={() => setVisibleCount(c => c + 24)}>
+                Load more roles ({collectionJobs.length - visibleCount} remaining)
+              </Button>
+            </div>
+          )}
         </main>
 
         {/* Filter Panel */}
@@ -248,7 +259,7 @@ export function CollectionsPageClient({
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
               <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--color-ink)]">Curated Collections</h1>
-              <p className="text-body text-[var(--color-ink-secondary)] mt-1.5">Browse verified roles by region, tech stack, or role track</p>
+              <p className="text-body text-[var(--color-ink-secondary)] mt-1.5">Browse roles by region, tech stack, or role track</p>
             </div>
             <div className="flex items-center gap-2">
               <Badge variant="moss" className="gap-1.5">

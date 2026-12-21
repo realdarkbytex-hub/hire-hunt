@@ -31,29 +31,33 @@ interface JobDetailPageClientProps {
   relatedJobs: Job[];
 }
 
-const SAVED_STORAGE_KEY = 'hirehunt_saved_job_ids';
+import { readSavedJobIds, toggleSavedJobInStore } from '@/lib/jobs/saved-store';
 
-function formatSalaryINR(job: Job): { label: string; isDisclosed: boolean } {
+function formatSalaryINR(job: Job): { label: string; isDisclosed: boolean; isEstimate: boolean } {
   if (!job.salaryRange || (!job.salaryRange.min && !job.salaryRange.max)) {
-    return { label: 'Salary not disclosed', isDisclosed: false };
+    return { label: 'Salary not disclosed', isDisclosed: false, isEstimate: false };
   }
   const { min, max, currency = 'INR' } = job.salaryRange;
   const symbol = currency === 'INR' ? '₹' : `${currency} `;
+  const isIntern = job.experienceLevel === 'internship' || /intern/i.test(job.title);
+  const isEstimate = /^job-\d+$/.test(job.id);
   if (currency === 'INR') {
     const fmt = (v: number) => {
-      if (v >= 100000) {
+      if (!isIntern && v >= 100000) {
         const lpa = v / 100000;
         return Number.isInteger(lpa) ? `${lpa}L` : `${lpa.toFixed(1)}L`;
       }
       if (v >= 1000) return `${Math.round(v / 1000)}k`;
       return v.toLocaleString('en-IN');
     };
-    if (min && max && min !== max) return { label: `${symbol}${fmt(min)}–${fmt(max)} / yr`, isDisclosed: true };
-    if (min) return { label: `${symbol}${fmt(min)}+ / yr`, isDisclosed: true };
-    if (max) return { label: `Up to ${symbol}${fmt(max)} / yr`, isDisclosed: true };
+    const unit = isIntern ? '/ mo' : '/ yr';
+    const labelSuffix = isEstimate ? ' (Estimated range)' : '';
+    if (min && max && min !== max) return { label: `${symbol}${fmt(min)}–${fmt(max)} ${unit}${labelSuffix}`, isDisclosed: true, isEstimate };
+    if (min) return { label: `${symbol}${fmt(min)}+ ${unit}${labelSuffix}`, isDisclosed: true, isEstimate };
+    if (max) return { label: `Up to ${symbol}${fmt(max)} ${unit}${labelSuffix}`, isDisclosed: true, isEstimate };
   }
-  if (min && max && min !== max) return { label: `${symbol}${min.toLocaleString()}–${max.toLocaleString()}`, isDisclosed: true };
-  return { label: 'Salary not disclosed', isDisclosed: false };
+  if (min && max && min !== max) return { label: `${symbol}${min.toLocaleString()}–${max.toLocaleString()}`, isDisclosed: true, isEstimate };
+  return { label: 'Salary not disclosed', isDisclosed: false, isEstimate: false };
 }
 
 function getCompanyInitials(company: string): string {
@@ -70,33 +74,12 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
   const isFresher = job.experienceLevel === 'fresher' || job.experienceLevel === 'internship';
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setIsSaved(parsed.includes(job.id));
-      }
-    } catch {
-      // ignore
-    }
+    setIsSaved(readSavedJobIds().has(job.id));
   }, [job.id]);
 
   const toggleSave = () => {
-    try {
-      const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
-      const list: string[] = raw && Array.isArray(JSON.parse(raw)) ? JSON.parse(raw) : [];
-      const set = new Set(list);
-      if (set.has(job.id)) {
-        set.delete(job.id);
-        setIsSaved(false);
-      } else {
-        set.add(job.id);
-        setIsSaved(true);
-      }
-      window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(Array.from(set)));
-    } catch {
-      setIsSaved((prev) => !prev);
-    }
+    const next = toggleSavedJobInStore(job);
+    setIsSaved(next.has(job.id));
   };
 
   const handleShare = async () => {
@@ -137,7 +120,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
           {/* Main Job Content */}
           <article className="space-y-6 min-w-0">
             {/* Header Card */}
-            <div className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-7">
+            <div className="rounded-[14px] hh-glass-card p-5 sm:p-7">
               <div className="flex items-start gap-4">
                 <div
                   className="w-14 h-14 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] flex items-center justify-center font-display font-bold text-[18px] text-[var(--color-dark)] shrink-0"
@@ -146,10 +129,12 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
                   {getCompanyInitials(job.company)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--color-primary)] mb-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    Company career page
-                  </div>
+{job.applyUrl && (
+                    <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--color-primary)] mb-1.5">
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      Company career page
+                    </div>
+                  )}
                   <h1 className="font-display text-[24px] sm:text-[28px] font-bold text-[var(--color-ink)] leading-tight">
                     {job.title}
                   </h1>
@@ -218,7 +203,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
             </div>
 
             {/* Description */}
-            <section className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-7 space-y-6">
+            <section className="rounded-[14px] hh-glass-card p-5 sm:p-7 space-y-6">
               <div>
                 <h2 className="font-display text-[18px] font-semibold text-[var(--color-ink)] mb-3">
                   Role overview
@@ -290,7 +275,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
             {relatedJobs.length > 0 && (
               <section className="space-y-4">
                 <h2 className="font-display text-[20px] font-semibold text-[var(--color-ink)]">
-                  Similar open roles
+                  Similar roles in catalog
                 </h2>
                 <div className="space-y-3">
                   {relatedJobs.map((rj) => (
@@ -304,15 +289,21 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
           {/* Sticky Right Sidebar Actions */}
           <aside className="hidden lg:block sticky top-20 space-y-4">
             <div className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 space-y-3">
-              <a
-                href={job.applyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[8px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-semibold text-[15px] transition-colors"
-              >
-                <span>Apply on company site</span>
-                <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </a>
+              {job.applyUrl ? (
+                <a
+                  href={job.applyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[8px] bg-[var(--color-emerald-primary)] hover:bg-[var(--color-emerald-mid)] text-white font-semibold text-[15px] transition-colors"
+                >
+                  <span>Apply on company site</span>
+                  <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </a>
+              ) : (
+                <div className="w-full inline-flex items-center justify-center min-h-[46px] px-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] font-medium text-[14px]">
+                  Apply link not available
+                </div>
+              )}
 
               <Button
                 variant="secondary"
@@ -323,9 +314,11 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
                 {isSaved ? 'Saved' : 'Save job'}
               </Button>
 
-              <p className="text-[12px] text-[var(--color-ink-secondary)] text-center pt-1">
-                Opens the official application link in a new tab.
-              </p>
+{job.applyUrl && (
+                <p className="text-[12px] text-[var(--color-ink-secondary)] text-center pt-1">
+                  Opens the official application link in a new tab.
+                </p>
+              )}
             </div>
 
             <div className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-4 flex items-start gap-2.5">
@@ -354,15 +347,21 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
         >
           <Bookmark className={cn('h-5 w-5', isSaved && 'fill-current')} aria-hidden="true" />
         </button>
-        <a
-          href={job.applyUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-[8px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-semibold text-[15px]"
-        >
-          <span>Apply on company site</span>
-          <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
-        </a>
+        {job.applyUrl ? (
+          <a
+            href={job.applyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-[8px] bg-[var(--color-emerald-primary)] hover:bg-[var(--color-emerald-mid)] text-white font-semibold text-[15px]"
+          >
+            <span>Apply on company site</span>
+            <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </a>
+        ) : (
+          <span className="flex-1 inline-flex items-center justify-center min-h-[48px] px-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] font-medium text-[14px]">
+            Apply link not available
+          </span>
+        )}
       </div>
     </div>
   );

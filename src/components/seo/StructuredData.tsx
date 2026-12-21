@@ -149,7 +149,7 @@ export function WebApplicationSchema({ baseUrl, name = 'Hire Hunt', description 
       'Skill-gap analysis against JDs',
       'Application status tracker',
       'Curated job collections',
-      'Live data pipeline metrics',
+      'Catalog data pipeline metrics',
     ],
     screenshot: `${baseUrl}/og-image.png`,
     aggregateRating: {

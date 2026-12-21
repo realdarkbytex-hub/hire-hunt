@@ -91,8 +91,28 @@ export function mapPrismaJobToDomain(record: PrismaJob): Job {
 }
 
 /**
+ * Deterministically deduplicates near-identical company + title + location listings,
+ * keeping the most recently posted open copy.
+ */
+export function dedupeJobsBySignature(jobs: Job[]): Job[] {
+  const sorted = [...jobs].sort(
+    (a, b) => new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime()
+  );
+  const seen = new Set<string>();
+  const unique: Job[] = [];
+  for (const job of sorted) {
+    const key = `${job.company.trim().toLowerCase()}|${job.title.trim().toLowerCase()}|${job.location.trim().toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(job);
+  }
+  return unique;
+}
+
+/**
  * Loads jobs from PostgreSQL (preserving filled/closed status and ghost-aged jobs),
  * falling back to MOCK_JOBS if the database has not been seeded or is unreachable.
+ * Returns one deterministic, deduplicated dataset so home, collections, and pipeline agree.
  */
 export async function getJobsFromDbOrMock(): Promise<Job[]> {
   try {
@@ -101,19 +121,21 @@ export async function getJobsFromDbOrMock(): Promise<Job[]> {
     });
 
     if (dbJobs.length > 0) {
-      return dbJobs.map(mapPrismaJobToDomain);
+      return dedupeJobsBySignature(dbJobs.map(mapPrismaJobToDomain));
     }
   } catch (error) {
     console.warn('Falling back to mock jobs (DB unavailable):', error);
   }
 
-  return MOCK_JOBS.map((job) => ({
-    ...job,
-    status: job.status ?? 'open',
-    isActive: job.isActive ?? true,
-    lastSeenAt: job.lastSeenAt ?? job.postedAt,
-    isFulfilled: isJobFulfilled(job),
-  }));
+  return dedupeJobsBySignature(
+    MOCK_JOBS.map((job) => ({
+      ...job,
+      status: job.status ?? 'open',
+      isActive: job.isActive ?? true,
+      lastSeenAt: job.lastSeenAt ?? job.postedAt,
+      isFulfilled: isJobFulfilled(job),
+    }))
+  );
 }
 
 /**
