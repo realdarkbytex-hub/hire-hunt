@@ -33,27 +33,31 @@ interface JobDetailPageClientProps {
 
 const SAVED_STORAGE_KEY = 'hirehunt_saved_job_ids';
 
-function formatSalaryINR(job: Job): { label: string; isDisclosed: boolean } {
+function formatSalaryINR(job: Job): { label: string; isDisclosed: boolean; isEstimate: boolean } {
   if (!job.salaryRange || (!job.salaryRange.min && !job.salaryRange.max)) {
-    return { label: 'Salary not disclosed', isDisclosed: false };
+    return { label: 'Salary not disclosed', isDisclosed: false, isEstimate: false };
   }
   const { min, max, currency = 'INR' } = job.salaryRange;
   const symbol = currency === 'INR' ? '₹' : `${currency} `;
+  const isIntern = job.experienceLevel === 'internship' || /intern/i.test(job.title);
+  const isEstimate = /^job-\d+$/.test(job.id);
   if (currency === 'INR') {
     const fmt = (v: number) => {
-      if (v >= 100000) {
+      if (!isIntern && v >= 100000) {
         const lpa = v / 100000;
         return Number.isInteger(lpa) ? `${lpa}L` : `${lpa.toFixed(1)}L`;
       }
       if (v >= 1000) return `${Math.round(v / 1000)}k`;
       return v.toLocaleString('en-IN');
     };
-    if (min && max && min !== max) return { label: `${symbol}${fmt(min)}–${fmt(max)} / yr`, isDisclosed: true };
-    if (min) return { label: `${symbol}${fmt(min)}+ / yr`, isDisclosed: true };
-    if (max) return { label: `Up to ${symbol}${fmt(max)} / yr`, isDisclosed: true };
+    const unit = isIntern ? '/ mo' : '/ yr';
+    const labelSuffix = isEstimate ? ' (Estimated range)' : '';
+    if (min && max && min !== max) return { label: `${symbol}${fmt(min)}–${fmt(max)} ${unit}${labelSuffix}`, isDisclosed: true, isEstimate };
+    if (min) return { label: `${symbol}${fmt(min)}+ ${unit}${labelSuffix}`, isDisclosed: true, isEstimate };
+    if (max) return { label: `Up to ${symbol}${fmt(max)} ${unit}${labelSuffix}`, isDisclosed: true, isEstimate };
   }
-  if (min && max && min !== max) return { label: `${symbol}${min.toLocaleString()}–${max.toLocaleString()}`, isDisclosed: true };
-  return { label: 'Salary not disclosed', isDisclosed: false };
+  if (min && max && min !== max) return { label: `${symbol}${min.toLocaleString()}–${max.toLocaleString()}`, isDisclosed: true, isEstimate };
+  return { label: 'Salary not disclosed', isDisclosed: false, isEstimate: false };
 }
 
 function getCompanyInitials(company: string): string {

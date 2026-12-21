@@ -9,7 +9,7 @@ import { JobList } from '@/components/jobs/JobList';
 import { FilterPanel } from '@/components/jobs/FilterPanel';
 import { JobDetailDrawer } from '@/components/jobs/JobDetailDrawer';
 import { cn } from '@/lib/utils';
-import { filterJobs } from '@/lib/jobs/ingestion';
+import { filterJobs, sortJobs } from '@/lib/jobs/ingestion';
 import {
   Globe,
   Code,
@@ -24,7 +24,7 @@ import {
   Grid,
   List
 } from 'lucide-react';
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
@@ -75,6 +75,20 @@ export function CollectionsPageClient({
   const [savedJobIds, setSavedJobIds] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState(false);
 
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem('hirehunt_saved_job_ids');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setSavedJobIds(new Set(parsed.filter((id): id is string => typeof id === 'string')));
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
   const filteredCollections = useMemo(() => {
     if (activeTab === 'all') return initialCollections;
     return initialCollections.filter(c => c.type === activeTab);
@@ -85,6 +99,11 @@ export function CollectionsPageClient({
       const next = new Set(prev);
       if (next.has(job.id)) next.delete(job.id);
       else next.add(job.id);
+      try {
+        window.localStorage.setItem('hirehunt_saved_job_ids', JSON.stringify(Array.from(next)));
+      } catch {
+        // ignore
+      }
       return next;
     });
   }, []);
@@ -107,10 +126,11 @@ export function CollectionsPageClient({
 
   const handleCollectionClick = useCallback((collection: Collection) => {
     setSelectedCollection(collection);
-    const jobs = filterJobs(allJobs, collection.filters);
+    const jobs = sortJobs(filterJobs(allJobs, collection.filters), sortBy);
     setCollectionJobs(jobs);
     setFilters({});
-  }, [allJobs]);
+    router.replace(`/collections?collection=${encodeURIComponent(collection.slug)}`, { scroll: false });
+  }, [allJobs, sortBy, router]);
 
   const handleCloseDrawer = useCallback(() => {
     setSelectedJob(null);
@@ -119,7 +139,8 @@ export function CollectionsPageClient({
   const handleCloseCollection = useCallback(() => {
     setSelectedCollection(null);
     setCollectionJobs([]);
-  }, []);
+    router.replace('/collections', { scroll: false });
+  }, [router]);
 
   const handleSortChange = useCallback((sort: 'freshness' | 'relevance' | 'company' | 'title') => {
     setSortBy(sort);

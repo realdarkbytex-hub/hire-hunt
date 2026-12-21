@@ -1,32 +1,45 @@
 import { Metadata } from 'next';
 import { computeCatalogMetrics } from '@/lib/jobs/ingestion';
 import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
+import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { HomePageClient } from './HomePageClient';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Job Discovery & Placement Readiness for Indian Tech Talent',
-  description: 'Discover direct company career openings, track applications, and match skills to job descriptions. Built for Indian students, freshers, and early-career tech professionals.',
+  title: 'Early-Career & Fresher Tech Jobs in India',
+  description: 'Explore curated early-career tech openings with transparent filters, salary estimate labels, and direct application links.',
   openGraph: {
-    title: 'Hire Hunt — Job Discovery & Placement Readiness',
-    description: 'Discover direct company career openings, track applications, and match skills to job descriptions.',
+    title: 'HireHunt — Early-Career & Fresher Tech Jobs',
+    description: 'Explore curated early-career tech openings with transparent filters and direct links.',
     type: 'website',
   },
 };
 
-export default async function HomePage() {
-  const allJobs = await getJobsFromDbOrMock();
-  const metrics = computeCatalogMetrics(allJobs);
-  const allLocations = [...new Set(allJobs.map((j) => j.location))].sort();
-  const allCompanies = [...new Set(allJobs.map((j) => j.company))].sort();
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; location?: string; type?: string }>;
+}) {
+  const [{ q, location, type }, allJobs] = await Promise.all([
+    searchParams,
+    getJobsFromDbOrMock(),
+  ]);
+
+  const openJobs = allJobs.filter((j) => !isJobFulfilled(j));
+  const metrics = computeCatalogMetrics(openJobs);
+  const allLocations = [...new Set(openJobs.map((j) => j.location))].sort();
+  const allCompanies = [...new Set(openJobs.map((j) => j.company))].sort();
 
   return (
     <HomePageClient
-      initialJobs={allJobs}
+      initialJobs={openJobs}
       metrics={metrics}
       allLocations={allLocations}
       allCompanies={allCompanies}
+      initialQuery={typeof q === 'string' ? q : ''}
+      initialLocation={typeof location === 'string' ? location : ''}
+      initialJobType={typeof type === 'string' ? type : 'all'}
     />
   );
 }

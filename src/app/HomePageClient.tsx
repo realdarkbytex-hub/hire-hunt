@@ -37,9 +37,13 @@ interface HomePageClientProps {
   };
   allLocations: string[];
   allCompanies: string[];
+  initialQuery?: string;
+  initialLocation?: string;
+  initialJobType?: string;
 }
 
 const SAVED_STORAGE_KEY = 'hirehunt_saved_job_ids';
+const PAGE_SIZE = 24;
 
 function StatCountUp({ target, label }: { target: number; label: string }) {
   const reduceMotion = useReducedMotion();
@@ -81,14 +85,42 @@ export function HomePageClient({
   initialJobs,
   allLocations,
   allCompanies,
+  initialQuery = '',
+  initialLocation = '',
+  initialJobType = 'all',
 }: HomePageClientProps) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
   const resultsRef = useRef<HTMLElement>(null);
 
-  const [whatInput, setWhatInput] = useState('');
-  const [whereInput, setWhereInput] = useState('');
-  const [filters, setFilters] = useState<JobFilters>({});
+  const normalizedInitialQ = initialQuery.trim();
+  const normalizedInitialLoc =
+    initialLocation.trim() ||
+    (normalizedInitialQ.toLowerCase() === 'remote' ? 'Remote' : '');
+
+  const [whatInput, setWhatInput] = useState(
+    normalizedInitialQ.toLowerCase() === 'remote' ? '' : normalizedInitialQ
+  );
+  const [whereInput, setWhereInput] = useState(normalizedInitialLoc);
+  const [jobType, setJobType] = useState<'all' | 'full-time' | 'internship' | 'contract'>(
+    initialJobType === 'full-time' || initialJobType === 'internship' || initialJobType === 'contract'
+      ? initialJobType
+      : 'all'
+  );
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [filters, setFilters] = useState<JobFilters>(() => {
+    const init: JobFilters = {};
+    if (normalizedInitialQ && normalizedInitialQ.toLowerCase() !== 'remote') {
+      init.search = normalizedInitialQ;
+    }
+    if (
+      normalizedInitialQ.toLowerCase() === 'remote' ||
+      normalizedInitialLoc.toLowerCase() === 'remote'
+    ) {
+      init.workMode = ['remote'];
+    }
+    return init;
+  });
   const [savedOnly, setSavedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<'freshness' | 'relevance' | 'company' | 'title'>('freshness');
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
@@ -170,7 +202,7 @@ export function HomePageClient({
   }, [popularChips]);
 
   const filteredJobs = useMemo(() => {
-    let result = filterJobs(combinedJobs, filters);
+    let result = filterJobs(openJobs, filters);
     const whereTerm = whereInput.trim().toLowerCase();
     if (whereTerm && whereTerm !== 'remote') {
       result = result.filter(
@@ -179,11 +211,26 @@ export function HomePageClient({
           (whereTerm === 'india' && j.isRemoteIndia)
       );
     }
+    if (jobType === 'internship') {
+      result = result.filter((j) => j.experienceLevel === 'internship' || /intern/i.test(j.title));
+    } else if (jobType === 'contract') {
+      result = result.filter((j) => /contract|freelance/i.test(j.title + ' ' + j.description));
+    } else if (jobType === 'full-time') {
+      result = result.filter(
+        (j) => j.experienceLevel !== 'internship' && !/intern\b/i.test(j.title)
+      );
+    }
     if (savedOnly) {
       result = result.filter((j) => savedJobIds.has(j.id));
     }
     return sortJobs(result, sortBy);
-  }, [combinedJobs, filters, whereInput, savedOnly, savedJobIds, sortBy]);
+  }, [openJobs, filters, whereInput, jobType, savedOnly, savedJobIds, sortBy]);
+
+  const visibleJobs = useMemo(
+    () => filteredJobs.slice(0, visibleCount),
+    [filteredJobs, visibleCount]
+  );
+  const remainingCount = Math.max(0, filteredJobs.length - visibleJobs.length);
 
   const availableLocations = useMemo(() => {
     const set = new Set<string>(allLocations);
@@ -381,11 +428,11 @@ export function HomePageClient({
               </div>
 
               <h1 className="font-display text-[28px] sm:text-[36px] lg:text-[42px] font-bold tracking-tight leading-[1.1] text-white">
-                Direct jobs for Indian freshers, straight from company career pages.
+                Early-career tech jobs in India, built for faster scanning.
               </h1>
               <p className="mt-3 text-[15px] sm:text-[16px] text-[var(--color-emerald-pale)] leading-relaxed max-w-2xl">
-                Built for 0–5 years experience — internships to full-time. Zero reposts, zero fake
-                counts, no paid listings.
+                Curated catalog for 0–5 years experience — internships to full-time. Salaries marked
+                as estimated ranges where source pay is not disclosed.
               </p>
             </motion.div>
 
@@ -563,6 +610,29 @@ export function HomePageClient({
                 <Bookmark className={cn('h-4 w-4 shrink-0', savedOnly && 'fill-current')} aria-hidden="true" />
                 <span>Saved ({savedJobIds.size})</span>
               </button>
+
+              {/* Explicit Job-Type Filter */}
+              <div className="inline-flex flex-wrap items-center gap-1 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-glass)] p-1" role="group" aria-label="Job type filter">
+                {(['all', 'full-time', 'internship', 'contract'] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    aria-pressed={jobType === t}
+                    onClick={() => {
+                      setJobType(t);
+                      setVisibleCount(PAGE_SIZE);
+                    }}
+                    className={cn(
+                      'min-h-[34px] px-3 rounded-[7px] text-[12px] font-semibold transition-colors cursor-pointer',
+                      jobType === t
+                        ? 'bg-[var(--color-emerald-primary)] text-white'
+                        : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
+                    )}
+                  >
+                    {t === 'all' ? 'All types' : t === 'full-time' ? 'Full-time' : t === 'internship' ? 'Internship' : 'Contract'}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <Button variant="secondary" size="sm" onClick={handleSyncLive} loading={isSyncing} leftIcon={<RefreshCw className="h-3.5 w-3.5" />}>
@@ -631,11 +701,11 @@ export function HomePageClient({
               />
 
               <JobList
-                jobs={filteredJobs}
-                isLoading={isSyncing && filteredJobs.length === 0}
+                jobs={visibleJobs}
+                isLoading={isSyncing && visibleJobs.length === 0}
                 onSave={handleSave}
                 onViewDetails={handleViewDetails}
-                onClearFilters={activeChips.length > 0 ? clearAllFilters : undefined}
+                onClearFilters={activeChips.length > 0 || jobType !== 'all' ? () => { clearAllFilters(); setJobType('all'); } : undefined}
                 savedJobIds={savedJobIds}
                 compact={viewMode === 'grid'}
                 emptyMessage={
@@ -644,6 +714,18 @@ export function HomePageClient({
                     : 'No jobs matched your search and filters.'
                 }
               />
+
+              {remainingCount > 0 && (
+                <div className="mt-6 text-center">
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                  >
+                    Load more roles ({remainingCount} remaining)
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         </div>

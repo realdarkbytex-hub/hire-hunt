@@ -42,18 +42,22 @@ function formatSalaryINR(job: Job): string {
   }
   const { min, max, currency = 'INR' } = job.salaryRange;
   const symbol = currency === 'INR' ? '₹' : `${currency} `;
+  const isIntern = job.experienceLevel === 'internship' || /intern/i.test(job.title);
+  const isEstimate = /^job-\d+$/.test(job.id);
   if (currency === 'INR') {
     const fmt = (v: number) => {
-      if (v >= 100000) {
+      if (!isIntern && v >= 100000) {
         const lpa = v / 100000;
         return Number.isInteger(lpa) ? `${lpa}L` : `${lpa.toFixed(1)}L`;
       }
       if (v >= 1000) return `${Math.round(v / 1000)}k`;
       return v.toLocaleString('en-IN');
     };
-    if (min && max && min !== max) return `${symbol}${fmt(min)}–${fmt(max)} / yr`;
-    if (min) return `${symbol}${fmt(min)}+ / yr`;
-    if (max) return `Up to ${symbol}${fmt(max)} / yr`;
+    const unit = isIntern ? '/ mo' : '/ yr';
+    const est = isEstimate ? ' (Estimated range)' : '';
+    if (min && max && min !== max) return `${symbol}${fmt(min)}–${fmt(max)} ${unit}${est}`;
+    if (min) return `${symbol}${fmt(min)}+ ${unit}${est}`;
+    if (max) return `Up to ${symbol}${fmt(max)} ${unit}${est}`;
   }
   return 'Salary not disclosed';
 }
