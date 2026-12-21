@@ -25,7 +25,7 @@ import {
   Cloud,
   HardDrive,
 } from 'lucide-react';
-import { mergeSavedIdsIntoApplications } from '@/lib/jobs/saved-store';
+import { mergeSavedIdsIntoApplications, removeSavedJobFromStore } from '@/lib/jobs/saved-store';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 
 const STORAGE_KEY = 'hire-hunt-applications';
@@ -254,12 +254,14 @@ export function ApplicationTracker({
 
   const deleteApplication = async (id: string) => {
     setSyncError(null);
+    const target = applications.find((app) => app.id === id);
     if (isAuthenticated) {
       try {
         const res = await fetch(`/api/applications/${encodeURIComponent(id)}`, {
           method: 'DELETE',
         });
         if (!res.ok) throw new Error('Failed to delete application');
+        if (target) removeSavedJobFromStore(target.jobId);
         setApplications(prev => prev.filter(app => app.id !== id));
       } catch (err) {
         setSyncError(err instanceof Error ? err.message : 'Failed to delete application');
@@ -267,6 +269,7 @@ export function ApplicationTracker({
       return;
     }
 
+    if (target) removeSavedJobFromStore(target.jobId);
     setApplications(prev => prev.filter(app => app.id !== id));
   };
 
