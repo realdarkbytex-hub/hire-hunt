@@ -67,6 +67,8 @@ async function main() {
       salaryCurrency: job.salaryRange?.currency ?? 'INR',
       isRemoteIndia: Boolean(job.isRemoteIndia),
       isActive: true,
+      source: 'sample',
+      isSample: true,
     };
 
     await prisma.job.upsert({
