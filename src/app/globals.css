@@ -617,3 +617,11 @@
   }
 }
 .hh-empty-orb { box-shadow: inset 0 1px 0 #fff, 0 8px 20px -10px rgba(23,77,56,0.45); }
+
+/* Resume PDF: print only the A4 preview, real selectable text */
+@media print {
+  body * { visibility: hidden; }
+  #resume-print, #resume-print * { visibility: visible; }
+  #resume-print { position: absolute; inset: 0; width: 100%; max-width: none; min-height: auto !important; box-shadow: none !important; padding: 36px !important; }
+  @page { size: A4; margin: 0; }
+}

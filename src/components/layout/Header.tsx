@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { href: '/collections', label: 'Collections' },
   { href: '/industry', label: 'Industry' },
   { href: '/tracker', label: 'Tracker' },
+  { href: '/resume', label: 'Resume' },
 ] as const;
 
 export function Header() {

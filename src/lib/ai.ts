@@ -496,3 +496,25 @@ export async function askJobAssistantWithAi(
     ),
   ]);
 }
+
+/** AI bullet improver: rewrites wording only, never invents facts/metrics. */
+export async function improveBulletWithAi(bullet: string, role = ''): Promise<{ source: 'ai' | 'fallback'; suggestion: string }> {
+  const { IMPROVE_BULLET_SYSTEM_PROMPT, polishBulletFallback } = await import('@/lib/resume');
+  const clean = bullet.trim().slice(0, 600);
+  if (!clean) return { source: 'fallback', suggestion: '' };
+  const client = getNvidiaClient();
+  if (!client) return { source: 'fallback', suggestion: polishBulletFallback(clean) };
+  try {
+    const raw = await runChatCompletion(client, IMPROVE_BULLET_SYSTEM_PROMPT,
+      `${role ? `Role: ${role}\n` : ''}Bullet: ${clean}`, 8_000);
+    const suggestion = raw.trim().replace(/^["']|["']$/g, '').split('\n')[0].trim();
+    // Guard: reject if AI invented numbers not in original.
+    const origNums = new Set(clean.match(/\d+(?:\.\d+)?%?/g) ?? []);
+    const newNums = (suggestion.match(/\d+(?:\.\d+)?%?/g) ?? []).filter(n => !origNums.has(n));
+    if (!suggestion || newNums.length) return { source: 'fallback', suggestion: polishBulletFallback(clean) };
+    return { source: 'ai', suggestion };
+  } catch (error) {
+    logAiFailure('improve-bullet', error);
+    return { source: 'fallback', suggestion: polishBulletFallback(clean) };
+  }
+}
