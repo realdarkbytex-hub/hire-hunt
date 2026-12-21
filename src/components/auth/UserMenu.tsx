@@ -19,15 +19,23 @@ export function UserMenu({
   const { data: session, status } = useSession();
 
   if (status === 'loading') {
+    // SSR/loading state reserves the Sign in pill's size and text so it
+    // never renders as a blank pill before hydration.
     return (
-      <div
+      <Link
+        href="/sign-in"
+        onClick={onNavigate}
         className={cn(
-          'h-9 rounded-[8px] animate-pulse',
-          mobile ? 'w-full' : 'w-24',
-          variant === 'dark' ? 'bg-white/15' : 'bg-[var(--color-surface-muted)]'
+          'inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-[40px] px-4 rounded-[8px] text-[14px] font-medium whitespace-nowrap',
+          mobile && 'w-full',
+          variant === 'dark'
+            ? 'bg-[var(--color-emerald-mint)] text-[var(--color-emerald-base)] font-semibold'
+            : 'bg-[var(--color-emerald-primary)] text-white font-semibold'
         )}
-        aria-hidden="true"
-      />
+      >
+        <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span>Sign in</span>
+      </Link>
     );
   }
 
