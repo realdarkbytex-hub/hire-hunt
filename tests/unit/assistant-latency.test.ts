@@ -30,7 +30,7 @@ const job = (o: Partial<Job>): Job => ({
 afterEach(() => { vi.unstubAllEnvs(); clearAiCaches(); clearCatalogCache(); vi.clearAllMocks(); });
 
 describe('assistant latency budget', () => {
-  it('AI budget is 8s (qwen ~4s, route 15s)', () => {
+  it('AI budget is 8s (inkling fast, route 15s)', () => {
     expect(ASSISTANT_AI_BUDGET_MS).toBe(8000);
   });
   it('slow AI loses to keyword fallback within budget', async () => {

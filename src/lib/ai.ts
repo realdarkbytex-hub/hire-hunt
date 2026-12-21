@@ -22,9 +22,9 @@ if (typeof window !== 'undefined') {
 
 export const NVIDIA_BASE_URL = 'https://integrate.api.nvidia.com/v1';
 export const NVIDIA_MODEL =
-  process.env.NVIDIA_MODEL?.trim() || 'qwen/qwen4-35b-a3b';
+  process.env.NVIDIA_MODEL?.trim() || 'thinkingmachines/inkling-2-mini';
 export const NVIDIA_TEMPERATURE = 0.3;
-// Qwen reasoning models burn tokens thinking before emitting content;
+// Reasoning models burn tokens thinking before emitting content;
 // 500 truncated to empty content. Thinking is disabled below, and the
 // higher cap leaves room for the full JSON reply.
 export const NVIDIA_MAX_TOKENS = 1200;
@@ -125,7 +125,7 @@ async function runChatCompletion(
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-      // NVIDIA/Qwen extension (not in OpenAI SDK types): without this the
+      // NVIDIA extension (not in OpenAI SDK types): without this the
       // model spends max_tokens on reasoning and returns empty content.
       chat_template_kwargs: { enable_thinking: false },
     } as ChatCompletionCreateParamsNonStreaming,
