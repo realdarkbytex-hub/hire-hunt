@@ -13,7 +13,7 @@ import {
   isJobFulfilled,
 } from '@/lib/jobs/fulfilled';
 import { checkApplyUrlIs404 } from '@/lib/jobs/apply-check';
-import { extractSkills, normalizeLocation, stripHtmlText } from '@/lib/jobs/enrich';
+import { clampPostedDate, extractSkills, isEngineeringTitle, normalizeLocation, stripHtmlText } from '@/lib/jobs/enrich';
 import type {
   FreshnessTag,
   Job,
@@ -48,7 +48,15 @@ const PRISMA_STATUS_TO_DOMAIN: Record<PrismaJobListingStatus, JobListingStatus> 
 
 export function mapPrismaJobToDomain(record: PrismaJob): Job {
   const status = PRISMA_STATUS_TO_DOMAIN[record.status];
-  const postedAt = record.postedAt.toISOString();
+  // Clamp future source dates to the ingestion date (createdAt), never to
+  // request-time now — otherwise every read re-stamps them "just now".
+  const postedAt = clampPostedDate(record.postedAt, record.createdAt).toISOString();
+  const postedMs = record.postedAt?.getTime?.();
+  const postedDateClamped =
+    !Number.isFinite(postedMs) ||
+    postedMs > record.createdAt.getTime() ||
+    // Ingestion already clamped a future date to ~createdAt.
+    Math.abs(record.createdAt.getTime() - postedMs) <= 15 * 60_000;
   const lastSeenAt = record.lastSeenAt.toISOString();
 
   const mapped: Job = {
@@ -66,6 +74,7 @@ export function mapPrismaJobToDomain(record: PrismaJob): Job {
     // Existing rows may have empty techStack / raw HTML — enrich at read layer.
     techStack: Array.from(new Set([...record.techStack, ...extractSkills(record.title, record.description)])),
     postedAt,
+    postedDateClamped,
     lastSeenAt,
     status,
     isActive: record.isActive,
@@ -90,7 +99,10 @@ export function mapPrismaJobToDomain(record: PrismaJob): Job {
     isRemoteIndia: record.isRemoteIndia,
     source: record.source,
     sourceUrl: record.sourceUrl ?? undefined,
-    category: record.category ?? undefined,
+    // Read-layer guard for rows ingested before the title guard existed.
+    category: record.category === 'Sales' && isEngineeringTitle(record.title)
+      ? 'Software'
+      : record.category ?? undefined,
     isSnippet: record.isSnippet,
     isSample: record.isSample,
   };
@@ -152,7 +164,37 @@ function mockSampleJobs(): Job[] {
   }));
 }
 
+export const CATALOG_CACHE_TTL_MS = 5 * 60_000;
+let catalogCache: { jobs: Job[]; expiresAt: number } | null = null;
+let catalogInFlight: Promise<Job[]> | null = null;
+
+/** Last loaded catalog (possibly stale) for deadline fallbacks; null if never loaded. */
+export function getCachedCatalogJobs(): Job[] | null {
+  return catalogCache?.jobs ?? null;
+}
+export function clearCatalogCache(): void {
+  catalogCache = null;
+  catalogInFlight = null;
+}
+
+/**
+ * Catalog cached in module memory for 5 minutes: DB load + per-job
+ * enrichment (skill extraction, HTML strip) runs once per TTL per instance,
+ * not per request. Concurrent callers share one in-flight load.
+ */
 export async function getJobsFromDbOrMock(): Promise<Job[]> {
+  if (catalogCache && Date.now() < catalogCache.expiresAt) return catalogCache.jobs;
+  if (catalogInFlight) return catalogInFlight;
+  catalogInFlight = loadJobsFromDbOrMock()
+    .then((jobs) => {
+      catalogCache = { jobs, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS };
+      return jobs;
+    })
+    .finally(() => { catalogInFlight = null; });
+  return catalogInFlight;
+}
+
+async function loadJobsFromDbOrMock(): Promise<Job[]> {
   try {
     const dbJobs = await prisma.job.findMany({
       orderBy: { postedAt: 'desc' },

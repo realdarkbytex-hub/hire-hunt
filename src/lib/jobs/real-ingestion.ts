@@ -9,7 +9,7 @@
 import { createHash } from 'crypto';
 import { prisma } from '@/lib/db';
 import type { ExperienceLevel, Specialization, WorkMode } from '@/types/job';
-import { extractSkills, inferNewsTopic, normalizeLocation, stripHtmlText } from '@/lib/jobs/enrich';
+import { clampPostedDate, extractSkills, inferNewsTopic, isEngineeringTitle, normalizeLocation, stripHtmlText } from '@/lib/jobs/enrich';
 
 export type IngestionSourceId = 'adzuna' | 'ats' | 'remote' | 'jooble' | 'news';
 
@@ -94,6 +94,11 @@ const PROFESSIONS: Array<[string, string[]]> = [
   ['Admin', ['admin', 'data entry', 'back office', 'receptionist', 'clerk']],
 ];
 export function inferProfession(title: string, categoryLabel = ''): string {
+  // Title guard first: "Salesforce Developer" / "Technical Staff Engineer"
+  // are engineering roles, not Sales, whatever the source category says.
+  if (isEngineeringTitle(title)) {
+    return /\b(mechanical|electrical|civil|production)\b/i.test(title) ? 'Core Engineering' : 'Software';
+  }
   const t = ` ${title.toLowerCase()} ${categoryLabel.toLowerCase()} `;
   for (const [label, keys] of PROFESSIONS) {
     if (keys.some((k) => t.includes(k))) return label;
@@ -147,6 +152,7 @@ function baseJob(p: Omit<NormalizedJob, 'fingerprint' | 'specialization' | 'expe
   const location = normalizeLocation(p.location);
   return {
     ...p,
+    postedAt: clampPostedDate(p.postedAt),
     location,
     description: stripHtmlText(p.description),
     techStack: extractSkills(p.title, p.description),

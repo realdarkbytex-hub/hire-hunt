@@ -31,6 +31,8 @@ export interface Job {
   specialization: Specialization[];
   techStack: string[];
   postedAt: string; // ISO 8601
+  /** Source date was future/invalid; postedAt is the ingestion date. Display day-only. */
+  postedDateClamped?: boolean;
   lastSeenAt?: string; // ISO 8601
   status?: JobListingStatus;
   isActive?: boolean;

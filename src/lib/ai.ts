@@ -1,9 +1,12 @@
 import OpenAI from 'openai';
+import type { ChatCompletionCreateParamsNonStreaming } from 'openai/resources/chat/completions';
 import type { Job } from '@/types/job';
 import {
   DEFAULT_CANDIDATE_PROFILE,
   computeKeywordFitScore,
   findMatchingJobsFallback,
+  jobMatchesCity,
+  parseAssistantQuery,
   rankJobsFallback,
   summarizeJobFallback,
   type AiAssistantResult,
@@ -12,6 +15,7 @@ import {
   type AiSummaryResult,
   type CandidateProfile,
 } from '@/lib/ai-fallback';
+import { isEngineeringTitle } from '@/lib/jobs/enrich';
 
 if (typeof window !== 'undefined') {
   throw new Error('src/lib/ai.ts must only be imported in server-side code.');
@@ -19,17 +23,16 @@ if (typeof window !== 'undefined') {
 
 export const NVIDIA_BASE_URL = 'https://integrate.api.nvidia.com/v1';
 export const NVIDIA_MODEL =
-  process.env.NVIDIA_MODEL?.trim() || 'nvidia/nemotron-3.5-bolt-e4b';
-const NVIDIA_FALLBACK_MODELS = [
-  'nvidia/nemotron-3.5-bolt-e4b',
-  'mistralai/mistral-large-4-1t-a52b',
-];
+  process.env.NVIDIA_MODEL?.trim() || 'thinkingmachines/inkling-2-mini';
 export const NVIDIA_TEMPERATURE = 0.3;
-export const NVIDIA_MAX_TOKENS = 500;
-export const AI_TIMEOUT_MS = 10_000;
+// Reasoning models burn tokens thinking before emitting content;
+// 500 truncated to empty content. Thinking is disabled below, and the
+// higher cap leaves room for the full JSON reply.
+export const NVIDIA_MAX_TOKENS = 1200;
+export const AI_TIMEOUT_MS = 12_000;
+export const ASSISTANT_ROUTE_DEADLINE_MS = 15_000;
 export const AI_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 const SEARCH_RATE_LIMIT_MS = 1_500;
-let activeNimModel: string | null = null;
 
 interface CacheEntry<T> {
   value: T;
@@ -38,7 +41,7 @@ interface CacheEntry<T> {
 
 const rankCache = new Map<string, CacheEntry<AiRankItem[]>>();
 const summaryCache = new Map<string, CacheEntry<Omit<AiSummaryResult, 'source' | 'cached'>>>();
-const assistantCache = new Map<string, CacheEntry<{ message: string; jobIds: string[] }>>();
+const assistantCache = new Map<string, CacheEntry<{ message: string; jobIds: string[]; reasons?: Record<string,string> }>>();
 const inFlightRequests = new Map<string, Promise<unknown>>();
 const lastSearchCallByKey = new Map<string, number>();
 
@@ -77,6 +80,13 @@ function canInvokeSearchAi(rateLimitKey: string): boolean {
   return true;
 }
 
+function logAiFailure(scope: string, error: unknown): void {
+  const e = error as { status?: number; code?: string; name?: string; message?: string } | null;
+  console.error('[ai] %s failed model=%s status=%s code=%s name=%s message=%s',
+    scope, NVIDIA_MODEL, e?.status ?? '-', e?.code ?? '-', e?.name ?? '-',
+    String(e?.message ?? error).slice(0, 300));
+}
+
 function getNvidiaClient(): OpenAI | null {
   const apiKey = process.env.NVIDIA_API_KEY?.trim();
   if (!apiKey) return null;
@@ -104,45 +114,27 @@ function extractJsonObject(raw: string): unknown {
 async function runChatCompletion(
   client: OpenAI,
   systemPrompt: string,
-  userPrompt: string
+  userPrompt: string,
+  budgetMs: number = AI_TIMEOUT_MS
 ): Promise<string> {
-  const candidates = Array.from(
-    new Set([activeNimModel ?? NVIDIA_MODEL, ...NVIDIA_FALLBACK_MODELS])
+  const response = await client.chat.completions.create(
+    {
+      model: NVIDIA_MODEL,
+      temperature: NVIDIA_TEMPERATURE,
+      max_tokens: NVIDIA_MAX_TOKENS,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt },
+      ],
+      // NVIDIA extension (not in OpenAI SDK types): without this the
+      // model spends max_tokens on reasoning and returns empty content.
+      chat_template_kwargs: { enable_thinking: false },
+    } as ChatCompletionCreateParamsNonStreaming,
+    { signal: AbortSignal.timeout(Math.max(1, budgetMs)) }
   );
-
-  let lastError: unknown;
-  for (const model of candidates) {
-    try {
-      const response = await client.chat.completions.create(
-        {
-          model,
-          temperature: NVIDIA_TEMPERATURE,
-          max_tokens: NVIDIA_MAX_TOKENS,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt },
-          ],
-        },
-        { signal: AbortSignal.timeout(AI_TIMEOUT_MS) }
-      );
-
-      const content = response.choices[0]?.message?.content;
-      if (!content) {
-        throw new Error('Empty AI completion');
-      }
-      activeNimModel = model;
-      return content;
-    } catch (err) {
-      lastError = err;
-      const status = (err as { status?: number })?.status;
-      // Only rotate models on retired/not-found errors (404/410)
-      if (status !== 404 && status !== 410) {
-        throw err;
-      }
-    }
-  }
-
-  throw lastError ?? new Error('No NVIDIA NIM chat model succeeded');
+  const content = response.choices[0]?.message?.content;
+  if (!content) throw new Error('Empty AI completion');
+  return content;
 }
 
 function compactJobForPrompt(job: Job) {
@@ -154,7 +146,10 @@ function compactJobForPrompt(job: Job) {
     workMode: job.workMode,
     experienceLevel: job.experienceLevel,
     techStack: job.techStack.slice(0, 6),
-    highlights: job.highlights.slice(0, 3),
+    category: job.category,
+    salary: job.salaryRange ? `${job.salaryRange.min ?? ''}-${job.salaryRange.max ?? ''} ${job.salaryRange.currency ?? 'INR'}${job.salaryRange.predicted ? ' (estimated)' : ''}` : 'not disclosed',
+    skills: job.techStack.slice(0, 6),
+    snippet: (job.description || '').replace(/\s+/g, ' ').slice(0, 120),
   };
 }
 
@@ -242,7 +237,8 @@ export async function rankJobsWithAi(
 
       setCachedValue(rankCache, cacheKey, finalRankings);
       return { source: 'ai', cached: false, rankings: finalRankings };
-    } catch {
+    } catch (error) {
+      logAiFailure('rank', error);
       return rankJobsFallback(topJobs, profile);
     } finally {
       inFlightRequests.delete(cacheKey);
@@ -322,7 +318,8 @@ export async function summarizeJobWithAi(
       const payload = { summary, matchedSkills, missingSkills };
       setCachedValue(summaryCache, cacheKey, payload);
       return { source: 'ai', cached: false, ...payload };
-    } catch {
+    } catch (error) {
+      logAiFailure('summary', error);
       return summarizeJobFallback(job, profile);
     } finally {
       inFlightRequests.delete(cacheKey);
@@ -337,11 +334,41 @@ export async function summarizeJobWithAi(
  * Finds real DB/API jobs matching a natural-language user prompt.
  * Never fabricates jobs, companies, salaries, or links.
  */
+export const ASSISTANT_AI_BUDGET_MS = 8_000;
+
+/** Tolerant parse: picks[{jobId|id,why|reason}], id strings/numbers,
+ * jobIds[], jobs[]/results[]/matches[], reasons map. Invented IDs dropped. */
+export function parseAssistantPicks(parsed: unknown, validIds: Set<string>): { ids: string[]; reasons: Record<string, string> } {
+  const root = (parsed ?? {}) as Record<string, unknown>;
+  const rawList: unknown[] = [root.picks, root.jobIds, root.jobs, root.results, root.matches]
+    .find((v): v is unknown[] => Array.isArray(v) && v.length > 0) ?? [];
+  const reasonsMap = (root.reasons ?? {}) as Record<string, unknown>;
+  const ids: string[] = []; const reasons: Record<string, string> = {};
+  for (const item of rawList) {
+    let rawId: unknown; let why: unknown;
+    if (typeof item === 'string' || typeof item === 'number') rawId = item;
+    else if (item && typeof item === 'object') {
+      const o = item as Record<string, unknown>;
+      rawId = o.jobId ?? o.id ?? o.job_id;
+      why = o.why ?? o.reason ?? o.explanation;
+    }
+    if (rawId === undefined || rawId === null) continue;
+    const id = String(rawId).trim();
+    if (!validIds.has(id) || ids.includes(id)) continue;
+    ids.push(id);
+    const reason = typeof why === 'string' && why.trim() ? why : reasonsMap[id];
+    if (typeof reason === 'string' && reason.trim()) reasons[id] = reason.trim().replace(/\s+/g, ' ').slice(0, 180);
+    if (ids.length >= 6) break;
+  }
+  return { ids, reasons };
+}
+
 export async function askJobAssistantWithAi(
   query: string,
   availableJobs: Job[],
   profile: CandidateProfile = DEFAULT_CANDIDATE_PROFILE,
-  rateLimitKey = 'global'
+  rateLimitKey = 'global',
+  opts?: { deadlineAt?: number; aiBudgetMs?: number }
 ): Promise<AiAssistantResult> {
   const cleanQuery = query.trim();
   if (!cleanQuery || availableJobs.length === 0) {
@@ -360,19 +387,23 @@ export async function askJobAssistantWithAi(
   const cacheKey = `assistant:${normalizedQueryKey}`;
   const cached = getCachedValue(assistantCache, cacheKey);
   if (cached) {
+    const parsedCached = parseAssistantQuery(cleanQuery);
+    const salesQuery = parsedCached.profession === 'Sales';
     const resolvedJobs = cached.jobIds
       .map(id => jobMap.get(id))
-      .filter((job): job is Job => Boolean(job));
+      .filter((job): job is Job => Boolean(job) && !(salesQuery && isEngineeringTitle(job!.title))
+        && (!parsedCached.city || jobMatchesCity(job!, parsedCached.city)));
     return {
       source: 'ai',
       cached: true,
       message: resolvedJobs.length > 0 ? cached.message : 'No matching jobs found',
       jobs: resolvedJobs,
+      reasons: cached.reasons,
     };
   }
 
   // Pre-filter real open jobs strictly from DB/API before passing to NIM so prompt stays bounded.
-  const prefiltered = findMatchingJobsFallback(openJobs, cleanQuery, profile, 20);
+  const prefiltered = findMatchingJobsFallback(openJobs, cleanQuery, profile, 6);
   if (prefiltered.jobs.length === 0) {
     return {
       source: 'fallback',
@@ -383,9 +414,8 @@ export async function askJobAssistantWithAi(
   }
 
   const client = getNvidiaClient();
-  if (!client || !canInvokeSearchAi(`assistant:${rateLimitKey}`)) {
-    return findMatchingJobsFallback(openJobs, cleanQuery, profile, 6);
-  }
+  if (!client) { console.error('[ai] assistant fallback: NVIDIA_API_KEY missing'); return findMatchingJobsFallback(openJobs, cleanQuery, profile, 6); }
+  if (!canInvokeSearchAi(`assistant:${rateLimitKey}`)) { console.error('[ai] assistant fallback: rate limited'); return findMatchingJobsFallback(openJobs, cleanQuery, profile, 6); }
 
   const existingInFlight = inFlightRequests.get(cacheKey) as Promise<AiAssistantResult> | undefined;
   if (existingInFlight) {
@@ -399,8 +429,9 @@ export async function askJobAssistantWithAi(
         'STRICT RULES:',
         '- ONLY select job IDs that exist verbatim in the provided jobs array.',
         '- NEVER invent any job title, company, salary, or URL.',
-        '- If none of the provided jobs genuinely match the user request (including location/role constraints), return {"message":"No matching jobs found","jobIds":[]}.',
-        '- Output ONLY valid JSON: {"message":"...","jobIds":["..."]} with at most 5 jobIds.',
+        '- Rank the best matches for the query and candidate skills. Explain in simple Hinglish-friendly English (easy words, thoda Hindi mix ok) why each job fits.',
+        '- If none genuinely match, return {"message":"No matching jobs found","picks":[]}.',
+        '- Output ONLY valid JSON: {"message":"...","picks":[{"jobId":"...","why":"one short line"}]} with at most 6 picks.',
       ].join('\n');
 
       const userPrompt = JSON.stringify({
@@ -409,19 +440,22 @@ export async function askJobAssistantWithAi(
         jobs: prefiltered.jobs.map(compactJobForPrompt),
       });
 
-      const content = await runChatCompletion(client, systemPrompt, userPrompt);
-      const parsed = extractJsonObject(content) as {
-        message?: string;
-        jobIds?: string[];
-      };
+      const aiBudget = opts?.aiBudgetMs ?? ASSISTANT_AI_BUDGET_MS; // catalog load must not eat AI budget (route deadline 15s)
+      const content = await runChatCompletion(client, systemPrompt, userPrompt, aiBudget);
+      const parsed = extractJsonObject(content) as { message?: string };
+      const { ids: validIds, reasons } = parseAssistantPicks(parsed, new Set(prefiltered.jobs.map(j => j.id)));
+      if (validIds.length === 0) console.error('[ai] assistant fallback: no valid picks: %s', content.slice(0, 300));
+      if (validIds.length === 0) return findMatchingJobsFallback(openJobs, cleanQuery, profile, 6);
 
-      const validIds = Array.isArray(parsed.jobIds)
-        ? Array.from(new Set(parsed.jobIds.filter((id): id is string => typeof id === 'string' && jobMap.has(id)))).slice(0, 5)
-        : [];
-
+      const parsedAi = parseAssistantQuery(cleanQuery);
+      const salesQuery = parsedAi.profession === 'Sales';
       const resolvedJobs = validIds
         .map(id => jobMap.get(id))
-        .filter((job): job is Job => Boolean(job));
+        .filter((job): job is Job => Boolean(job) && !(salesQuery && isEngineeringTitle(job!.title))
+          && (!parsedAi.city || jobMatchesCity(job!, parsedAi.city)));
+      // City hard filter emptied AI picks (prefilter was labelled closest):
+      // return the honest labelled fallback instead of off-city AI picks.
+      if (parsedAi.city && resolvedJobs.length === 0) return findMatchingJobsFallback(openJobs, cleanQuery, profile, 6);
 
       const finalMessage =
         resolvedJobs.length > 0 && typeof parsed.message === 'string' && parsed.message.trim().length > 0
@@ -433,6 +467,7 @@ export async function askJobAssistantWithAi(
       setCachedValue(assistantCache, cacheKey, {
         message: finalMessage,
         jobIds: resolvedJobs.map(j => j.id),
+        reasons,
       });
 
       return {
@@ -440,8 +475,10 @@ export async function askJobAssistantWithAi(
         cached: false,
         message: finalMessage,
         jobs: resolvedJobs,
+        reasons,
       };
-    } catch {
+    } catch (error) {
+      logAiFailure('assistant', error);
       return findMatchingJobsFallback(openJobs, cleanQuery, profile, 6);
     } finally {
       inFlightRequests.delete(cacheKey);
@@ -449,5 +486,13 @@ export async function askJobAssistantWithAi(
   })();
 
   inFlightRequests.set(cacheKey, task);
-  return task;
+  // Warm target <3s: keyword fallback wins if AI exceeds its budget or the
+  // route-level deadline (which already covers catalog load) runs out.
+  const budget = opts?.aiBudgetMs ?? ASSISTANT_AI_BUDGET_MS;
+  return Promise.race([
+    task,
+    new Promise<AiAssistantResult>((resolve) =>
+      setTimeout(() => { console.error('[ai] assistant fallback: budget %dms exceeded', budget); resolve(findMatchingJobsFallback(openJobs, cleanQuery, profile, 6)); }, budget)
+    ),
+  ]);
 }

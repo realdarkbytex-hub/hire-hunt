@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   X,
@@ -23,6 +23,9 @@ import {
 } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
 import { stripHtmlText } from '@/lib/jobs/enrich';
+import { useUserSkills } from '@/lib/user-skills';
+import { computeKeywordFitScore } from '@/lib/ai-fallback';
+import { FitRing } from './AiPanel';
 
 interface JobDetailDrawerProps {
   job: Job | null;
@@ -70,6 +73,21 @@ export function JobDetailDrawer({
   onSave,
   isSaved = false,
 }: JobDetailDrawerProps) {
+  const { skills: userSkills } = useUserSkills();
+  const [aiSummary, setAiSummary] = useState<{ summary: string; source: 'ai' | 'fallback' } | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const jobSlug = job?.slug; const skillsKey = userSkills.join(',');
+  useEffect(() => {
+    if (!isOpen || !jobSlug) return;
+    let cancelled = false; setAiSummary(null); setAiLoading(true);
+    fetch('/api/ai/summarize', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug: jobSlug, ...(skillsKey ? { profile: { skills: skillsKey.split(',') } } : {}) }) })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (!cancelled && d?.summary) setAiSummary({ summary: d.summary, source: d.source ?? 'fallback' }); })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setAiLoading(false); });
+    return () => { cancelled = true; };
+  }, [isOpen, jobSlug, skillsKey]);
   useEffect(() => {
     if (!isOpen) return;
     const prev = document.body.style.overflow;
@@ -152,9 +170,32 @@ export function JobDetailDrawer({
               <p className="text-[var(--color-ink-secondary)] text-[12px] mb-0.5">Posted</p>
               <p className="inline-flex items-center gap-1 font-semibold text-[var(--color-ink)] tabular-nums">
                 <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--color-ink-secondary)]" aria-hidden="true" />
-                {formatRelativeTime(job.postedAt)}
+                {formatRelativeTime(job.postedAt, new Date(), { dateOnly: job.postedDateClamped })}
               </p>
             </div>
+          </div>
+
+          {userSkills.length > 0 && (() => { const fit = computeKeywordFitScore(job, { education: '', skills: userSkills }); return (
+            <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-emerald-pale)]/40 p-4">
+              <div className="flex items-center gap-3"><FitRing score={fit.fitScore} size={56} />
+                <div><p className="font-display font-semibold text-[15px]">AI Fit Score</p>
+                <p className="text-[13px] text-[var(--color-ink-secondary)]">{fit.reason}</p></div></div>
+              {job.techStack.length > 0 && <div className="mt-3 space-y-2">{job.techStack.slice(0,5).map(s => { const have = fit.matchedSkills.some(m => m.toLowerCase() === s.toLowerCase()); return (
+                <div key={s} className="text-[12px]"><div className="flex justify-between"><span>{s}</span><span>{have ? 'Have it' : 'Missing'}</span></div>
+                <div className="h-1.5 rounded bg-white mt-1"><div className="h-full rounded bg-[var(--color-emerald-mid)]" style={{ width: have ? '100%' : '15%' }} /></div></div>); })}</div>}
+              {fit.missingSkills.length > 0 && <p className="text-[12px] mt-3">Missing skills: {fit.missingSkills.join(', ')}</p>}
+            </div> ); })()}
+
+          <div className="rounded-[12px] border border-[var(--color-border)] p-4">
+            <div className="flex items-center gap-2 mb-1.5">
+              <p className="font-display font-semibold text-[14px]">AI summary</p>
+              <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold bg-[var(--color-emerald-pale)] text-[var(--color-primary)]">
+                {aiLoading ? 'AI soch raha hai…' : aiSummary?.source === 'ai' ? 'AI (NVIDIA)' : 'Keyword'}
+              </span>
+            </div>
+            <p className="text-[13.5px] leading-relaxed text-[var(--color-ink-secondary)]">
+              {aiSummary?.summary ?? stripHtmlText(job.description).replace(/\s+/g, ' ').slice(0, 240) + '…'}
+            </p>
           </div>
 
           {/* Description */}

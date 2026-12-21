@@ -18,8 +18,6 @@ import {
 import {
   Job,
   JobFilters,
-  Specialization,
-  SPECIALIZATION_OPTIONS,
 } from '@/types/job';
 import { filterJobs, sortJobs } from '@/lib/jobs/ingestion';
 import { professionCounts } from '@/lib/jobs/enrich';
@@ -28,6 +26,7 @@ import { getExperienceLabel, getSpecializationLabel, getWorkModeLabel, cn } from
 import { JobList, JobListHeader } from '@/components/jobs/JobList';
 import { FilterPanel } from '@/components/jobs/FilterPanel';
 import { JobDetailDrawer } from '@/components/jobs/JobDetailDrawer';
+import { AiPanel } from '@/components/jobs/AiPanel';
 import { readSavedJobIds, toggleSavedJobInStore } from '@/lib/jobs/saved-store';
 import { Button } from '@/components/ui/Button';
 
@@ -132,19 +131,14 @@ export function HomePageClient({
     return [...uniqueLive, ...initialJobs];
   }, [liveJobs, initialJobs]);
 
-  const popularChips = useMemo(() => {
-    const counts = new Map<Specialization, number>();
-    for (const job of combinedJobs) {
-      if (isJobFulfilled(job)) continue;
-      for (const spec of job.specialization || []) {
-        counts.set(spec, (counts.get(spec) || 0) + 1);
-      }
-    }
-    return SPECIALIZATION_OPTIONS.filter((opt) => (counts.get(opt.value) || 0) > 0)
-      .sort((a, b) => (counts.get(b.value) || 0) - (counts.get(a.value) || 0))
+  // Trending = top professions by real catalog count (all fields, not tech-only).
+  const popularChips = useMemo(
+    () => professionCounts(combinedJobs.filter((j) => !isJobFulfilled(j)), Infinity)
+      .filter((c) => c.label !== 'Other')
       .slice(0, 6)
-      .map((opt) => ({ value: opt.value, label: opt.label, count: counts.get(opt.value) || 0 }));
-  }, [combinedJobs]);
+      .map((c) => ({ value: c.label, label: c.label, count: c.count })),
+    [combinedJobs]
+  );
 
   const openJobs = useMemo(
     () => combinedJobs.filter((j) => !isJobFulfilled(j)),
@@ -429,10 +423,10 @@ export function HomePageClient({
               </div>
 
               <h1 className="font-display text-[28px] sm:text-[36px] lg:text-[42px] font-bold tracking-tight leading-[1.1] text-white">
-                Early-career tech jobs in India, built for faster scanning.
+                Every profession. Fresher first.
               </h1>
               <p className="mt-3 text-[15px] sm:text-[16px] text-[var(--color-emerald-pale)] leading-relaxed max-w-2xl">
-                Curated catalog for 0–5 years experience — internships to full-time. Salaries marked
+                Real jobs across software, sales, healthcare, finance, HR and more in India — internships to full-time, 0–5 years. Salaries marked
                 as estimated ranges where source pay is not disclosed.
               </p>
             </motion.div>
@@ -513,7 +507,7 @@ export function HomePageClient({
                 Trending:
               </span>
               {popularChips.map((chip, idx) => {
-                const active = filters.specialization?.includes(chip.value);
+                const active = filters.category?.includes(chip.value);
                 return (
                   <motion.button
                     key={chip.value}
@@ -523,11 +517,11 @@ export function HomePageClient({
                     transition={{ duration: 0.35, delay: 0.18 + idx * 0.04, ease: [0.23, 1, 0.32, 1] }}
                     onClick={() => {
                       setFilters((prev) => {
-                        const curr = prev.specialization || [];
+                        const curr = prev.category || [];
                         const next = curr.includes(chip.value)
                           ? curr.filter((v) => v !== chip.value)
                           : [...curr, chip.value];
-                        return { ...prev, specialization: next.length > 0 ? next : undefined };
+                        return { ...prev, category: next.length > 0 ? next : undefined };
                       });
                     }}
                     className={cn(
@@ -595,6 +589,7 @@ export function HomePageClient({
         </div>
       </div>
 
+      <AiPanel jobs={openJobs} onSelectJob={setSelectedJob} />
       {/* Results with Soft Mint Ambient Glow */}
       <section ref={resultsRef} className="relative overflow-x-clip">
         <div className="hh-results-glow" aria-hidden="true" />

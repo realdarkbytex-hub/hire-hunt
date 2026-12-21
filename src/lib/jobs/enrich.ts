@@ -92,6 +92,61 @@ const SKILL_PATTERNS: Array<[string, RegExp]> = [
   ['Salesforce', /\bsalesforce\b/i],
   ['SAP', /\bsap\b/i],
   ['Tally', /\btally\b/i],
+  // Non-tech professions — Sales / Support
+  ['Communication', /\bcommunication(?: skills)?\b/i],
+  ['CRM', /\bcrm\b/i],
+  ['Negotiation', /\bnegotiat\w*\b/i],
+  ['Lead Generation', /\blead generation\b|\bgenerate leads\b/i],
+  ['Target Achievement', /\btarget achievement\b|\bachiev\w+ (?:sales )?targets?\b|\bsales targets?\b/i],
+  ['Telecalling', /\btelecall\w*\b|\bcold calling\b/i],
+  ['Customer Service', /\bcustomer (?:service|support|care)\b/i],
+  ['BPO', /\bbpo\b|\bcall cent(?:er|re)\b/i],
+  ['Hindi', /\bhindi\b/i],
+  ['English', /\benglish(?: speaking| fluency| communication)?\b/i],
+  ['Field Sales', /\bfield sales\b|\bdoor.to.door\b/i],
+  ['B2B Sales', /\bb2b\b/i],
+  ['B2C Sales', /\bb2c\b/i],
+  // Healthcare
+  ['Patient Care', /\bpatient care\b/i],
+  ['Nursing', /\bnursing\b|\bnurse\b|\bgnm\b|\banm\b/i],
+  ['Pharmacy', /\bpharmacy\b|\bpharmacist\b|\bb\.?pharm\b|\bd\.?pharm\b/i],
+  ['Medical Coding', /\bmedical coding\b|\bicd[- ]?10\b/i],
+  ['Clinical Care', /\bclinical\b/i],
+  ['Physiotherapy', /\bphysiotherap\w*\b/i],
+  ['Lab Technology', /\blab(?:oratory)? technician\b|\bdmlt\b|\bpathology\b/i],
+  ['Medical Records', /\bmedical records?\b|\bpatient records?\b/i],
+  // Finance
+  ['GST', /\bgst\b/i],
+  ['Accounting', /\baccounting\b|\baccounts payable\b|\baccounts receivable\b|\bbookkeeping\b/i],
+  ['Taxation', /\btaxation\b|\bincome tax\b|\btds\b/i],
+  ['Auditing', /\baudit(?:ing)?\b/i],
+  ['Banking', /\bbanking\b|\bloans?\b|\bcredit\b/i],
+  ['Financial Analysis', /\bfinancial analysis\b|\bfinancial modelling\b|\bfinancial modeling\b/i],
+  ['Payroll', /\bpayroll\b/i],
+  // HR
+  ['Recruitment', /\brecruitment\b|\btalent acquisition\b|\bsourcing candidates\b/i],
+  ['Onboarding', /\bonboarding\b/i],
+  ['HR Operations', /\bhr operations\b|\bemployee relations\b|\bhr policies\b/i],
+  ['Interviewing', /\binterview(?:ing|s)? candidates\b|\bscreening candidates\b/i],
+  // Marketing / Design / Education
+  ['SEO', /\bseo\b|\bsearch engine optimization\b/i],
+  ['Social Media', /\bsocial media\b/i],
+  ['Content Writing', /\bcontent writ\w*\b|\bcopywriting\b/i],
+  ['Digital Marketing', /\bdigital marketing\b|\bperformance marketing\b/i],
+  ['Teaching', /\bteaching\b|\blesson plans?\b|\bclassroom\b/i],
+  ['Tutoring', /\btutoring\b|\btutor\b/i],
+  // Operations / Admin / Hospitality
+  ['Supply Chain', /\bsupply chain\b/i],
+  ['Logistics', /\blogistics\b/i],
+  ['Warehouse', /\bwarehouse\b/i],
+  ['Procurement', /\bprocurement\b|\bpurchase orders?\b/i],
+  ['Inventory', /\binventory\b/i],
+  ['Data Entry', /\bdata entry\b/i],
+  ['MS Office', /\bms office\b|\bmicrosoft office\b|\bms word\b/i],
+  ['Typing', /\btyping\b/i],
+  ['Front Office', /\bfront office\b|\bfront desk\b/i],
+  ['Housekeeping', /\bhousekeeping\b/i],
+  ['Food & Beverage', /\bfood (?:and|&) beverage\b|\bf&b\b/i],
 ];
 
 /** Extract canonical skills from title + description (word-boundary safe). */
@@ -155,3 +210,32 @@ export function inferNewsTopic(text: string): NewsTopic {
   if (/\b(hiring|layoffs?|salary|salaries|jobs?|recruitment|workforce|unemployment|market)\b/.test(hay)) return 'Hiring & Market';
   return 'Career Growth';
 }
+
+/** Clamp a posted date to now — sources sometimes send future timestamps (tz offsets). */
+export function clampPostedDate(date: Date, now: Date = new Date()): Date {
+  const t = date?.getTime?.();
+  if (!Number.isFinite(t) || t > now.getTime()) return now;
+  return date;
+}
+
+const ENGINEERING_TITLE = /\b(engineer|engineering|developer|architect|programmer|software|sde|devops|full[ -]?stack|front[ -]?end|back[ -]?end)\b/i;
+/** Engineering titles are never Sales, even with a Salesforce/CRM keyword. */
+export function isEngineeringTitle(title: string): boolean {
+  return ENGINEERING_TITLE.test(title ?? '');
+}
+
+/** Canonical skills per profession — roadmap/fit use the profession's own set. */
+export const PROFESSION_SKILLS: Record<string, string[]> = {
+  Sales: ['Communication', 'CRM', 'Negotiation', 'Lead Generation', 'Target Achievement', 'Telecalling', 'Field Sales', 'B2B Sales', 'B2C Sales', 'Hindi', 'English', 'Excel', 'Salesforce'],
+  Healthcare: ['Patient Care', 'Nursing', 'Pharmacy', 'Medical Coding', 'Clinical Care', 'Physiotherapy', 'Lab Technology', 'Medical Records', 'Communication', 'Hindi', 'English'],
+  Finance: ['Tally', 'Excel', 'GST', 'Accounting', 'Taxation', 'Auditing', 'Banking', 'Financial Analysis', 'Payroll', 'SAP'],
+  HR: ['Recruitment', 'Payroll', 'Onboarding', 'HR Operations', 'Interviewing', 'Communication', 'Excel', 'MS Office'],
+  Marketing: ['SEO', 'Social Media', 'Content Writing', 'Digital Marketing', 'Communication', 'Excel'],
+  Education: ['Teaching', 'Tutoring', 'Communication', 'English', 'Hindi'],
+  Support: ['Customer Service', 'BPO', 'Telecalling', 'Communication', 'Hindi', 'English', 'CRM'],
+  Operations: ['Supply Chain', 'Logistics', 'Warehouse', 'Procurement', 'Inventory', 'Excel'],
+  Admin: ['Data Entry', 'MS Office', 'Typing', 'Excel', 'Communication'],
+  Hospitality: ['Front Office', 'Housekeeping', 'Food & Beverage', 'Customer Service', 'Communication', 'English'],
+  Design: ['Figma', 'HTML', 'CSS'],
+  'Data & AI': ['Python', 'SQL', 'Excel', 'Machine Learning', 'Data Analysis', 'Power BI', 'Tableau'],
+};

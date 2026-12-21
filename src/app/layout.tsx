@@ -25,7 +25,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: 'HireHunt — Fresher & Tech Jobs, Fresher First',
+    default: 'HireHunt — Every Profession, Fresher First',
     template: '%s | HireHunt',
   },
   description:
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   keywords: [
     'fresher jobs India',
     'internships India',
-    'entry level tech jobs',
+    'entry level jobs india',
     'remote jobs India',
     'company career pages',
     'software engineer jobs',
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     locale: 'en_IN',
     url: 'https://hire-hunt-app.vercel.app',
     siteName: 'HireHunt',
-    title: 'HireHunt — Fresher & Tech Jobs, Fresher First',
+    title: 'HireHunt — Every Profession, Fresher First',
     description:
       'Built for Indian freshers first (0–5 years). Real jobs refreshed daily; estimated salaries clearly labeled.',
     images: [
@@ -67,13 +67,13 @@ export const metadata: Metadata = {
         url: '/og-image.svg',
         width: 1200,
         height: 630,
-        alt: 'HireHunt — Fresher & Tech Jobs, Fresher First',
+        alt: 'HireHunt — Every Profession, Fresher First',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'HireHunt — Fresher & Tech Jobs, Fresher First',
+    title: 'HireHunt — Every Profession, Fresher First',
     description:
       'Built for Indian freshers first (0–5 years). Real jobs refreshed daily; estimated salaries clearly labeled.',
     images: ['/og-image.svg'],

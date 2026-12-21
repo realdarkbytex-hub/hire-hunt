@@ -25,6 +25,10 @@ vi.mock('openai', () => {
 });
 
 import {
+  ASSISTANT_AI_BUDGET_MS,
+  ASSISTANT_ROUTE_DEADLINE_MS,
+  NVIDIA_MAX_TOKENS,
+  NVIDIA_MODEL,
   askJobAssistantWithAi,
   clearAiCaches,
   rankJobsWithAi,
@@ -83,6 +87,12 @@ const SAMPLE_JOBS: Job[] = [
 ];
 
 describe('NVIDIA NIM AI integration & silent fallback', () => {
+  it('defaults to working inkling model with 15s route / 8s AI budget', () => {
+    expect(NVIDIA_MODEL).toBe(process.env.NVIDIA_MODEL?.trim() || 'thinkingmachines/inkling-2-mini');
+    expect(ASSISTANT_ROUTE_DEADLINE_MS).toBe(15_000);
+    expect(ASSISTANT_AI_BUDGET_MS).toBe(8_000);
+  });
+
   const originalKey = process.env.NVIDIA_API_KEY;
 
   beforeEach(() => {
@@ -139,6 +149,21 @@ describe('NVIDIA NIM AI integration & silent fallback', () => {
     expect(mockCreate).toHaveBeenCalledTimes(1);
   });
 
+  it('disables thinking and raises max_tokens so content is not empty', async () => {
+    process.env.NVIDIA_API_KEY = 'test-only-dummy-value';
+    mockCreate.mockResolvedValueOnce({
+      choices: [{ message: { content: JSON.stringify({ summary: 'Clean summary.', whyFits: 'Fits.' }) } }],
+    });
+
+    await summarizeJobWithAi(SAMPLE_JOBS[0], DEFAULT_CANDIDATE_PROFILE);
+
+    expect(NVIDIA_MAX_TOKENS).toBe(1200);
+    expect(mockCreate).toHaveBeenCalledTimes(1);
+    const request = mockCreate.mock.calls[0][0];
+    expect(request.max_tokens).toBe(1200);
+    expect(request.chat_template_kwargs).toEqual({ enable_thinking: false });
+  });
+
   it('falls back silently on NVIDIA errors or timeouts for summarizer', async () => {
     process.env.NVIDIA_API_KEY = 'test-only-dummy-value';
     mockCreate.mockRejectedValueOnce(new Error('Request timed out'));
@@ -159,7 +184,10 @@ describe('NVIDIA NIM AI integration & silent fallback', () => {
           message: {
             content: JSON.stringify({
               message: 'Found a real Delhi AI automation internship for you.',
-              jobIds: ['job-py-1', 'non-existent-id'],
+              picks: [
+                { jobId: 'job-py-1', why: 'Python aur agents dono match karte hain.' },
+                { jobId: 'non-existent-id', why: 'invented' },
+              ],
             }),
           },
         },
@@ -175,9 +203,27 @@ describe('NVIDIA NIM AI integration & silent fallback', () => {
     expect(found.source).toBe('ai');
     expect(found.jobs).toHaveLength(1);
     expect(found.jobs[0].id).toBe('job-py-1');
+    expect(found.reasons?.['job-py-1']).toContain('Python');
+    expect(found.reasons?.['non-existent-id']).toBeUndefined();
+    // AI was called with the working inkling model, never the EOL llama.
+    expect(mockCreate.mock.calls[0][0].model).toBe('thinkingmachines/inkling-2-mini');
 
     const none = findMatchingJobsFallback(SAMPLE_JOBS, 'Blockchain Rust jobs in Mars');
     expect(none.message).toBe('No matching jobs found');
     expect(none.jobs).toHaveLength(0);
+  });
+});
+
+import { parseAssistantPicks } from '@/lib/ai';
+describe('parseAssistantPicks tolerant formats', () => {
+  const valid = new Set(['a1', 'b2', '123']);
+  it('accepts jobId/why, id/reason, string and numeric ids, reasons map', () => {
+    expect(parseAssistantPicks({ picks: [{ jobId: 'a1', why: 'fits' }] }, valid)).toEqual({ ids: ['a1'], reasons: { a1: 'fits' } });
+    expect(parseAssistantPicks({ picks: [{ id: 'b2', reason: 'good' }] }, valid).ids).toEqual(['b2']);
+    expect(parseAssistantPicks({ jobIds: ['a1', 123, 'invented'] }, valid).ids).toEqual(['a1', '123']);
+    expect(parseAssistantPicks({ picks: [' b2 '], reasons: { b2: 'map reason' } }, valid)).toEqual({ ids: ['b2'], reasons: { b2: 'map reason' } });
+    expect(parseAssistantPicks({ results: [{ job_id: 'a1', explanation: 'x' }] }, valid).ids).toEqual(['a1']);
+    expect(parseAssistantPicks({ picks: [{ jobId: 'nope' }] }, valid).ids).toEqual([]);
+    expect(parseAssistantPicks(null, valid).ids).toEqual([]);
   });
 });

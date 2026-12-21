@@ -8,11 +8,11 @@ import { HomePageClient } from './HomePageClient';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Early-Career & Fresher Tech Jobs in India',
-  description: 'Explore curated early-career tech openings with transparent filters, salary estimate labels, and direct application links.',
+  title: 'Jobs in Every Profession in India, Fresher First',
+  description: 'Real jobs in every profession across India — software, sales, healthcare, finance, HR and more. Fresher first, transparent filters, direct apply links.',
   openGraph: {
-    title: 'HireHunt — Early-Career & Fresher Tech Jobs',
-    description: 'Explore curated early-career tech openings with transparent filters and direct links.',
+    title: 'HireHunt — Every Profession, Fresher First',
+    description: 'Real jobs in every profession across India, fresher first, with direct apply links.',
     type: 'website',
   },
 };

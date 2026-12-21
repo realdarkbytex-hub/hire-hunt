@@ -22,6 +22,9 @@ import {
   cn,
 } from '@/lib/utils';
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
+import { useUserSkills } from '@/lib/user-skills';
+import { computeKeywordFitScore } from '@/lib/ai-fallback';
+import { FitRing } from './AiPanel';
 
 export interface CardFitInfo {
   fitScore: number;
@@ -104,6 +107,8 @@ export function JobCard({
   const isFresherFriendly =
     job.experienceLevel === 'fresher' || job.experienceLevel === 'internship';
   const salary = formatSalaryINR(job);
+  const { skills: userSkills } = useUserSkills();
+  const fit = userSkills.length ? computeKeywordFitScore(job, { education: '', skills: userSkills }) : null;
   const initials = getCompanyInitials(job.company);
 
   const handleSave = (e: React.MouseEvent) => {
@@ -183,6 +188,7 @@ export function JobCard({
               </p>
             </div>
 
+            {fit && <span className="flex flex-col items-center gap-0.5"><FitRing score={fit.fitScore} /><span className="text-[10px] font-semibold text-[var(--color-ink-secondary)]">{fit.hasSkillTags ? 'AI fit' : 'AI fit · no skill tags'}</span></span>}
             {/* Save Button (44x44px touch target) */}
             {onSave && (
               <button
@@ -270,7 +276,7 @@ export function JobCard({
               </span>
               <span className="inline-flex items-center gap-1 tabular-nums">
                 <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Posted {formatRelativeTime(job.postedAt)}
+                Posted {formatRelativeTime(job.postedAt, new Date(), { dateOnly: job.postedDateClamped })}
               </span>
               {job.category && (
                 <span className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-0.5 font-medium">
