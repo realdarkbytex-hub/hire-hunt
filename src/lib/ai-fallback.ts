@@ -275,3 +275,17 @@ export function findMatchingJobsFallback(
     jobs: scored.map(item => item.job),
   };
 }
+
+export interface RoadmapStep { skill: string; demand: number; have: boolean; }
+export function buildSkillRoadmap(jobs: Job[], target: string, userSkills: string[]): { roleCount: number; steps: RoadmapStep[] } {
+  const t = target.toLowerCase();
+  const relevant = jobs.filter(j => j.status !== 'filled' && j.status !== 'closed' &&
+    (j.title.toLowerCase().includes(t) || (j.category || '').toLowerCase().includes(t) ||
+     j.specialization.some(s => s.toLowerCase().includes(t))));
+  const counts = new Map<string, number>();
+  for (const j of relevant) for (const s of new Set(j.techStack)) counts.set(s, (counts.get(s) || 0) + 1);
+  const have = new Set(userSkills.map(s => s.toLowerCase()));
+  const steps = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8)
+    .map(([skill, demand]) => ({ skill, demand, have: have.has(skill.toLowerCase()) }));
+  return { roleCount: relevant.length, steps };
+}

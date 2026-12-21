@@ -23,6 +23,9 @@ import {
 } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
 import { stripHtmlText } from '@/lib/jobs/enrich';
+import { useUserSkills } from '@/lib/user-skills';
+import { computeKeywordFitScore } from '@/lib/ai-fallback';
+import { FitRing } from './AiPanel';
 
 interface JobDetailDrawerProps {
   job: Job | null;
@@ -70,6 +73,7 @@ export function JobDetailDrawer({
   onSave,
   isSaved = false,
 }: JobDetailDrawerProps) {
+  const { skills: userSkills } = useUserSkills();
   useEffect(() => {
     if (!isOpen) return;
     const prev = document.body.style.overflow;
@@ -156,6 +160,17 @@ export function JobDetailDrawer({
               </p>
             </div>
           </div>
+
+          {userSkills.length > 0 && (() => { const fit = computeKeywordFitScore(job, { education: '', skills: userSkills }); return (
+            <div className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-emerald-pale)]/40 p-4">
+              <div className="flex items-center gap-3"><FitRing score={fit.fitScore} size={56} />
+                <div><p className="font-display font-semibold text-[15px]">AI Fit Score</p>
+                <p className="text-[13px] text-[var(--color-ink-secondary)]">{fit.reason}</p></div></div>
+              {job.techStack.length > 0 && <div className="mt-3 space-y-2">{job.techStack.slice(0,5).map(s => { const have = fit.matchedSkills.some(m => m.toLowerCase() === s.toLowerCase()); return (
+                <div key={s} className="text-[12px]"><div className="flex justify-between"><span>{s}</span><span>{have ? 'Have it' : 'Missing'}</span></div>
+                <div className="h-1.5 rounded bg-white mt-1"><div className="h-full rounded bg-[var(--color-emerald-mid)]" style={{ width: have ? '100%' : '15%' }} /></div></div>); })}</div>}
+              {fit.missingSkills.length > 0 && <p className="text-[12px] mt-3">Missing skills: {fit.missingSkills.join(', ')}</p>}
+            </div> ); })()}
 
           {/* Description */}
           <div>

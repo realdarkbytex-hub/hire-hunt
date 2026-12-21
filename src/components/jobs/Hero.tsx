@@ -77,7 +77,7 @@ export function Hero({
           >
             <Sparkles className="h-3.5 w-3.5 text-text-parchment" aria-hidden="true" />
             <span className="text-caption font-medium text-text-parchment leading-none">Hire Hunt v1.0</span>
-            <span className="text-caption text-muted-sage leading-none">· Indian tech roles</span>
+            <span className="text-caption text-muted-sage leading-none">· Indian roles, every profession</span>
           </motion.div>
 
           {/* Crisp high-contrast display headline */}

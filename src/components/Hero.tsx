@@ -30,7 +30,7 @@ export function Hero() {
           transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
           className="font-serif font-normal text-[40px] sm:text-[62px] lg:text-[82px] leading-[1.02] tracking-[-0.02em] text-[#1C2B26] mb-6"
         >
-          Tech roles that
+          Roles in every field that
           <br />
           <span className="italic text-[#6AAE9B]">actually reply.</span>
         </motion.h1>

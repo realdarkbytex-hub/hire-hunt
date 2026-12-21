@@ -19,8 +19,9 @@ if (typeof window !== 'undefined') {
 
 export const NVIDIA_BASE_URL = 'https://integrate.api.nvidia.com/v1';
 export const NVIDIA_MODEL =
-  process.env.NVIDIA_MODEL?.trim() || 'nvidia/nemotron-3.5-bolt-e4b';
+  process.env.NVIDIA_MODEL?.trim() || 'meta/llama-3.1-8b-instruct';
 const NVIDIA_FALLBACK_MODELS = [
+  'meta/llama-3.1-8b-instruct',
   'nvidia/nemotron-3.5-bolt-e4b',
   'mistralai/mistral-large-4-1t-a52b',
 ];

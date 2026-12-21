@@ -35,7 +35,7 @@ export function SEOHead({
   const fullOgImage = ogImage.startsWith('http') ? ogImage : `${baseUrl}${ogImage}`;
 
   const pageTitle = title ? `${title} | Hire Hunt` : 'Hire Hunt — Job Discovery & Placement Readiness';
-  const pageDescription = description || 'Discover direct company career openings, track applications, and match skills to job descriptions. Built for Indian students, freshers, and early-career tech professionals.';
+  const pageDescription = description || 'Discover direct company career openings, track applications, and match skills to job descriptions. Built for Indian students, freshers, and early-career professionals in every field.';
 
   // Job-specific metadata
   let jobMeta = {};

@@ -15,6 +15,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Job } from '@/types/job';
 import type { AiAssistantResult } from '@/lib/ai-fallback';
+import { readUserSkills } from '@/lib/user-skills';
 
 export interface AssistantChatTurn {
   id: string;
@@ -33,9 +34,9 @@ interface AiJobAssistantProps {
 }
 
 const SAMPLE_PROMPTS = [
-  'AI automation internships in Delhi',
-  'Python remote roles',
-  'Content or video editing internships',
+  'Remote sales jobs for fresher',
+  'Healthcare jobs in Bengaluru',
+  'Finance internships in Delhi',
 ];
 
 const INITIAL_WELCOME_TURN: AssistantChatTurn = {
@@ -87,7 +88,7 @@ export function AiJobAssistant({
       const res = await fetch('/api/ai/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: trimmed }),
+        body: JSON.stringify({ query: trimmed, ...(readUserSkills().length ? { profile: { skills: readUserSkills() } } : {}) }),
       });
 
       if (!res.ok) {

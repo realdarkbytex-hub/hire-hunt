@@ -70,7 +70,7 @@ export function FooterView({ realJobs, lastUpdated }: { realJobs: number; lastUp
               <Logo size="md" showText tone="dark" />
             </Link>
             <p className="text-[14px] text-[var(--color-dark-muted)] max-w-sm leading-relaxed mb-4">
-              Built for Indian freshers and early-career tech talent (0–5 years).{' '}
+              Built for Indian freshers and early-career talent in every profession (0–5 years).{' '}
               {hasRealJobs
                 ? `${realJobs} real roles from company career pages and job APIs, refreshed daily${updatedLabel ? ` · last updated ${updatedLabel}` : ''}. Estimated salaries are clearly labeled.`
                 : 'Explore a curated sample catalog with level-based salary estimates clearly labeled. Real job ingestion is coming soon.'}

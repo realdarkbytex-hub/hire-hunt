@@ -28,6 +28,7 @@ import { getExperienceLabel, getSpecializationLabel, getWorkModeLabel, cn } from
 import { JobList, JobListHeader } from '@/components/jobs/JobList';
 import { FilterPanel } from '@/components/jobs/FilterPanel';
 import { JobDetailDrawer } from '@/components/jobs/JobDetailDrawer';
+import { AiPanel } from '@/components/jobs/AiPanel';
 import { readSavedJobIds, toggleSavedJobInStore } from '@/lib/jobs/saved-store';
 import { Button } from '@/components/ui/Button';
 
@@ -429,10 +430,10 @@ export function HomePageClient({
               </div>
 
               <h1 className="font-display text-[28px] sm:text-[36px] lg:text-[42px] font-bold tracking-tight leading-[1.1] text-white">
-                Early-career tech jobs in India, built for faster scanning.
+                Every profession. Fresher first.
               </h1>
               <p className="mt-3 text-[15px] sm:text-[16px] text-[var(--color-emerald-pale)] leading-relaxed max-w-2xl">
-                Curated catalog for 0–5 years experience — internships to full-time. Salaries marked
+                Real jobs across software, sales, healthcare, finance, HR and more in India — internships to full-time, 0–5 years. Salaries marked
                 as estimated ranges where source pay is not disclosed.
               </p>
             </motion.div>
@@ -595,6 +596,7 @@ export function HomePageClient({
         </div>
       </div>
 
+      <AiPanel jobs={openJobs} onSelectJob={setSelectedJob} />
       {/* Results with Soft Mint Ambient Glow */}
       <section ref={resultsRef} className="relative overflow-x-clip">
         <div className="hh-results-glow" aria-hidden="true" />
