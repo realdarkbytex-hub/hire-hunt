@@ -13,7 +13,7 @@ import {
   isJobFulfilled,
 } from '@/lib/jobs/fulfilled';
 import { checkApplyUrlIs404 } from '@/lib/jobs/apply-check';
-import { extractSkills, normalizeLocation, stripHtmlText } from '@/lib/jobs/enrich';
+import { clampPostedDate, extractSkills, isEngineeringTitle, normalizeLocation, stripHtmlText } from '@/lib/jobs/enrich';
 import type {
   FreshnessTag,
   Job,
@@ -48,7 +48,7 @@ const PRISMA_STATUS_TO_DOMAIN: Record<PrismaJobListingStatus, JobListingStatus> 
 
 export function mapPrismaJobToDomain(record: PrismaJob): Job {
   const status = PRISMA_STATUS_TO_DOMAIN[record.status];
-  const postedAt = record.postedAt.toISOString();
+  const postedAt = clampPostedDate(record.postedAt).toISOString();
   const lastSeenAt = record.lastSeenAt.toISOString();
 
   const mapped: Job = {
@@ -90,7 +90,10 @@ export function mapPrismaJobToDomain(record: PrismaJob): Job {
     isRemoteIndia: record.isRemoteIndia,
     source: record.source,
     sourceUrl: record.sourceUrl ?? undefined,
-    category: record.category ?? undefined,
+    // Read-layer guard for rows ingested before the title guard existed.
+    category: record.category === 'Sales' && isEngineeringTitle(record.title)
+      ? 'Software'
+      : record.category ?? undefined,
     isSnippet: record.isSnippet,
     isSample: record.isSample,
   };

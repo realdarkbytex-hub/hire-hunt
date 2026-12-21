@@ -211,6 +211,19 @@ export function inferNewsTopic(text: string): NewsTopic {
   return 'Career Growth';
 }
 
+/** Clamp a posted date to now — sources sometimes send future timestamps (tz offsets). */
+export function clampPostedDate(date: Date, now: Date = new Date()): Date {
+  const t = date?.getTime?.();
+  if (!Number.isFinite(t) || t > now.getTime()) return now;
+  return date;
+}
+
+const ENGINEERING_TITLE = /\b(engineer|engineering|developer|architect|programmer|software|sde|devops|full[ -]?stack|front[ -]?end|back[ -]?end)\b/i;
+/** Engineering titles are never Sales, even with a Salesforce/CRM keyword. */
+export function isEngineeringTitle(title: string): boolean {
+  return ENGINEERING_TITLE.test(title ?? '');
+}
+
 /** Canonical skills per profession — roadmap/fit use the profession's own set. */
 export const PROFESSION_SKILLS: Record<string, string[]> = {
   Sales: ['Communication', 'CRM', 'Negotiation', 'Lead Generation', 'Target Achievement', 'Telecalling', 'Field Sales', 'B2B Sales', 'B2C Sales', 'Hindi', 'English', 'Excel', 'Salesforce'],

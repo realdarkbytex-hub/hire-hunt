@@ -10,9 +10,14 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatRelativeTime(dateString: string): string {
+export function formatRelativeTime(dateString: string, now: Date = new Date()): string {
   try {
-    return formatDistanceToNow(parseISO(dateString), { addSuffix: true }).replace(/^(about|almost|over|less than) /, '');
+    const date = parseISO(dateString);
+    if (Number.isNaN(date.getTime())) return 'Unknown';
+    // Source timestamps can land a few hours in the future (timezone offsets);
+    // never show future tense like "in 4 hours" for a posted job.
+    if (date.getTime() > now.getTime()) return 'today';
+    return formatDistanceToNow(date, { addSuffix: true }).replace(/^(about|almost|over|less than) /, '');
   } catch {
     return 'Unknown';
   }

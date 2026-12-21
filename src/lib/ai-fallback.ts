@@ -1,5 +1,5 @@
 import type { Job } from '@/types/job';
-import { extractSkills, PROFESSION_SKILLS } from '@/lib/jobs/enrich';
+import { extractSkills, isEngineeringTitle, PROFESSION_SKILLS } from '@/lib/jobs/enrich';
 
 export interface CandidateProfile {
   education: string;
@@ -214,6 +214,8 @@ export function parseAssistantQuery(query: string): ParsedAssistantQuery {
 }
 
 function jobMatchesProfession(job: Job, profession: string): boolean {
+  // Engineer/developer/architect titles never count as Sales (Salesforce trap).
+  if (profession === 'Sales' && isEngineeringTitle(job.title)) return false;
   if (job.category) return job.category.toLowerCase() === profession.toLowerCase();
   const terms = PROFESSION_TERMS.find(([l]) => l === profession)?.[1] ?? [];
   return terms.some(t => job.title.toLowerCase().includes(t));
@@ -299,7 +301,7 @@ export interface RoadmapStep { skill: string; demand: number; have: boolean; }
 export function buildSkillRoadmap(jobs: Job[], target: string, userSkills: string[]): { roleCount: number; steps: RoadmapStep[] } {
   const open = jobs.filter(j => j.status !== 'filled' && j.status !== 'closed');
   // Exact profession match so the count equals the profession chip count.
-  let relevant = open.filter(j => (j.category || '').toLowerCase() === target.toLowerCase());
+  let relevant = open.filter(j => (j.category || '').toLowerCase() === target.toLowerCase() && !(target === 'Sales' && isEngineeringTitle(j.title)));
   if (relevant.length === 0) {
     const t = target.toLowerCase();
     relevant = open.filter(j => j.title.toLowerCase().includes(t));

@@ -4,6 +4,7 @@ import {
   DEFAULT_CANDIDATE_PROFILE,
   computeKeywordFitScore,
   findMatchingJobsFallback,
+  parseAssistantQuery,
   rankJobsFallback,
   summarizeJobFallback,
   type AiAssistantResult,
@@ -12,6 +13,7 @@ import {
   type AiSummaryResult,
   type CandidateProfile,
 } from '@/lib/ai-fallback';
+import { isEngineeringTitle } from '@/lib/jobs/enrich';
 
 if (typeof window !== 'undefined') {
   throw new Error('src/lib/ai.ts must only be imported in server-side code.');
@@ -27,7 +29,7 @@ const NVIDIA_FALLBACK_MODELS = [
 ];
 export const NVIDIA_TEMPERATURE = 0.3;
 export const NVIDIA_MAX_TOKENS = 500;
-export const AI_TIMEOUT_MS = 10_000;
+export const AI_TIMEOUT_MS = 8_000;
 export const AI_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 const SEARCH_RATE_LIMIT_MS = 1_500;
 let activeNimModel: string | null = null;
@@ -111,8 +113,11 @@ async function runChatCompletion(
     new Set([activeNimModel ?? NVIDIA_MODEL, ...NVIDIA_FALLBACK_MODELS])
   );
 
+  const deadline = Date.now() + AI_TIMEOUT_MS;
   let lastError: unknown;
   for (const model of candidates) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw lastError ?? new Error('AI call timed out');
     try {
       const response = await client.chat.completions.create(
         {
@@ -124,7 +129,7 @@ async function runChatCompletion(
             { role: 'user', content: userPrompt },
           ],
         },
-        { signal: AbortSignal.timeout(AI_TIMEOUT_MS) }
+        { signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())) }
       );
 
       const content = response.choices[0]?.message?.content;
@@ -361,9 +366,10 @@ export async function askJobAssistantWithAi(
   const cacheKey = `assistant:${normalizedQueryKey}`;
   const cached = getCachedValue(assistantCache, cacheKey);
   if (cached) {
+    const salesQuery = parseAssistantQuery(cleanQuery).profession === 'Sales';
     const resolvedJobs = cached.jobIds
       .map(id => jobMap.get(id))
-      .filter((job): job is Job => Boolean(job));
+      .filter((job): job is Job => Boolean(job) && !(salesQuery && isEngineeringTitle(job!.title)));
     return {
       source: 'ai',
       cached: true,
@@ -420,9 +426,10 @@ export async function askJobAssistantWithAi(
         ? Array.from(new Set(parsed.jobIds.filter((id): id is string => typeof id === 'string' && jobMap.has(id)))).slice(0, 5)
         : [];
 
+      const salesQuery = parseAssistantQuery(cleanQuery).profession === 'Sales';
       const resolvedJobs = validIds
         .map(id => jobMap.get(id))
-        .filter((job): job is Job => Boolean(job));
+        .filter((job): job is Job => Boolean(job) && !(salesQuery && isEngineeringTitle(job!.title)));
 
       const finalMessage =
         resolvedJobs.length > 0 && typeof parsed.message === 'string' && parsed.message.trim().length > 0
@@ -450,5 +457,11 @@ export async function askJobAssistantWithAi(
   })();
 
   inFlightRequests.set(cacheKey, task);
-  return task;
+  // Hard cap: never leave the user on "Thinking..." — fall back at 8s.
+  return Promise.race([
+    task,
+    new Promise<AiAssistantResult>((resolve) =>
+      setTimeout(() => resolve(findMatchingJobsFallback(openJobs, cleanQuery, profile, 6)), AI_TIMEOUT_MS)
+    ),
+  ]);
 }
