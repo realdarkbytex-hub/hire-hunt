@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans, Inter } from 'next/font/google';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { MotionConfig } from 'motion/react';
 import './globals.css';
@@ -140,6 +141,7 @@ export default function RootLayout({
               {children}
             </main>
             <Footer />
+            <MobileBottomNav />
           </MotionConfig>
         </AuthProvider>
       </body>

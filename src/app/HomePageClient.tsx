@@ -13,6 +13,7 @@ import {
   GraduationCap,
   AlertCircle,
   CheckCircle2,
+  TrendingUp,
 } from 'lucide-react';
 import {
   Job,
@@ -41,6 +42,7 @@ interface HomePageClientProps {
   initialQuery?: string;
   initialLocation?: string;
   initialJobType?: string;
+  lastUpdated?: string | null;
 }
 
 const SAVED_STORAGE_KEY = 'hirehunt_saved_job_ids';
@@ -69,6 +71,7 @@ export function HomePageClient({
   initialQuery = '',
   initialLocation = '',
   initialJobType = 'all',
+  lastUpdated = null,
 }: HomePageClientProps) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
@@ -153,16 +156,27 @@ export function HomePageClient({
     [openJobs]
   );
 
+  const hasRealJobs = useMemo(() => openJobs.some((j) => !j.isSample), [openJobs]);
+  const professionChips = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const job of openJobs) {
+      if (job.category) counts.set(job.category, (counts.get(job.category) || 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10)
+      .map(([label, count]) => ({ label, count }));
+  }, [openJobs]);
+
   const marqueeItems = useMemo(() => {
     const trust = [
-      'Sample catalog — real ingestion coming soon',
-      'Level-based salary estimates',
+      hasRealJobs ? 'Real jobs, refreshed daily' : 'Sample catalog — real ingestion coming soon',
+      ...(lastUpdated ? [`Last updated ${new Date(lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`] : []),
+      'Estimated salaries are labelled',
       'Fresher-friendly 0–5 yrs',
       'No paid job listings',
     ];
     const cats = popularChips.map((c) => `${c.label} (${c.count})`);
     return [...trust, ...cats];
-  }, [popularChips]);
+  }, [popularChips, hasRealJobs, lastUpdated]);
 
   const filteredJobs = useMemo(() => {
     let result = filterJobs(openJobs, filters);
@@ -379,7 +393,7 @@ export function HomePageClient({
               <div className="hidden sm:flex flex-wrap items-center gap-2 mb-4" aria-hidden="true">
                 <span className="hh-glass-stat hh-float-chip-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium text-[var(--color-emerald-pale)]">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-emerald-mint)]" />
-                  Sample catalog
+                  {hasRealJobs ? 'Real jobs · all professions' : 'Sample catalog'}
                 </span>
                 <span className="hh-glass-stat hh-float-chip-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium text-[var(--color-emerald-pale)]">
                   <GraduationCap className="h-3.5 w-3.5 text-[var(--color-emerald-mint)]" />
@@ -471,8 +485,9 @@ export function HomePageClient({
           {/* Popular Glass Chips (hover/active fills #5EBE97 with #071D16 text) */}
           {popularChips.length > 0 && (
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="text-[13px] font-medium text-[var(--color-emerald-pale)] mr-1">
-                Popular:
+              <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--color-emerald-pale)] mr-1">
+                <TrendingUp className="h-3.5 w-3.5 text-[var(--color-emerald-mint)]" aria-hidden="true" />
+                Trending:
               </span>
               {popularChips.map((chip, idx) => {
                 const active = filters.specialization?.includes(chip.value);
@@ -502,6 +517,29 @@ export function HomePageClient({
                       {chip.count}
                     </span>
                   </motion.button>
+                );
+              })}
+            </div>
+          )}
+          {professionChips.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Profession filter">
+              <span className="text-[13px] font-medium text-[var(--color-emerald-pale)] mr-1">Profession:</span>
+              {professionChips.map((chip) => {
+                const active = filters.category?.includes(chip.label);
+                return (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => setFilters((prev) => {
+                      const curr = prev.category || [];
+                      const next = curr.includes(chip.label) ? curr.filter((v) => v !== chip.label) : [...curr, chip.label];
+                      return { ...prev, category: next.length > 0 ? next : undefined };
+                    })}
+                    className={cn('hh-glass-chip inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-full text-[13px] font-medium cursor-pointer', active ? 'hh-glass-chip-active font-semibold' : 'text-white')}
+                  >
+                    <span>{chip.label}</span>
+                    <span className={cn('text-[12px] tabular-nums', active ? 'text-[var(--color-emerald-base)]/80' : 'text-[var(--color-emerald-pale)]')}>{chip.count}</span>
+                  </button>
                 );
               })}
             </div>

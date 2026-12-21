@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { computeCatalogMetrics } from '@/lib/jobs/ingestion';
 import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
+import { getLastIngestionAt } from '@/lib/jobs/real-ingestion';
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { HomePageClient } from './HomePageClient';
 
@@ -21,9 +22,10 @@ export default async function HomePage({
 }: {
   searchParams: Promise<{ q?: string; location?: string; type?: string }>;
 }) {
-  const [{ q, location, type }, allJobs] = await Promise.all([
+  const [{ q, location, type }, allJobs, lastUpdated] = await Promise.all([
     searchParams,
     getJobsFromDbOrMock(),
+    getLastIngestionAt(),
   ]);
 
   const openJobs = allJobs.filter((j) => !isJobFulfilled(j));
@@ -40,6 +42,7 @@ export default async function HomePage({
       initialQuery={typeof q === 'string' ? q : ''}
       initialLocation={typeof location === 'string' ? location : ''}
       initialJobType={typeof type === 'string' ? type : 'all'}
+      lastUpdated={lastUpdated}
     />
   );
 }

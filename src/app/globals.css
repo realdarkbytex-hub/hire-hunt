@@ -239,8 +239,10 @@
   background-color: var(--color-emerald-mint);
   border-color: var(--color-emerald-mint);
   color: var(--color-emerald-base);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px rgba(94, 190, 151, 0.30);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 22px rgba(94, 190, 151, 0.55), 0 0 18px rgba(94, 190, 151, 0.45);
 }
+.hh-glass-chip:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { .hh-glass-chip:active { transform: none; } }
 
 .hh-glass-stat {
   background-color: rgba(255, 255, 255, 0.11);
@@ -296,11 +298,13 @@
 
 @media (hover: hover) and (pointer: fine) {
   .hh-job-card:hover {
-    background-color: rgba(255, 255, 255, 0.95);
-    border-color: var(--color-emerald-mid);
-    box-shadow: var(--shadow-md);
+    background-color: rgba(255, 255, 255, 0.97);
+    border-color: rgba(46, 125, 91, 0.65);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 18px 40px -18px rgba(14, 59, 46, 0.45), 0 0 0 1px rgba(94, 190, 151, 0.35), 0 0 28px -6px rgba(94, 190, 151, 0.45);
     transform: translateY(-5px) scale(1.008);
   }
+  .hh-job-card:hover::after { transform: translateX(160%) skewX(-18deg); opacity: 1; }
+  .hh-apply-cta:hover .hh-apply-arrow { transform: translateX(3px); }
 
   .hh-job-card:hover .hh-company-tile {
     transform: rotate(-5deg) scale(1.07);
@@ -319,13 +323,55 @@
 }
 
 .hh-company-tile {
-  background-color: var(--color-emerald-primary);
-  border: 1px solid var(--color-emerald-primary);
+  background: linear-gradient(145deg, var(--color-emerald-mid) 0%, var(--color-emerald-primary) 55%, var(--color-emerald-deep) 100%);
+  border: 1px solid rgba(94, 190, 151, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 4px 14px rgba(23, 77, 56, 0.28), 0 0 0 3px rgba(214, 247, 232, 0.65);
   color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(7, 29, 22, 0.35);
   transition: transform var(--duration-normal) var(--ease-out),
               background-color var(--duration-fast) var(--ease-out),
               border-color var(--duration-fast) var(--ease-out),
               color var(--duration-fast) var(--ease-out);
+}
+
+/* Premium glass job card (Card 1 reference): specular sweep, salary pill */
+.hh-job-card { position: relative; overflow: hidden; isolation: isolate; }
+.hh-job-card::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 1px; z-index: 1;
+  background: linear-gradient(90deg, transparent, rgba(94,190,151,0.75), transparent);
+  pointer-events: none;
+}
+.hh-job-card::after {
+  content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 45%; z-index: 0;
+  background: linear-gradient(100deg, transparent, rgba(214,247,232,0.55), transparent);
+  transform: translateX(-160%) skewX(-18deg); opacity: 0; pointer-events: none;
+  transition: transform 700ms var(--ease-out), opacity 300ms var(--ease-out);
+}
+.hh-job-card > * { position: relative; z-index: 1; }
+.hh-salary-pill {
+  background: linear-gradient(120deg, var(--color-emerald-pale), rgba(214,247,232,0.55));
+  border: 1px solid rgba(46,125,91,0.35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 8px -2px rgba(23,77,56,0.25);
+  color: var(--color-emerald-deep);
+}
+.hh-source-chip {
+  background: rgba(244,251,247,0.9); border: 1px solid var(--color-border);
+  border-radius: 999px; padding: 2px 9px;
+}
+.hh-apply-cta {
+  background: linear-gradient(135deg, var(--color-emerald-mid), var(--color-emerald-primary) 60%, var(--color-emerald-deep));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 20px -8px rgba(23,77,56,0.65);
+}
+.hh-apply-arrow { transition: transform var(--duration-fast) var(--ease-out); }
+.hh-skill-chip { transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .hh-job-card:hover .hh-skill-chip { border-color: rgba(46,125,91,0.45); background-color: rgba(214,247,232,0.45); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hh-job-card, .hh-job-card::after, .hh-company-tile, .hh-apply-arrow, .hh-skill-chip { transition: none !important; }
+  .hh-job-card:hover, .hh-job-card:hover .hh-company-tile, .hh-apply-cta:hover .hh-apply-arrow { transform: none !important; }
+  .hh-job-card::after { display: none; }
+  .animate-save-pop { animation: none !important; }
 }
 
 /* 5. Drawer / Modal Overlay */
@@ -530,3 +576,41 @@
 .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
 .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
 .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+
+/* Top-3 + sheet-2 premium deltas */
+.filter-pill-active {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 4px 16px -4px rgba(46,125,91,0.55), 0 0 14px rgba(94,190,151,0.4) !important;
+}
+.hh-drawer { background: linear-gradient(180deg, rgba(244,251,247,0.97), var(--color-surface) 220px); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.hh-drawer-footer { position: sticky; bottom: 0; background: rgba(255,255,255,0.88); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); box-shadow: 0 -12px 32px -18px rgba(14,59,46,0.45); }
+.hh-collection-card { transition: transform var(--duration-normal) var(--ease-out), box-shadow var(--duration-normal) var(--ease-out), border-color var(--duration-fast) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .hh-collection-card:hover { transform: translateY(-4px); border-color: rgba(46,125,91,0.6); box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 18px 36px -18px rgba(14,59,46,0.45), 0 0 24px -8px rgba(94,190,151,0.55); }
+}
+.hh-collection-icon { background: linear-gradient(145deg, var(--color-emerald-mid), var(--color-emerald-primary) 60%, var(--color-emerald-deep)) !important; color: #fff !important; border: 1px solid rgba(94,190,151,0.55) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 6px 16px -6px rgba(23,77,56,0.6), 0 0 0 3px rgba(214,247,232,0.7); }
+.hh-empty-orb { background: radial-gradient(circle at 32% 28%, #fff, var(--color-emerald-pale) 55%, rgba(94,190,151,0.55)); box-shadow: inset 0 1px 0 #fff, 0 10px 28px -10px rgba(23,77,56,0.5), 0 0 0 6px rgba(214,247,232,0.55); }
+.hh-footer-premium { box-shadow: inset 0 1px 0 rgba(94,190,151,0.55); }
+.hh-mobile-nav { background: rgba(7,29,22,0.92); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); border-top: 1px solid rgba(94,190,151,0.35); box-shadow: 0 -12px 32px -16px rgba(7,29,22,0.7); }
+@media (max-width: 767px) { body { padding-bottom: 68px; } }
+@media (prefers-reduced-motion: reduce) { .hh-collection-card { transition: none !important; } .hh-collection-card:hover { transform: none !important; } }
+
+/* Anti-AI-slop restraint pass (Karpathy: simplicity first).
+   Reference sheets were direction only: effects toned down to a believable,
+   human-designed product — subtle borders/shadows over glow, no blob theatre. */
+.hh-orb { opacity: 0.35 !important; filter: blur(70px) !important; }
+.hh-glass-chip:hover, .hh-glass-chip-active {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 4px 14px rgba(94,190,151,0.35) !important;
+}
+.filter-pill-active { box-shadow: 0 3px 10px -4px rgba(46,125,91,0.5) !important; }
+.hh-job-card::after { background: linear-gradient(100deg, transparent, rgba(214,247,232,0.32), transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .hh-job-card:hover {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 14px 32px -18px rgba(14,59,46,0.4), 0 0 0 1px rgba(94,190,151,0.25);
+    transform: translateY(-3px);
+  }
+  .hh-collection-card:hover {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 14px 30px -18px rgba(14,59,46,0.4);
+    transform: translateY(-3px);
+  }
+}
+.hh-empty-orb { box-shadow: inset 0 1px 0 #fff, 0 8px 20px -10px rgba(23,77,56,0.45); }
