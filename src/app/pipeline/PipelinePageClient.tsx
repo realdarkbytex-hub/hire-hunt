@@ -6,7 +6,7 @@ import { PipelineView } from '@/components/jobs/PipelineView';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { cn } from '@/lib/utils';
+import { cn, getSpecializationLabel } from '@/lib/utils';
 import {
   RefreshCw,
   Database,
@@ -202,7 +202,7 @@ export function PipelinePageClient({
                     .sort(([, a], [, b]) => b - a)
                     .map(([spec, count]) => (
                       <div key={spec} className="flex items-center justify-between">
-                        <span className="text-body text-text-parchment capitalize">{spec.replace(/-/g, ' ')}</span>
+                        <span className="text-body text-text-parchment">{getSpecializationLabel(spec)}</span>
                         <div className="flex items-center gap-3">
                           <div className="w-32 h-2 bg-surface-lichen rounded-full overflow-hidden">
                             <div

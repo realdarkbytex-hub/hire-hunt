@@ -13,6 +13,7 @@ import {
   GraduationCap,
   AlertCircle,
   CheckCircle2,
+  TrendingUp,
 } from 'lucide-react';
 import {
   Job,
@@ -21,6 +22,7 @@ import {
   SPECIALIZATION_OPTIONS,
 } from '@/types/job';
 import { filterJobs, sortJobs } from '@/lib/jobs/ingestion';
+import { professionCounts } from '@/lib/jobs/enrich';
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { getExperienceLabel, getSpecializationLabel, getWorkModeLabel, cn } from '@/lib/utils';
 import { JobList, JobListHeader } from '@/components/jobs/JobList';
@@ -41,6 +43,7 @@ interface HomePageClientProps {
   initialQuery?: string;
   initialLocation?: string;
   initialJobType?: string;
+  lastUpdated?: string | null;
 }
 
 const SAVED_STORAGE_KEY = 'hirehunt_saved_job_ids';
@@ -69,6 +72,7 @@ export function HomePageClient({
   initialQuery = '',
   initialLocation = '',
   initialJobType = 'all',
+  lastUpdated = null,
 }: HomePageClientProps) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
@@ -94,6 +98,9 @@ export function HomePageClient({
     if (normalizedInitialQ && normalizedInitialQ.toLowerCase() !== 'remote') {
       init.search = normalizedInitialQ;
     }
+    if (initialJobType === 'internship') {
+      init.experienceLevel = ['internship'];
+    }
     if (
       normalizedInitialQ.toLowerCase() === 'remote' ||
       normalizedInitialLoc.toLowerCase() === 'remote'
@@ -112,6 +119,7 @@ export function HomePageClient({
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
+  const [showAllProfessions, setShowAllProfessions] = useState(false);
 
   useEffect(() => {
     setSavedJobIds(readSavedJobIds());
@@ -153,16 +161,27 @@ export function HomePageClient({
     [openJobs]
   );
 
+  const hasRealJobs = useMemo(() => openJobs.some((j) => !j.isSample), [openJobs]);
+  const hasSampleJobs = useMemo(() => openJobs.some((j) => j.isSample), [openJobs]);
+  const realJobsCount = useMemo(() => openJobs.filter((j) => !j.isSample).length, [openJobs]);
+  // Counts always sum to openJobs.length; collapsed view folds the tail into Other.
+  const allProfessionChips = useMemo(() => professionCounts(openJobs, Infinity), [openJobs]);
+  const professionChips = useMemo(
+    () => (showAllProfessions ? allProfessionChips : professionCounts(openJobs, 10)),
+    [openJobs, allProfessionChips, showAllProfessions]
+  );
+
   const marqueeItems = useMemo(() => {
     const trust = [
-      'Sample catalog — real ingestion coming soon',
-      'Level-based salary estimates',
+      hasRealJobs && hasSampleJobs ? `${realJobsCount} real jobs first · sample catalog labelled below` : hasRealJobs ? 'Real jobs, refreshed daily' : 'Sample catalog — real ingestion coming soon',
+      ...(lastUpdated ? [`Last updated ${new Date(lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`] : []),
+      'Estimated salaries are labelled',
       'Fresher-friendly 0–5 yrs',
       'No paid job listings',
     ];
     const cats = popularChips.map((c) => `${c.label} (${c.count})`);
     return [...trust, ...cats];
-  }, [popularChips]);
+  }, [popularChips, hasRealJobs, hasSampleJobs, realJobsCount, lastUpdated]);
 
   const filteredJobs = useMemo(() => {
     let result = filterJobs(openJobs, filters);
@@ -266,6 +285,24 @@ export function HomePageClient({
     } else {
       setFilters({ ...filters, experienceLevel: ['fresher', 'internship'] });
     }
+  };
+
+  // Internship type chip and sidebar experience checkbox are one state, shown twice.
+  const handleJobTypeChange = (t: typeof jobType) => {
+    setJobType(t);
+    setVisibleCount(PAGE_SIZE);
+    setFilters((f) => {
+      const rest = (f.experienceLevel || []).filter((v) => v !== 'internship');
+      const next = t === 'internship' ? [...rest, 'internship' as const] : rest;
+      return { ...f, experienceLevel: next.length > 0 ? next : undefined };
+    });
+  };
+
+  const handleFiltersChange = (next: JobFilters) => {
+    setFilters(next);
+    const internshipChecked = next.experienceLevel?.includes('internship') ?? false;
+    if (internshipChecked && jobType !== 'internship') setJobType('internship');
+    if (!internshipChecked && jobType === 'internship') setJobType('all');
   };
 
   const clearAllFilters = () => {
@@ -379,7 +416,7 @@ export function HomePageClient({
               <div className="hidden sm:flex flex-wrap items-center gap-2 mb-4" aria-hidden="true">
                 <span className="hh-glass-stat hh-float-chip-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium text-[var(--color-emerald-pale)]">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-emerald-mint)]" />
-                  Sample catalog
+                  {hasRealJobs && hasSampleJobs ? 'Real jobs + labelled sample' : hasRealJobs ? 'Real jobs · all professions' : 'Sample catalog'}
                 </span>
                 <span className="hh-glass-stat hh-float-chip-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium text-[var(--color-emerald-pale)]">
                   <GraduationCap className="h-3.5 w-3.5 text-[var(--color-emerald-mint)]" />
@@ -471,8 +508,9 @@ export function HomePageClient({
           {/* Popular Glass Chips (hover/active fills #5EBE97 with #071D16 text) */}
           {popularChips.length > 0 && (
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="text-[13px] font-medium text-[var(--color-emerald-pale)] mr-1">
-                Popular:
+              <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--color-emerald-pale)] mr-1">
+                <TrendingUp className="h-3.5 w-3.5 text-[var(--color-emerald-mint)]" aria-hidden="true" />
+                Trending:
               </span>
               {popularChips.map((chip, idx) => {
                 const active = filters.specialization?.includes(chip.value);
@@ -504,6 +542,39 @@ export function HomePageClient({
                   </motion.button>
                 );
               })}
+            </div>
+          )}
+          {professionChips.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Profession filter">
+              <span className="text-[13px] font-medium text-[var(--color-emerald-pale)] mr-1">Profession:</span>
+              {professionChips.map((chip) => {
+                const active = filters.category?.includes(chip.label);
+                return (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => setFilters((prev) => {
+                      const curr = prev.category || [];
+                      const next = curr.includes(chip.label) ? curr.filter((v) => v !== chip.label) : [...curr, chip.label];
+                      return { ...prev, category: next.length > 0 ? next : undefined };
+                    })}
+                    className={cn('hh-glass-chip inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-full text-[13px] font-medium cursor-pointer', active ? 'hh-glass-chip-active font-semibold' : 'text-white')}
+                  >
+                    <span>{chip.label}</span>
+                    <span className={cn('text-[12px] tabular-nums', active ? 'text-[var(--color-emerald-base)]/80' : 'text-[var(--color-emerald-pale)]')}>{chip.count}</span>
+                  </button>
+                );
+              })}
+              {allProfessionChips.length > 10 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllProfessions((v) => !v)}
+                  aria-expanded={showAllProfessions}
+                  className="hh-glass-chip inline-flex items-center min-h-[34px] px-3 rounded-full text-[13px] font-medium cursor-pointer text-white underline underline-offset-2"
+                >
+                  {showAllProfessions ? 'Show fewer' : `+${allProfessionChips.length - 10} more professions`}
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -582,10 +653,7 @@ export function HomePageClient({
                     key={t}
                     type="button"
                     aria-pressed={jobType === t}
-                    onClick={() => {
-                      setJobType(t);
-                      setVisibleCount(PAGE_SIZE);
-                    }}
+                    onClick={() => handleJobTypeChange(t)}
                     className={cn(
                       'min-h-[34px] px-3 rounded-[7px] text-[12px] font-semibold transition-colors cursor-pointer',
                       jobType === t
@@ -647,7 +715,7 @@ export function HomePageClient({
             <div className="hidden lg:block">
               <FilterPanel
                 filters={filters}
-                onFiltersChange={setFilters}
+                onFiltersChange={handleFiltersChange}
                 jobCount={filteredJobs.length}
                 availableLocations={availableLocations}
                 availableCompanies={allCompanies}
@@ -697,7 +765,7 @@ export function HomePageClient({
 
       <FilterPanel
         filters={filters}
-        onFiltersChange={setFilters}
+        onFiltersChange={handleFiltersChange}
         jobCount={filteredJobs.length}
         availableLocations={availableLocations}
         availableCompanies={allCompanies}

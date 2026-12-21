@@ -13,6 +13,7 @@ import {
   isJobFulfilled,
 } from '@/lib/jobs/fulfilled';
 import { checkApplyUrlIs404 } from '@/lib/jobs/apply-check';
+import { extractSkills, normalizeLocation, stripHtmlText } from '@/lib/jobs/enrich';
 import type {
   FreshnessTag,
   Job,
@@ -56,13 +57,14 @@ export function mapPrismaJobToDomain(record: PrismaJob): Job {
     title: record.title,
     company: record.company,
     companyType: record.companyType,
-    location: record.location,
+    location: normalizeLocation(record.location),
     workMode: record.workMode,
     experienceLevel: record.experienceLevel,
     specialization: Array.from(
       new Set(record.specialization.map((s) => PRISMA_SPECIALIZATION_TO_DOMAIN[s]))
     ),
-    techStack: Array.from(new Set(record.techStack)),
+    // Existing rows may have empty techStack / raw HTML — enrich at read layer.
+    techStack: Array.from(new Set([...record.techStack, ...extractSkills(record.title, record.description)])),
     postedAt,
     lastSeenAt,
     status,
@@ -72,18 +74,25 @@ export function mapPrismaJobToDomain(record: PrismaJob): Job {
     ghostRiskLevel: record.ghostRiskLevel,
     sourceBoard: record.sourceBoard,
     applyUrl: record.applyUrl,
-    description: record.description,
-    requirements: record.requirements,
+    description: stripHtmlText(record.description),
+    requirements: record.requirements.map((r) => stripHtmlText(r)).filter(Boolean),
     highlights: record.highlights,
     salaryRange:
-      record.salaryMin !== null && record.salaryMax !== null
+      record.salaryMin !== null || record.salaryMax !== null
         ? {
-            min: record.salaryMin,
-            max: record.salaryMax,
+            min: record.salaryMin ?? 0,
+            max: record.salaryMax ?? 0,
             currency: record.salaryCurrency,
+            predicted: record.salaryPredicted,
+            period: record.salaryPeriod ?? undefined,
           }
         : undefined,
     isRemoteIndia: record.isRemoteIndia,
+    source: record.source,
+    sourceUrl: record.sourceUrl ?? undefined,
+    category: record.category ?? undefined,
+    isSnippet: record.isSnippet,
+    isSample: record.isSample,
   };
 
   mapped.isFulfilled = isJobFulfilled(mapped);
@@ -114,6 +123,35 @@ export function dedupeJobsBySignature(jobs: Job[]): Job[] {
  * falling back to MOCK_JOBS if the database has not been seeded or is unreachable.
  * Returns one deterministic, deduplicated dataset so home, collections, and pipeline agree.
  */
+/** Sample catalog leaves listings only once this many real jobs exist. */
+export const REAL_JOBS_SAMPLE_THRESHOLD = 50;
+
+/**
+ * Below threshold: real jobs first + clearly-labelled sample after.
+ * At/above threshold: real only. Counts stay honest either way.
+ */
+export function selectCatalogJobs(real: Job[], sample: Job[]): Job[] {
+  const realUnique = dedupeJobsBySignature(real);
+  if (realUnique.length >= REAL_JOBS_SAMPLE_THRESHOLD) return realUnique;
+  const realKeys = new Set(realUnique.map((j) => `${j.company.toLowerCase()}|${j.title.toLowerCase()}|${j.location.toLowerCase()}`));
+  const sampleUnique = dedupeJobsBySignature(sample).filter(
+    (j) => !realKeys.has(`${j.company.toLowerCase()}|${j.title.toLowerCase()}|${j.location.toLowerCase()}`)
+  );
+  return [...realUnique, ...sampleUnique];
+}
+
+function mockSampleJobs(): Job[] {
+  return MOCK_JOBS.map((job) => ({
+    ...job,
+    isSample: true,
+    source: 'sample',
+    status: job.status ?? 'open',
+    isActive: job.isActive ?? true,
+    lastSeenAt: job.lastSeenAt ?? job.postedAt,
+    isFulfilled: isJobFulfilled(job),
+  }));
+}
+
 export async function getJobsFromDbOrMock(): Promise<Job[]> {
   try {
     const dbJobs = await prisma.job.findMany({
@@ -121,21 +159,17 @@ export async function getJobsFromDbOrMock(): Promise<Job[]> {
     });
 
     if (dbJobs.length > 0) {
-      return dedupeJobsBySignature(dbJobs.map(mapPrismaJobToDomain));
+      const mapped = dbJobs.map(mapPrismaJobToDomain);
+      const real = mapped.filter((j) => !j.isSample);
+      const dbSample = mapped.filter((j) => j.isSample);
+      // Real jobs lead; sample stays (labelled) until real >= threshold.
+      return selectCatalogJobs(real, dbSample.length > 0 ? dbSample : mockSampleJobs());
     }
   } catch (error) {
     console.warn('Falling back to mock jobs (DB unavailable):', error);
   }
 
-  return dedupeJobsBySignature(
-    MOCK_JOBS.map((job) => ({
-      ...job,
-      status: job.status ?? 'open',
-      isActive: job.isActive ?? true,
-      lastSeenAt: job.lastSeenAt ?? job.postedAt,
-      isFulfilled: isJobFulfilled(job),
-    }))
-  );
+  return dedupeJobsBySignature(mockSampleJobs());
 }
 
 /**

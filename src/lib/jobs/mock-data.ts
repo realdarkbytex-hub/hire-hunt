@@ -451,7 +451,7 @@ export function getCollections() {
     {
       id: 'coll-11',
       slug: 'cloud-devops',
-      title: 'Cloud / DevOps',
+      title: 'DevOps / Cloud',
       description: 'Infrastructure, CI/CD, and platform engineering roles',
       icon: 'cloud',
       type: 'role-track' as const,
@@ -461,10 +461,10 @@ export function getCollections() {
     {
       id: 'coll-12',
       slug: 'ai-data',
-      title: 'AI / Data',
+      title: 'Data & AI',
       description: 'Machine Learning, Data Engineering, Analytics',
       icon: 'brain',
-      type: 'tech-stack' as const,
+      type: 'role-track' as const,
       jobCount: MOCK_JOBS.filter(j => j.specialization.includes('data-ai')).length,
       filters: { specialization: ['data-ai' as Specialization] } as JobFilters,
     },

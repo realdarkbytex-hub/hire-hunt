@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans, Inter } from 'next/font/google';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { MotionConfig } from 'motion/react';
 import './globals.css';
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
     template: '%s | HireHunt',
   },
   description:
-    'A clean, honest job aggregator for India, built for freshers and early-career talent (0–5 years). Currently showing a clearly labeled sample catalog while real job ingestion is built.',
+    'A clean, honest job aggregator for India, built for freshers and early-career talent (0–5 years). Real roles from company career pages and job APIs, refreshed daily, with estimated salaries clearly labeled.',
   keywords: [
     'fresher jobs India',
     'internships India',
@@ -60,7 +61,7 @@ export const metadata: Metadata = {
     siteName: 'HireHunt',
     title: 'HireHunt — Fresher & Tech Jobs, Fresher First',
     description:
-      'Built for Indian freshers first (0–5 years). Sample catalog with level-based salary estimates clearly labeled.',
+      'Built for Indian freshers first (0–5 years). Real jobs refreshed daily; estimated salaries clearly labeled.',
     images: [
       {
         url: '/og-image.svg',
@@ -74,7 +75,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'HireHunt — Fresher & Tech Jobs, Fresher First',
     description:
-      'Built for Indian freshers first (0–5 years). Sample catalog with level-based salary estimates clearly labeled.',
+      'Built for Indian freshers first (0–5 years). Real jobs refreshed daily; estimated salaries clearly labeled.',
     images: ['/og-image.svg'],
   },
   metadataBase: new URL('https://hire-hunt-app.vercel.app'),
@@ -82,6 +83,9 @@ export const metadata: Metadata = {
     canonical: 'https://hire-hunt-app.vercel.app',
   },
 };
+
+// Footer copy reflects live catalog state (real vs sample), so render per request.
+export const dynamic = 'force-dynamic';
 
 export const viewport: Viewport = {
   themeColor: '#071D16',
@@ -140,6 +144,7 @@ export default function RootLayout({
               {children}
             </main>
             <Footer />
+            <MobileBottomNav />
           </MotionConfig>
         </AuthProvider>
       </body>

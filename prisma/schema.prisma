@@ -166,6 +166,17 @@ model Job {
   salaryMax       Int?
   salaryCurrency  String           @default("INR")
   isRemoteIndia   Boolean          @default(false)
+  // Phase 2 real ingestion (sample rows keep defaults)
+  source          String           @default("sample")
+  externalId      String?
+  sourceUrl       String?
+  fingerprint     String?
+  category        String?
+  salaryPredicted Boolean          @default(false)
+  salaryPeriod    String?
+  isSnippet       Boolean          @default(false)
+  isSample        Boolean          @default(true)
+  missedRuns      Int              @default(0)
   isActive        Boolean          @default(true)
   status          JobListingStatus @default(open)
   lastSeenAt      DateTime         @default(now())
@@ -181,6 +192,10 @@ model Job {
   @@index([postedAt(sort: Desc)])
   @@index([ghostRiskLevel])
   @@index([status])
+  @@unique([source, externalId])
+  @@index([fingerprint])
+  @@index([isSample, status])
+  @@index([category])
   @@map("jobs")
 }
 
@@ -275,4 +290,35 @@ model SavedSearch {
 
   @@index([userId])
   @@map("saved_searches")
+}
+
+model IngestionRun {
+  id         String    @id @default(cuid())
+  source     String
+  status     String    @default("running") // running | success | error | skipped
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  fetched    Int       @default(0)
+  inserted   Int       @default(0)
+  updated    Int       @default(0)
+  expired    Int       @default(0)
+  deduped    Int       @default(0)
+  error      String?   @db.Text
+
+  @@index([source, startedAt(sort: Desc)])
+  @@map("ingestion_runs")
+}
+
+model NewsItem {
+  id          String   @id @default(cuid())
+  sourceName  String
+  title       String
+  summary     String?  @db.Text
+  url         String   @unique
+  category    String?
+  publishedAt DateTime
+  fetchedAt   DateTime @default(now())
+
+  @@index([publishedAt(sort: Desc)])
+  @@map("news_items")
 }

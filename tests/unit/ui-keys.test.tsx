@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { Footer } from '@/components/layout/Footer';
+import { FooterView } from '@/components/layout/Footer';
 import { JobDetailDrawer } from '@/components/jobs/JobDetailDrawer';
 import type { Job } from '@/types/job';
 
@@ -26,7 +26,7 @@ describe('React key uniqueness & Footer link integrity', () => {
   });
 
   it('renders Footer with zero duplicate key errors and no # placeholder links', () => {
-    const { container } = render(<Footer />);
+    const { container } = render(<FooterView realJobs={751} lastUpdated={new Date().toISOString()} />);
 
     const duplicateKeyErrors = consoleErrorSpy.mock.calls.filter((args: unknown[]) =>
       String(args[0]).includes('same key')

@@ -58,7 +58,7 @@ export function JobList({
         className={cn('rounded-[14px] hh-glass-card px-6 py-14 text-center', className)}
         role="status"
       >
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-[10px] bg-[var(--color-emerald-pale)] text-[var(--color-emerald-primary)] mb-4">
+        <div className="hh-empty-orb inline-flex items-center justify-center w-14 h-14 rounded-full text-[var(--color-emerald-primary)] mb-4">
           <Search className="h-5 w-5" aria-hidden="true" />
         </div>
         <h3 className="font-display text-[17px] font-semibold text-[var(--color-emerald-deep)] mb-1.5">

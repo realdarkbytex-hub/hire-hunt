@@ -5,6 +5,7 @@
 
 import { Job } from '@/types/job';
 import { normalizeJob, RawJob } from './ingestion';
+import { inferNewsTopic, stripHtmlText } from './enrich';
 
 export interface PublicApiDescriptor {
   id: string;
@@ -81,7 +82,7 @@ export interface IndustryArticle {
   title: string;
   summary: string;
   url: string;
-  source: 'DEV.to' | 'Hacker News';
+  source: string;
   topic: 'Career Growth' | 'Interview Prep' | 'Hiring & Market' | 'AI & Tech';
   author: string;
   publishedAt: string;
@@ -211,29 +212,10 @@ export const FALLBACK_INDUSTRY_ARTICLES: IndustryArticle[] = [
   },
 ];
 
-function stripHtml(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const stripHtml = stripHtmlText;
 
 function inferTopic(title: string, tags: string[]): IndustryArticle['topic'] {
-  const hay = `${title} ${tags.join(' ')}`.toLowerCase();
-  if (hay.includes('interview') || hay.includes('resume') || hay.includes('dsa') || hay.includes('leetcode')) {
-    return 'Interview Prep';
-  }
-  if (hay.includes('ai') || hay.includes('llm') || hay.includes('ml') || hay.includes('gpt')) {
-    return 'AI & Tech';
-  }
-  if (hay.includes('hiring') || hay.includes('market') || hay.includes('salary') || hay.includes('layoff') || hay.includes('job')) {
-    return 'Hiring & Market';
-  }
-  return 'Career Growth';
+  return inferNewsTopic(`${title} ${tags.join(' ')}`);
 }
 
 export async function fetchPublicJobs(): Promise<PublicJobsFetchResult> {
@@ -459,7 +441,7 @@ export async function fetchIndustryPulse(): Promise<IndustryArticle[]> {
 export function computeSkillDemand(jobs: Job[]): Array<{ skill: string; count: number; sharePct: number }> {
   const counts = new Map<string, number>();
   for (const job of jobs) {
-    for (const tech of job.techStack) {
+    for (const tech of new Set(job.techStack.map((t) => t.trim()))) {
       const normalized = tech.trim();
       if (!normalized) continue;
       counts.set(normalized, (counts.get(normalized) || 0) + 1);

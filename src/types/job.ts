@@ -43,8 +43,14 @@ export interface Job {
   description: string;
   requirements: string[];
   highlights: string[];
-  salaryRange?: { min: number; max: number; currency: string };
+  salaryRange?: { min: number; max: number; currency: string; predicted?: boolean; period?: string };
   isRemoteIndia?: boolean;
+  // Phase 2 real ingestion
+  source?: string;
+  sourceUrl?: string;
+  category?: string;
+  isSnippet?: boolean;
+  isSample?: boolean;
   matchedSkills?: string[];
   missingSkills?: string[];
 }
@@ -70,6 +76,7 @@ export interface JobFilters {
   location?: string[];
   techStack?: string[];
   companyType?: Job['companyType'][];
+  category?: string[];
 }
 
 export interface PipelineStage {

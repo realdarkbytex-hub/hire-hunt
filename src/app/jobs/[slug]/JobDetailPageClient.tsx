@@ -25,6 +25,7 @@ import {
 } from '@/lib/utils';
 import { JobCard } from '@/components/jobs/JobCard';
 import { Button } from '@/components/ui/Button';
+import { stripHtmlText } from '@/lib/jobs/enrich';
 
 interface JobDetailPageClientProps {
   job: Job;
@@ -40,7 +41,7 @@ function formatSalaryINR(job: Job): { label: string; isDisclosed: boolean; isEst
   const { min, max, currency = 'INR' } = job.salaryRange;
   const symbol = currency === 'INR' ? '₹' : `${currency} `;
   const isIntern = job.experienceLevel === 'internship' || /intern/i.test(job.title);
-  const isEstimate = /^job-\d+$/.test(job.id);
+  const isEstimate = job.isSample === true || job.salaryRange?.predicted === true || /^job-\d+$/.test(job.id);
   if (currency === 'INR') {
     const fmt = (v: number) => {
       if (!isIntern && v >= 100000) {
@@ -129,12 +130,12 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
                   {getCompanyInitials(job.company)}
                 </div>
                 <div className="min-w-0 flex-1">
-{job.applyUrl && (
-                    <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--color-primary)] mb-1.5">
+<div className="mb-1.5">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-2.5 py-1 text-[12px] font-semibold text-[var(--color-ink-secondary)]">
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      Company career page
-                    </div>
-                  )}
+                      {job.isSample ? 'Sample catalog' : job.sourceBoard || 'Catalog listing'}
+                    </span>
+                  </div>
                   <h1 className="font-display text-[24px] sm:text-[28px] font-bold text-[var(--color-ink)] leading-tight">
                     {job.title}
                   </h1>
@@ -209,7 +210,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
                   Role overview
                 </h2>
                 <p className="text-[15px] text-[var(--color-ink)] leading-relaxed max-w-[70ch] whitespace-pre-line">
-                  {job.description}
+                  {stripHtmlText(job.description)}
                 </p>
               </div>
 
@@ -221,14 +222,14 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
                   <ul className="space-y-2 text-[15px] text-[var(--color-ink)] max-w-[70ch] list-disc pl-5">
                     {job.requirements.map((req, idx) => (
                       <li key={idx} className="leading-relaxed">
-                        {req}
+                        {stripHtmlText(req)}
                       </li>
                     ))}
                   </ul>
                 </div>
               )}
 
-              {job.highlights && job.highlights.length > 0 && (
+              {!job.isSample && job.source && job.source !== 'sample' && (job.applyUrl || job.sourceUrl) && job.highlights && job.highlights.length > 0 && (
                 <div>
                   <h2 className="font-display text-[18px] font-semibold text-[var(--color-ink)] mb-3">
                     Highlights

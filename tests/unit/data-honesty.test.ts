@@ -26,3 +26,18 @@ describe('Data honesty & link integrity checks', () => {
     expect(list.every((j) => j.specialization.includes('devops-cloud'))).toBe(true);
   });
 });
+
+import { computeSkillDemand } from '@/lib/jobs/public-apis';
+import { isJobFulfilled } from '@/lib/jobs/fulfilled';
+
+describe('Career Growth top-skills denominator', () => {
+  it('counts each job once per skill over the open catalog denominator', () => {
+    const catalog = dedupeJobsBySignature(MOCK_JOBS).filter((j) => !isJobFulfilled(j));
+    const demand = computeSkillDemand(catalog);
+    for (const item of demand) {
+      const expected = catalog.filter((j) => j.techStack.includes(item.skill)).length;
+      expect(item.count).toBe(expected);
+      expect(item.sharePct).toBe(Math.round((expected / catalog.length) * 100));
+    }
+  });
+});
