@@ -97,6 +97,9 @@ export function HomePageClient({
     if (normalizedInitialQ && normalizedInitialQ.toLowerCase() !== 'remote') {
       init.search = normalizedInitialQ;
     }
+    if (initialJobType === 'internship') {
+      init.experienceLevel = ['internship'];
+    }
     if (
       normalizedInitialQ.toLowerCase() === 'remote' ||
       normalizedInitialLoc.toLowerCase() === 'remote'
@@ -280,6 +283,24 @@ export function HomePageClient({
     } else {
       setFilters({ ...filters, experienceLevel: ['fresher', 'internship'] });
     }
+  };
+
+  // Internship type chip and sidebar experience checkbox are one state, shown twice.
+  const handleJobTypeChange = (t: typeof jobType) => {
+    setJobType(t);
+    setVisibleCount(PAGE_SIZE);
+    setFilters((f) => {
+      const rest = (f.experienceLevel || []).filter((v) => v !== 'internship');
+      const next = t === 'internship' ? [...rest, 'internship' as const] : rest;
+      return { ...f, experienceLevel: next.length > 0 ? next : undefined };
+    });
+  };
+
+  const handleFiltersChange = (next: JobFilters) => {
+    setFilters(next);
+    const internshipChecked = next.experienceLevel?.includes('internship') ?? false;
+    if (internshipChecked && jobType !== 'internship') setJobType('internship');
+    if (!internshipChecked && jobType === 'internship') setJobType('all');
   };
 
   const clearAllFilters = () => {
@@ -620,10 +641,7 @@ export function HomePageClient({
                     key={t}
                     type="button"
                     aria-pressed={jobType === t}
-                    onClick={() => {
-                      setJobType(t);
-                      setVisibleCount(PAGE_SIZE);
-                    }}
+                    onClick={() => handleJobTypeChange(t)}
                     className={cn(
                       'min-h-[34px] px-3 rounded-[7px] text-[12px] font-semibold transition-colors cursor-pointer',
                       jobType === t
@@ -685,7 +703,7 @@ export function HomePageClient({
             <div className="hidden lg:block">
               <FilterPanel
                 filters={filters}
-                onFiltersChange={setFilters}
+                onFiltersChange={handleFiltersChange}
                 jobCount={filteredJobs.length}
                 availableLocations={availableLocations}
                 availableCompanies={allCompanies}
@@ -735,7 +753,7 @@ export function HomePageClient({
 
       <FilterPanel
         filters={filters}
-        onFiltersChange={setFilters}
+        onFiltersChange={handleFiltersChange}
         jobCount={filteredJobs.length}
         availableLocations={availableLocations}
         availableCompanies={allCompanies}
