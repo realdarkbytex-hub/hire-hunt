@@ -113,3 +113,23 @@ export function mergeSavedIdsIntoApplications(apps: Application[], jobs: Job[]):
   }
   return extras.length > 0 ? [...extras, ...apps] : apps;
 }
+
+/**
+ * Removes a job from the shared saved store (both localStorage keys).
+ * Tracker delete must call this so Home/Collections stop showing the job as saved
+ * and mergeSavedIdsIntoApplications cannot resurrect it in the Tracker.
+ */
+export function removeSavedJobFromStore(jobId: string): Set<string> {
+  const savedIds = readSavedJobIds();
+  savedIds.delete(jobId);
+  const apps = readStoredApplications().filter(
+    (a) => !(a.jobId === jobId && a.status === 'saved')
+  );
+  try {
+    window.localStorage.setItem(SAVED_IDS_STORAGE_KEY, JSON.stringify(Array.from(savedIds)));
+    window.localStorage.setItem(APPLICATIONS_STORAGE_KEY, JSON.stringify(apps));
+  } catch {
+    // ignore quota errors
+  }
+  return savedIds;
+}
