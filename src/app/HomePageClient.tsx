@@ -501,7 +501,7 @@ export function HomePageClient({
                       });
                     }}
                     className={cn(
-                      'hh-glass-chip inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-full text-[13px] font-medium cursor-pointer',
+                      'hh-glass-chip inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 min-h-[34px] px-3 rounded-full text-[13px] font-medium cursor-pointer',
                       active ? 'hh-glass-chip-active font-semibold' : 'text-white'
                     )}
                   >
@@ -533,7 +533,7 @@ export function HomePageClient({
                       const next = curr.includes(chip.label) ? curr.filter((v) => v !== chip.label) : [...curr, chip.label];
                       return { ...prev, category: next.length > 0 ? next : undefined };
                     })}
-                    className={cn('hh-glass-chip inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-full text-[13px] font-medium cursor-pointer', active ? 'hh-glass-chip-active font-semibold' : 'text-white')}
+                    className={cn('hh-glass-chip inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 min-h-[34px] px-3 rounded-full text-[13px] font-medium cursor-pointer', active ? 'hh-glass-chip-active font-semibold' : 'text-white')}
                   >
                     <span>{chip.label}</span>
                     <span className={cn('text-[12px] tabular-nums', active ? 'text-[var(--color-emerald-base)]/80' : 'text-[var(--color-emerald-pale)]')}>{chip.count}</span>
@@ -545,7 +545,7 @@ export function HomePageClient({
                   type="button"
                   onClick={() => setShowAllProfessions((v) => !v)}
                   aria-expanded={showAllProfessions}
-                  className="hh-glass-chip inline-flex items-center min-h-[34px] px-3 rounded-full text-[13px] font-medium cursor-pointer text-white underline underline-offset-2"
+                  className="hh-glass-chip inline-flex shrink-0 whitespace-nowrap items-center min-h-[34px] px-3 rounded-full text-[13px] font-medium cursor-pointer text-white underline underline-offset-2"
                 >
                   {showAllProfessions ? 'Show fewer' : `+${allProfessionChips.length - 10} more professions`}
                 </button>

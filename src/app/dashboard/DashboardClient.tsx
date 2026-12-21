@@ -11,6 +11,7 @@ import { readUserSkills } from '@/lib/user-skills';
 import { computeKeywordFitScore } from '@/lib/ai-fallback';
 import { dashboardSummary, recommendJobs } from '@/lib/prefs';
 import { JobCard } from '@/components/jobs/JobCard';
+import { usePrefs } from '@/components/providers/AppPrefs';
 import { toggleSavedJobInStore, readSavedJobIds } from '@/lib/jobs/saved-store';
 
 const STATUS_LABEL: Record<Application['status'], string> = {
@@ -19,6 +20,8 @@ const STATUS_LABEL: Record<Application['status'], string> = {
 
 export function DashboardClient({ jobs }: { jobs: Job[] }) {
   const { status } = useSession();
+  const { lang } = usePrefs();
+  const hi = lang === 'hi';
   const [apps, setApps] = useState<Application[]>([]);
   const [resumeFields, setResumeFields] = useState<boolean[]>([]);
   const [alertCount, setAlertCount] = useState(0);
@@ -49,20 +52,20 @@ export function DashboardClient({ jobs }: { jobs: Job[] }) {
 
   const cards = [
     { icon: BookmarkCheck, label: 'Applications', value: String(summary.total), href: '/tracker',
-      sub: `${summary.byStatus.applied} applied · ${summary.byStatus.interview} interview · ${summary.byStatus.offer} offer` },
+      sub: `${summary.byStatus.applied} applied · ${summary.byStatus.interview} in interview · ${summary.byStatus.offer} ${summary.byStatus.offer === 1 ? 'offer' : 'offers'}` },
     { icon: FileText, label: 'Resume completeness', value: `${summary.resumeCompleteness}%`, href: '/resume',
-      sub: summary.resumeCompleteness >= 80 ? 'ATS check ke liye taiyaar' : 'Resume poora karo, ATS score badhega' },
+      sub: summary.resumeCompleteness >= 80 ? (hi ? 'ATS check ke liye taiyaar' : 'Ready for an ATS check') : (hi ? 'Resume poora karo, ATS score badhega' : 'Complete your resume to raise your ATS score') },
     { icon: Bell, label: 'Job alerts', value: String(summary.alertCount), href: '/alerts',
-      sub: summary.alertCount ? 'Nayi matching jobs yahan dikhengi' : 'Pehla alert banao' },
+      sub: summary.alertCount ? (hi ? 'Nayi matching jobs yahan dikhengi' : 'New matching jobs will show here') : (hi ? 'Pehla alert banao' : 'Create your first alert') },
     { icon: Sparkles, label: 'Best AI fit', value: bestFit === null ? '—' : `${bestFit}%`, href: '/#ai',
-      sub: skills.length ? `${skills.length} skills par based` : 'Skills add karo, fit score milega' },
+      sub: skills.length ? (hi ? `${skills.length} skills par based` : `Based on ${skills.length} skills`) : (hi ? 'Skills add karo, fit score milega' : 'Add skills to get your fit score') },
   ];
 
   return (
     <div className="container-hh py-8 sm:py-10">
       <h1 className="font-display text-[26px] sm:text-[32px] font-bold text-[var(--color-heading)]">Dashboard</h1>
       <p className="mt-1 text-[14px] text-[var(--color-ink-secondary)]">
-        {status === 'authenticated' ? 'Tumhara account data' : 'Guest data is device par hai — sign in karne se save rahega'}
+        {status === 'authenticated' ? (hi ? 'Tumhara account data' : 'Your account data') : (hi ? 'Guest data is device par hai — sign in karne se save rahega' : 'Guest data stays on this device — sign in to save it')}
       </p>
 
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -85,15 +88,15 @@ export function DashboardClient({ jobs }: { jobs: Job[] }) {
               {STATUS_LABEL[s]} <strong className="tabular-nums">{summary.byStatus[s]}</strong>
             </span>
           ))}
-          <Link href="/tracker" className="inline-flex items-center min-h-[44px] px-3 text-[13px] font-semibold text-[var(--color-primary)] hover:underline">Tracker kholo</Link>
+          <Link href="/tracker" className="inline-flex items-center min-h-[44px] px-3 text-[13px] font-semibold text-[var(--color-primary)] hover:underline">{hi ? 'Tracker kholo' : 'Open tracker'}</Link>
         </div>
       </div>
 
       <h2 className="mt-8 font-display text-[20px] font-bold text-[var(--color-heading)]">
-        {skills.length ? 'Tumhari skills ke hisaab se jobs' : 'Recommended jobs'}
+        {skills.length ? (hi ? 'Tumhari skills ke hisaab se jobs' : 'Jobs matched to your skills') : 'Recommended jobs'}
       </h2>
       {recommended.length === 0 ? (
-        <p className="mt-3 text-[14px] text-[var(--color-ink-secondary)]">Abhi matching job nahi mili. <Link href="/" className="font-semibold text-[var(--color-primary)] hover:underline">Saari jobs dekho</Link></p>
+        <p className="mt-3 text-[14px] text-[var(--color-ink-secondary)]">{hi ? 'Abhi matching job nahi mili.' : 'No matching jobs yet.'} <Link href="/" className="font-semibold text-[var(--color-primary)] hover:underline">{hi ? 'Saari jobs dekho' : 'Browse all jobs'}</Link></p>
       ) : (
         <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-3">
           {recommended.map((job) => (

@@ -714,3 +714,30 @@ html[data-theme="dark"] #resume-print [class~="text-[#071D16]"] { color: #1C2B26
 html[data-theme="dark"] #resume-print [class~="text-[#174D38]"] { color: #174D38 !important; }
 html[data-theme="dark"] #resume-print [class~="text-[#4A6357]"],
 html[data-theme="dark"] #resume-print [class~="text-[#6E6E6E]"] { color: #4A6357 !important; }
+
+/* Dark contrast fixes: fixed emerald tokens double as heading text on cards,
+   pale tints wash out, and translucent white cards stay light. Flip only the
+   text/tint roles; emerald-deep/base backgrounds (hero, header, bubbles) stay. */
+html[data-theme="dark"] [class~="bg-white/90"],
+html[data-theme="dark"] [class~="bg-white/95"],
+html[data-theme="dark"] [class~="bg-white/60"] { background-color: var(--color-surface) !important; }
+html[data-theme="dark"] [class~="bg-[var(--color-emerald-pale)]"],
+html[data-theme="dark"] [class~="bg-[var(--color-emerald-pale)]/60"],
+html[data-theme="dark"] [class~="bg-[var(--color-emerald-pale)]/50"] { background-color: var(--color-primary-soft) !important; }
+html[data-theme="dark"] [class~="hover:bg-[var(--color-emerald-pale)]"]:hover,
+html[data-theme="dark"] [class~="hover:bg-[var(--color-emerald-pale)]/60"]:hover { background-color: #1d5c43 !important; }
+html[data-theme="dark"] [class~="text-[var(--color-emerald-deep)]"],
+html[data-theme="dark"] [class~="text-[var(--color-emerald-base)]"] { color: var(--color-ink) !important; }
+html[data-theme="dark"] [class~="hover:text-[var(--color-emerald-deep)]"]:hover { color: var(--color-emerald-pale) !important; }
+html[data-theme="dark"] [class~="text-[var(--color-emerald-primary)]"],
+html[data-theme="dark"] [class~="text-[var(--color-emerald-mid)]"] { color: var(--color-emerald-mint) !important; }
+/* Mint primary buttons need dark text, not white */
+html[data-theme="dark"] [class~="bg-[var(--color-primary)]"][class~="text-white"],
+html[data-theme="dark"] [class~="bg-[var(--color-emerald-mint)]"][class~="text-white"] { color: #071D16 !important; }
+html[data-theme="dark"] [class~="bg-amber-50"] { background-color: #3a2f14 !important; }
+html[data-theme="dark"] [class~="text-amber-700"],
+html[data-theme="dark"] [class~="text-amber-800"] { color: #F2C94C !important; }
+html[data-theme="dark"] [class~="border-[#F2D9A6]"] { border-color: #6e5a24 !important; }
+html[data-theme="dark"] [class~="text-red-700"] { color: #F0A3A3 !important; }
+html[data-theme="dark"] input, html[data-theme="dark"] textarea, html[data-theme="dark"] select { color: var(--color-ink); }
+html[data-theme="dark"] #resume-print { background-color: #FFFFFF !important; color: #1C2B26 !important; }

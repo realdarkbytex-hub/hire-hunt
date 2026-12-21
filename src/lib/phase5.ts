@@ -1,5 +1,6 @@
 import type { Job } from '@/types/job';
 import { normalizeLocation } from '@/lib/jobs/enrich';
+import { salaryPeriod } from '@/lib/jobs/salary';
 
 /* ---------- slugs ---------- */
 export function slugify(value: string): string {
@@ -36,7 +37,7 @@ export interface CompanyGroup {
 export function annualSalary(job: Job): { min: number; max: number; predicted: boolean } | null {
   const s = job.salaryRange;
   if (!s || !Number.isFinite(s.min) || !Number.isFinite(s.max) || s.max <= 0) return null;
-  const mult = /month/i.test(s.period ?? '') ? 12 : 1;
+  const mult = salaryPeriod(job) === 'month' ? 12 : 1;
   return { min: s.min * mult, max: s.max * mult, predicted: Boolean(s.predicted) };
 }
 export function groupCompanies(jobs: Job[]): CompanyGroup[] {

@@ -14,6 +14,7 @@ import {
   IndianRupee,
 } from 'lucide-react';
 import { Job, WorkMode } from '@/types/job';
+import { formatSalary } from '@/lib/jobs/salary';
 import {
   formatRelativeTime,
   getWorkModeLabel,
@@ -55,39 +56,6 @@ function getCompanyInitials(company: string): string {
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 
-function formatSalaryINR(job: Job): { label: string; isDisclosed: boolean; isEstimate: boolean } {
-  if (!job.salaryRange || (!job.salaryRange.min && !job.salaryRange.max)) {
-    return { label: 'Salary not disclosed', isDisclosed: false, isEstimate: false };
-  }
-  const { min, max, currency = 'INR' } = job.salaryRange;
-  const symbol = currency === 'INR' ? '₹' : `${currency} `;
-  const isIntern = job.experienceLevel === 'internship' || /intern/i.test(job.title);
-  // Seeded catalog entries use templated bands by experienceLevel; mark them clearly as estimates
-  const isEstimate = /^job-\d+$/.test(job.id) || Boolean(job.isSample);
-
-  if (currency === 'INR') {
-    const fmt = (val: number) => {
-      if (!isIntern && val >= 100000) {
-        const lpa = val / 100000;
-        return Number.isInteger(lpa) ? `${lpa}L` : `${lpa.toFixed(1)}L`;
-      }
-      if (val >= 1000) return `${Math.round(val / 1000)}k`;
-      return val.toLocaleString('en-IN');
-    };
-    const unit = isIntern ? '/ mo' : '/ yr';
-    const prefix = job.salaryRange.predicted ? 'Estimated (Adzuna) ' : isEstimate ? 'Level-based est. ' : '';
-    if (min && max && min !== max) {
-      return { label: `${prefix}${symbol}${fmt(min)}–${fmt(max)} ${unit}`, isDisclosed: true, isEstimate };
-    }
-    if (min) return { label: `${prefix}${symbol}${fmt(min)}+ ${unit}`, isDisclosed: true, isEstimate };
-    if (max) return { label: `${prefix}Up to ${symbol}${fmt(max)} ${unit}`, isDisclosed: true, isEstimate };
-  }
-
-  const prefix = isEstimate ? 'Est. ' : '';
-  if (min && max && min !== max) return { label: `${prefix}${symbol}${min.toLocaleString()}–${max.toLocaleString()}`, isDisclosed: true, isEstimate };
-  if (min) return { label: `${prefix}${symbol}${min.toLocaleString()}+`, isDisclosed: true, isEstimate };
-  return { label: 'Salary not disclosed', isDisclosed: false, isEstimate: false };
-}
 
 function renderWorkModeIcon(mode: WorkMode) {
   if (mode === 'remote') return <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />;
@@ -109,7 +77,7 @@ export function JobCard({
   const fulfilled = isJobFulfilled(job);
   const isFresherFriendly =
     job.experienceLevel === 'fresher' || job.experienceLevel === 'internship';
-  const salary = formatSalaryINR(job);
+  const salary = formatSalary(job);
   const { skills: userSkills } = useUserSkills();
   const fit = userSkills.length ? computeKeywordFitScore(job, { education: '', skills: userSkills }) : null;
   const initials = getCompanyInitials(job.company);

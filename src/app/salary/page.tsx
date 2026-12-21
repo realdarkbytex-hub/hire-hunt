@@ -19,7 +19,7 @@ function StatTable({ title, stats }: { title: string; stats: SalaryStat[] }) {
               <span className="font-semibold">{s.label}</span>
               <span className="font-display font-bold text-[var(--color-primary)]">{formatLPA(s.median)}/yr median</span>
               <span className="text-[var(--color-ink-secondary)] text-[12px]">
-                {formatLPA(s.min)}–{formatLPA(s.max)} · {s.disclosed} disclosed of {s.roles} roles
+                {formatLPA(s.min)}–{formatLPA(s.max)} · {s.disclosed} disclosed of {s.roles} {s.roles === 1 ? 'role' : 'roles'}
                 {s.predicted ? ` · ${s.predicted} estimated (excluded)` : ''}
               </span>
             </div>
@@ -37,7 +37,8 @@ function StatTable({ title, stats }: { title: string; stats: SalaryStat[] }) {
 export default async function SalaryPage() {
   const jobs = (await getJobsFromDbOrMock()).filter((j) => !isJobFulfilled(j) && !j.isSample);
   const byProfession = salaryStats(jobs, (j) => j.category?.trim() || 'Other');
-  const byCity = salaryStats(jobs, (j) => primaryCity(j.location)).filter((s) => s.roles >= 5);
+  const byCity = salaryStats(jobs, (j) => primaryCity(j.location))
+    .filter((s) => s.roles >= 5 && !/^(india|remote|worldwide|anywhere)$/i.test(s.label.trim()));
   const disclosed = byProfession.reduce((n, s) => n + s.disclosed, 0);
   return (
     <PageShell title="Salary insights"

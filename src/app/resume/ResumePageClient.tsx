@@ -78,7 +78,7 @@ export function ResumePageClient({ catalogJobs }: { catalogJobs: CatalogJobOptio
   const nameCls = tpl === 'compact' ? 'text-[22px]' : 'text-[28px]';
 
   return (
-    <main className="mx-auto max-w-[1400px] px-4 py-6" style={{ background: '#F4FBF7' }}>
+    <main className="mx-auto max-w-[1400px] px-4 py-6 bg-[var(--color-bg)]">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
           <h1 className="text-[26px] font-bold text-[#0E3B2E]">ATS Resume Builder</h1>

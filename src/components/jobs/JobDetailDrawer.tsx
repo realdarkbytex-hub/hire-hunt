@@ -13,6 +13,7 @@ import {
   Building2,
 } from 'lucide-react';
 import { Job, ApplicationStatus } from '@/types/job';
+import { formatSalary } from '@/lib/jobs/salary';
 import {
   cn,
   formatRelativeTime,
@@ -40,31 +41,6 @@ interface JobDetailDrawerProps {
   applicationNotes?: string;
 }
 
-function formatSalaryINR(job: Job): string {
-  if (!job.salaryRange || (!job.salaryRange.min && !job.salaryRange.max)) {
-    return 'Salary not disclosed';
-  }
-  const { min, max, currency = 'INR' } = job.salaryRange;
-  const symbol = currency === 'INR' ? '₹' : `${currency} `;
-  const isIntern = job.experienceLevel === 'internship' || /intern/i.test(job.title);
-  const isEstimate = /^job-\d+$/.test(job.id) || Boolean(job.isSample) || Boolean(job.salaryRange.predicted);
-  if (currency === 'INR') {
-    const fmt = (v: number) => {
-      if (!isIntern && v >= 100000) {
-        const lpa = v / 100000;
-        return Number.isInteger(lpa) ? `${lpa}L` : `${lpa.toFixed(1)}L`;
-      }
-      if (v >= 1000) return `${Math.round(v / 1000)}k`;
-      return v.toLocaleString('en-IN');
-    };
-    const unit = isIntern ? '/ mo' : '/ yr';
-    const est = isEstimate ? ' (Estimated range)' : '';
-    if (min && max && min !== max) return `${symbol}${fmt(min)}–${fmt(max)} ${unit}${est}`;
-    if (min) return `${symbol}${fmt(min)}+ ${unit}${est}`;
-    if (max) return `Up to ${symbol}${fmt(max)} ${unit}${est}`;
-  }
-  return 'Salary not disclosed';
-}
 
 export function JobDetailDrawer({
   job,
@@ -144,7 +120,7 @@ export function JobDetailDrawer({
           <div className="grid grid-cols-2 gap-3 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-border)] p-4 text-[13px]">
             <div>
               <p className="text-[var(--color-ink-secondary)] text-[12px] mb-0.5">Salary</p>
-              <p className="hh-salary-pill inline-flex rounded-full px-2.5 py-0.5 font-semibold tabular-nums">{formatSalaryINR(job)}</p>
+              <p className="hh-salary-pill inline-flex rounded-full px-2.5 py-0.5 font-semibold tabular-nums">{formatSalary(job).label}</p>
             </div>
             <div>
               <p className="text-[var(--color-ink-secondary)] text-[12px] mb-0.5">Experience</p>
