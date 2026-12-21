@@ -126,7 +126,7 @@ export function JobFulfilled({
           )}
 
           <p className="mt-4 text-[15px] text-[var(--color-ink-secondary)] leading-relaxed max-w-[60ch]">
-            Rather than sending you to a broken link or dead 404 page, here are active similar openings
+            Rather than sending you to a broken link or dead 404 page, here are similar roles
             from the HireHunt catalog.
           </p>
 
@@ -135,7 +135,7 @@ export function JobFulfilled({
               href="/"
               className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-[8px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-[14px] font-semibold transition-colors"
             >
-              Browse all open jobs
+              Browse all roles in catalog
             </Link>
             <Button
               variant="secondary"

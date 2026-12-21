@@ -3,7 +3,7 @@
 import { PipelineStage, CatalogMetrics } from '@/types/job';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { cn } from '@/lib/utils';
+import { cn, getSpecializationLabel } from '@/lib/utils';
 import {
   Database,
   Layers,
@@ -192,7 +192,7 @@ export function PipelineView({ stages, metrics, isLoading = false }: PipelineVie
               {Object.entries(metrics.bySpecialization)
                 .sort(([, a], [, b]) => b - a)
                 .map(([spec, count]) => (
-                  <MetricRow key={spec} label={spec} value={count} total={metrics.totalJobs} />
+                  <MetricRow key={spec} label={getSpecializationLabel(spec)} value={count} total={metrics.totalJobs} />
                 ))}
             </div>
           </CardContent>
@@ -282,7 +282,7 @@ function MetricRow({ label, value, total }: MetricRowProps) {
   const percentage = total > 0 ? (value / total) * 100 : 0;
   return (
     <div className="flex items-center gap-3">
-      <div className="text-body-sm text-text-parchment min-w-[140px] capitalize">{label.replace(/-/g, ' ')}</div>
+      <div className="text-body-sm text-text-parchment min-w-[140px]">{label}</div>
       <div className="flex-1 h-2 bg-surface-lichen rounded-full overflow-hidden">
         <div
           className="h-full bg-accent-moss rounded-full transition-all duration-500"
