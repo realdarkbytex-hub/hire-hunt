@@ -29,6 +29,7 @@ import { JobDetailDrawer } from '@/components/jobs/JobDetailDrawer';
 import { AiPanel } from '@/components/jobs/AiPanel';
 import { readSavedJobIds, toggleSavedJobInStore } from '@/lib/jobs/saved-store';
 import { Button } from '@/components/ui/Button';
+import { usePrefs } from '@/components/providers/AppPrefs';
 
 interface HomePageClientProps {
   initialJobs: Job[];
@@ -75,6 +76,7 @@ export function HomePageClient({
 }: HomePageClientProps) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
+  const { tr } = usePrefs();
   const resultsRef = useRef<HTMLElement>(null);
 
   const normalizedInitialQ = initialQuery.trim();
@@ -423,11 +425,10 @@ export function HomePageClient({
               </div>
 
               <h1 className="font-display text-[28px] sm:text-[36px] lg:text-[42px] font-bold tracking-tight leading-[1.1] text-white">
-                Every profession. Fresher first.
+                {tr('heroTitle')}
               </h1>
               <p className="mt-3 text-[15px] sm:text-[16px] text-[var(--color-emerald-pale)] leading-relaxed max-w-2xl">
-                Real jobs across software, sales, healthcare, finance, HR and more in India — internships to full-time, 0–5 years. Salaries marked
-                as estimated ranges where source pay is not disclosed.
+                {tr('heroSub')}
               </p>
             </motion.div>
 
@@ -464,7 +465,7 @@ export function HomePageClient({
                 type="text"
                 value={whatInput}
                 onChange={(e) => setWhatInput(e.target.value)}
-                placeholder="Role, skill, or company (e.g. React, Intern)"
+                placeholder={tr('searchWhat')}
                 className="w-full min-h-[46px] rounded-[10px] bg-transparent pl-10 pr-3 text-[15px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none"
               />
             </div>
@@ -479,7 +480,7 @@ export function HomePageClient({
                 type="text"
                 value={whereInput}
                 onChange={(e) => setWhereInput(e.target.value)}
-                placeholder="City or Remote"
+                placeholder={tr('searchWhere')}
                 list="hirehunt-cities"
                 className="w-full min-h-[46px] rounded-[10px] bg-transparent pl-10 pr-3 text-[15px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none"
               />
@@ -495,7 +496,7 @@ export function HomePageClient({
               type="submit"
               className="relative z-10 min-h-[46px] px-6 rounded-[10px] bg-[var(--color-emerald-primary)] hover:bg-[var(--color-emerald-mid)] motion-safe:hover:scale-[1.03] active:scale-[0.97] text-white font-semibold text-[15px] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
             >
-              Search jobs
+              {tr('searchJobs')}
             </button>
           </motion.form>
 

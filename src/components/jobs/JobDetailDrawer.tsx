@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   Globe,
   Building2,
-  ArrowRight,
 } from 'lucide-react';
 import { Job, ApplicationStatus } from '@/types/job';
 import {
@@ -26,6 +25,7 @@ import { stripHtmlText } from '@/lib/jobs/enrich';
 import { useUserSkills } from '@/lib/user-skills';
 import { computeKeywordFitScore } from '@/lib/ai-fallback';
 import { FitRing } from './AiPanel';
+import { ApplyButton, ShareButton } from './JobActions';
 
 interface JobDetailDrawerProps {
   job: Job | null;
@@ -264,16 +264,10 @@ export function JobDetailDrawer({
           >
             Full page
           </Link>
+          <ShareButton job={job} />
           {job.applyUrl ? (
-            <a
-              href={job.applyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hh-apply-cta flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-[10px] text-white text-[14px] font-semibold"
-            >
-              <span>Apply now</span>
-              <ArrowRight className="hh-apply-arrow h-4 w-4 shrink-0" aria-hidden="true" />
-            </a>
+            <ApplyButton job={job} label="Apply now"
+              className="hh-apply-cta flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-[10px] text-white text-[14px] font-semibold" />
           ) : (
             <span className="flex-1 inline-flex items-center justify-center min-h-[44px] px-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] text-[13px] font-medium">
               Apply link not available

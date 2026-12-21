@@ -56,7 +56,7 @@ export function AiPanel({ jobs, onSelectJob }: { jobs: Job[]; onSelectJob?: (j: 
   const submit = () => { add(input); setInput(''); };
 
   return (
-    <section aria-label="AI fit and assistant" className="container-hh py-8">
+    <section id="ai" aria-label="AI fit and assistant" className="container-hh py-8">
       <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* 1 — Fit */}
         <div className={`${cardCls} flex min-w-0 flex-col p-5 sm:p-6`}>

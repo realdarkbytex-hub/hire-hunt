@@ -29,7 +29,6 @@ export async function generateMetadata({ params }: JobDetailPageProps): Promise<
       title: `${resolved.job.title} at ${resolved.job.company}`,
       description: resolved.job.description.slice(0, 160),
       type: 'website',
-      images: [],
     },
     twitter: {
       card: 'summary',

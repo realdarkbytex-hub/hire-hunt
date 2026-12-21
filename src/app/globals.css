@@ -625,3 +625,92 @@
   #resume-print { position: absolute; inset: 0; width: 100%; max-width: none; min-height: auto !important; box-shadow: none !important; padding: 36px !important; }
   @page { size: A4; margin: 0; }
 }
+
+/* ============================================================================
+   Dark mode — Midnight Emerald dark. Semantic vars flip; hardcoded light
+   utilities used across pages are overridden here (surgical, no page edits).
+   Resume A4 preview stays white (it is paper).
+   ============================================================================ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #071D16;
+  --color-surface: #0E3B2E;
+  --color-surface-glass: rgba(14, 59, 46, 0.82);
+  --color-surface-search: rgba(14, 59, 46, 0.92);
+  --color-surface-muted: #123f31;
+  --color-ink: #EAF7F0;
+  --color-heading: #D6F7E8;
+  --color-ink-secondary: #A9CBB9;
+  --color-border: rgba(94, 190, 151, 0.28);
+  --color-border-strong: rgba(94, 190, 151, 0.45);
+  --color-primary: #5EBE97;
+  --color-primary-hover: #7fd3ae;
+  --color-primary-soft: #174D38;
+  --color-primary-border: rgba(94, 190, 151, 0.45);
+  --color-accent-soft: #174D38;
+  --color-background: #071D16;
+  --color-foreground: #EAF7F0;
+  --color-card: #0E3B2E;
+  --color-card-foreground: #EAF7F0;
+  --color-secondary: #123f31;
+  --color-secondary-foreground: #EAF7F0;
+  --color-muted: #123f31;
+  --color-muted-foreground: #A9CBB9;
+  --color-bg-obsidian: #071D16;
+  --color-surface-pine: #0E3B2E;
+  --color-surface-lichen: #123f31;
+  --color-accent-moss: #5EBE97;
+  --color-muted-sage: #A9CBB9;
+  --color-text-parchment: #EAF7F0;
+  --color-danger: #F0A3A3;
+  --color-danger-soft: #3a1d1d;
+  --color-danger-border: #6e3434;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.35);
+  --shadow-md: 0 8px 24px rgba(0,0,0,0.4);
+  --shadow-lg: 0 18px 40px rgba(0,0,0,0.45);
+}
+html[data-theme="dark"] body { background-color: var(--color-bg); color: var(--color-ink); }
+html[data-theme="dark"] .bg-white { background-color: var(--color-surface) !important; }
+html[data-theme="dark"] [class~="bg-[#FAF9F6]"] { background-color: var(--color-surface) !important; }
+html[data-theme="dark"] [class~="bg-[#D6F7E8]"] { background-color: var(--color-primary-soft) !important; }
+html[data-theme="dark"] [class~="text-[#0E3B2E]"],
+html[data-theme="dark"] [class~="text-[#1C2B26]"],
+html[data-theme="dark"] [class~="text-[#071D16]"] { color: var(--color-ink) !important; }
+html[data-theme="dark"] [class~="text-[#174D38]"],
+html[data-theme="dark"] [class~="text-[#2E7D5B]"] { color: var(--color-emerald-mint) !important; }
+html[data-theme="dark"] [class~="text-[#4A6357]"],
+html[data-theme="dark"] [class~="text-[#6E6E6E]"],
+html[data-theme="dark"] [class~="text-[#8C8C8C]"],
+html[data-theme="dark"] [class~="text-[#6B7A74]"] { color: var(--color-ink-secondary) !important; }
+html[data-theme="dark"] [class~="border-[#C8E2DC]"] { border-color: var(--color-border) !important; }
+html[data-theme="dark"] input, html[data-theme="dark"] textarea, html[data-theme="dark"] select { color-scheme: dark; }
+html[data-theme="dark"] .hh-glass-card, html[data-theme="dark"] .card,
+html[data-theme="dark"] .glass-card, html[data-theme="dark"] .glass-surface {
+  box-shadow: inset 0 1px 0 rgba(214,247,232,0.12), var(--shadow-sm);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] .hh-job-card:hover { background-color: rgba(18,63,49,0.97); }
+  html[data-theme="dark"] .card:hover, html[data-theme="dark"] .card-interactive:hover { background-color: rgba(18,63,49,0.95); }
+}
+html[data-theme="dark"] .hh-salary-pill {
+  background: linear-gradient(120deg, #174D38, rgba(23,77,56,0.6));
+  color: var(--color-emerald-pale); border-color: rgba(94,190,151,0.45);
+  box-shadow: inset 0 1px 0 rgba(214,247,232,0.2);
+}
+html[data-theme="dark"] .hh-source-chip { background: rgba(14,59,46,0.9); }
+html[data-theme="dark"] .hh-drawer { background: linear-gradient(180deg, #0c3527, var(--color-surface) 220px); }
+html[data-theme="dark"] .hh-drawer-footer { background: rgba(14,59,46,0.92); }
+html[data-theme="dark"] .btn-primary { background-color: var(--color-emerald-mid); color: #FFFFFF; }
+html[data-theme="dark"] .btn-secondary:hover:not(:disabled) { background-color: var(--color-primary-soft); color: var(--color-emerald-pale); }
+html[data-theme="dark"] .filter-pill-active { background-color: var(--color-emerald-mid); border-color: var(--color-emerald-mid); }
+html[data-theme="dark"] .badge-moss { background-color: var(--color-primary-soft); color: var(--color-emerald-pale); }
+html[data-theme="dark"] .skeleton { background-color: #174D38; }
+html[data-theme="dark"] ::selection { background-color: #174D38; color: #D6F7E8; }
+/* Resume preview is paper: always white with dark text, even in dark mode */
+#resume-print { background-color: #FFFFFF !important; color: #1C2B26 !important; }
+html[data-theme="dark"] #resume-print [class~="text-[#0E3B2E]"],
+html[data-theme="dark"] #resume-print [class~="text-[#1C2B26]"],
+html[data-theme="dark"] #resume-print [class~="text-[#071D16]"] { color: #1C2B26 !important; }
+html[data-theme="dark"] #resume-print [class~="text-[#174D38]"] { color: #174D38 !important; }
+html[data-theme="dark"] #resume-print [class~="text-[#4A6357]"],
+html[data-theme="dark"] #resume-print [class~="text-[#6E6E6E]"] { color: #4A6357 !important; }

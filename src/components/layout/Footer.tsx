@@ -30,6 +30,8 @@ const FOOTER_SECTIONS = [
       { label: 'Application tracker', href: '/tracker' },
       { label: 'Profile', href: '/profile' },
       { label: 'Sign in', href: '/sign-in' },
+      { label: 'Privacy policy', href: '/privacy' },
+      { label: 'Terms of use', href: '/terms' },
     ],
   },
 ] as const;

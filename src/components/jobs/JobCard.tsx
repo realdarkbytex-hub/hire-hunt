@@ -11,7 +11,6 @@ import {
   Building2,
   Briefcase,
   CheckCircle2,
-  ArrowRight,
   IndianRupee,
 } from 'lucide-react';
 import { Job, WorkMode } from '@/types/job';
@@ -26,6 +25,9 @@ import { useUserSkills } from '@/lib/user-skills';
 import { computeKeywordFitScore } from '@/lib/ai-fallback';
 import { FitRing } from './AiPanel';
 import { companySlug } from '@/lib/phase5';
+import { fresherBadge } from '@/lib/prefs';
+import { usePrefs } from '@/components/providers/AppPrefs';
+import { ApplyButton, ShareButton } from './JobActions';
 
 export interface CardFitInfo {
   fitScore: number;
@@ -111,6 +113,8 @@ export function JobCard({
   const { skills: userSkills } = useUserSkills();
   const fit = userSkills.length ? computeKeywordFitScore(job, { education: '', skills: userSkills }) : null;
   const initials = getCompanyInitials(job.company);
+  const { tr } = usePrefs();
+  const badge = fresherBadge(job);
 
   const handleSave = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -238,6 +242,11 @@ export function JobCard({
               <Briefcase className="h-3 w-3 shrink-0" aria-hidden="true" />
               {getExperienceLabel(job.experienceLevel)}
             </span>
+            {badge && (
+              <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold bg-[var(--color-emerald-primary)] text-white border border-[var(--color-emerald-primary)]">
+                {tr(badge)}
+              </span>
+            )}
 
             <span
               className={cn(
@@ -296,15 +305,10 @@ export function JobCard({
                   View similar jobs
                 </Link>
               ) : job.applyUrl ? (
-                <a
-                  href={job.applyUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hh-apply-cta inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-[10px] text-[13.5px] font-semibold text-white motion-safe:hover:scale-[1.03] active:scale-[0.97] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
-                >
-                  <span>Apply</span>
-                  <ArrowRight className="hh-apply-arrow h-4 w-4 shrink-0" aria-hidden="true" />
-                </a>
+                <>
+                  <ShareButton job={job} />
+                  <ApplyButton job={job} />
+                </>
               ) : (
                 <span className="inline-flex items-center justify-center min-h-[44px] px-3.5 rounded-[10px] text-[12px] font-medium border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)]">
                   Apply link not available
