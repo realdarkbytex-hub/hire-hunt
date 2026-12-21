@@ -65,8 +65,8 @@ describe('engineering titles are not Sales', () => {
 
 describe('assistant speed', () => {
   afterEach(() => { vi.unstubAllEnvs(); clearAiCaches(); });
-  it('AI timeout capped at 8s', () => {
-    expect(AI_TIMEOUT_MS).toBe(8000);
+  it('AI route deadline capped at 12s', () => {
+    expect(AI_TIMEOUT_MS).toBe(12000);
   });
   it('without NVIDIA key, assistant answers via fast fallback', async () => {
     vi.stubEnv('NVIDIA_API_KEY', '');

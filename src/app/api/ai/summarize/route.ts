@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
 
     const profile = {
       education: parsed.data.profile?.education ?? DEFAULT_CANDIDATE_PROFILE.education,
-      skills: parsed.data.profile?.skills ?? DEFAULT_CANDIDATE_PROFILE.skills,
+      skills: parsed.data.profile?.skills ?? [],
     };
 
     const result = await summarizeJobWithAi(resolution.job, profile);

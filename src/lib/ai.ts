@@ -21,18 +21,13 @@ if (typeof window !== 'undefined') {
 
 export const NVIDIA_BASE_URL = 'https://integrate.api.nvidia.com/v1';
 export const NVIDIA_MODEL =
-  process.env.NVIDIA_MODEL?.trim() || 'meta/llama-3.1-8b-instruct';
-const NVIDIA_FALLBACK_MODELS = [
-  'meta/llama-3.1-8b-instruct',
-  'nvidia/nemotron-3.5-bolt-e4b',
-  'mistralai/mistral-large-4-1t-a52b',
-];
+  process.env.NVIDIA_MODEL?.trim() || 'qwen/qwen4-35b-a3b';
 export const NVIDIA_TEMPERATURE = 0.3;
 export const NVIDIA_MAX_TOKENS = 500;
-export const AI_TIMEOUT_MS = 8_000;
+export const AI_TIMEOUT_MS = 12_000;
+export const ASSISTANT_ROUTE_DEADLINE_MS = 12_000;
 export const AI_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 const SEARCH_RATE_LIMIT_MS = 1_500;
-let activeNimModel: string | null = null;
 
 interface CacheEntry<T> {
   value: T;
@@ -41,7 +36,7 @@ interface CacheEntry<T> {
 
 const rankCache = new Map<string, CacheEntry<AiRankItem[]>>();
 const summaryCache = new Map<string, CacheEntry<Omit<AiSummaryResult, 'source' | 'cached'>>>();
-const assistantCache = new Map<string, CacheEntry<{ message: string; jobIds: string[] }>>();
+const assistantCache = new Map<string, CacheEntry<{ message: string; jobIds: string[]; reasons?: Record<string,string> }>>();
 const inFlightRequests = new Map<string, Promise<unknown>>();
 const lastSearchCallByKey = new Map<string, number>();
 
@@ -107,48 +102,24 @@ function extractJsonObject(raw: string): unknown {
 async function runChatCompletion(
   client: OpenAI,
   systemPrompt: string,
-  userPrompt: string
+  userPrompt: string,
+  budgetMs: number = AI_TIMEOUT_MS
 ): Promise<string> {
-  const candidates = Array.from(
-    new Set([activeNimModel ?? NVIDIA_MODEL, ...NVIDIA_FALLBACK_MODELS])
+  const response = await client.chat.completions.create(
+    {
+      model: NVIDIA_MODEL,
+      temperature: NVIDIA_TEMPERATURE,
+      max_tokens: NVIDIA_MAX_TOKENS,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt },
+      ],
+    },
+    { signal: AbortSignal.timeout(Math.max(1, budgetMs)) }
   );
-
-  const deadline = Date.now() + AI_TIMEOUT_MS;
-  let lastError: unknown;
-  for (const model of candidates) {
-    const remaining = deadline - Date.now();
-    if (remaining <= 0) throw lastError ?? new Error('AI call timed out');
-    try {
-      const response = await client.chat.completions.create(
-        {
-          model,
-          temperature: NVIDIA_TEMPERATURE,
-          max_tokens: NVIDIA_MAX_TOKENS,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt },
-          ],
-        },
-        { signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())) }
-      );
-
-      const content = response.choices[0]?.message?.content;
-      if (!content) {
-        throw new Error('Empty AI completion');
-      }
-      activeNimModel = model;
-      return content;
-    } catch (err) {
-      lastError = err;
-      const status = (err as { status?: number })?.status;
-      // Only rotate models on retired/not-found errors (404/410)
-      if (status !== 404 && status !== 410) {
-        throw err;
-      }
-    }
-  }
-
-  throw lastError ?? new Error('No NVIDIA NIM chat model succeeded');
+  const content = response.choices[0]?.message?.content;
+  if (!content) throw new Error('Empty AI completion');
+  return content;
 }
 
 function compactJobForPrompt(job: Job) {
@@ -160,7 +131,10 @@ function compactJobForPrompt(job: Job) {
     workMode: job.workMode,
     experienceLevel: job.experienceLevel,
     techStack: job.techStack.slice(0, 6),
-    highlights: job.highlights.slice(0, 3),
+    category: job.category,
+    salary: job.salaryRange ? `${job.salaryRange.min ?? ''}-${job.salaryRange.max ?? ''} ${job.salaryRange.currency ?? 'INR'}${job.salaryRange.predicted ? ' (estimated)' : ''}` : 'not disclosed',
+    skills: job.techStack.slice(0, 6),
+    snippet: (job.description || '').replace(/\s+/g, ' ').slice(0, 220),
   };
 }
 
@@ -343,7 +317,7 @@ export async function summarizeJobWithAi(
  * Finds real DB/API jobs matching a natural-language user prompt.
  * Never fabricates jobs, companies, salaries, or links.
  */
-export const ASSISTANT_AI_BUDGET_MS = 2_500;
+export const ASSISTANT_AI_BUDGET_MS = 8_000;
 
 export async function askJobAssistantWithAi(
   query: string,
@@ -378,11 +352,12 @@ export async function askJobAssistantWithAi(
       cached: true,
       message: resolvedJobs.length > 0 ? cached.message : 'No matching jobs found',
       jobs: resolvedJobs,
+      reasons: cached.reasons,
     };
   }
 
   // Pre-filter real open jobs strictly from DB/API before passing to NIM so prompt stays bounded.
-  const prefiltered = findMatchingJobsFallback(openJobs, cleanQuery, profile, 20);
+  const prefiltered = findMatchingJobsFallback(openJobs, cleanQuery, profile, 12);
   if (prefiltered.jobs.length === 0) {
     return {
       source: 'fallback',
@@ -409,8 +384,9 @@ export async function askJobAssistantWithAi(
         'STRICT RULES:',
         '- ONLY select job IDs that exist verbatim in the provided jobs array.',
         '- NEVER invent any job title, company, salary, or URL.',
-        '- If none of the provided jobs genuinely match the user request (including location/role constraints), return {"message":"No matching jobs found","jobIds":[]}.',
-        '- Output ONLY valid JSON: {"message":"...","jobIds":["..."]} with at most 5 jobIds.',
+        '- Rank the best matches for the query and candidate skills. Explain in simple Hinglish-friendly English (easy words, thoda Hindi mix ok) why each job fits.',
+        '- If none genuinely match, return {"message":"No matching jobs found","picks":[]}.',
+        '- Output ONLY valid JSON: {"message":"...","picks":[{"jobId":"...","why":"one short line"}]} with at most 6 picks.',
       ].join('\n');
 
       const userPrompt = JSON.stringify({
@@ -419,15 +395,28 @@ export async function askJobAssistantWithAi(
         jobs: prefiltered.jobs.map(compactJobForPrompt),
       });
 
-      const content = await runChatCompletion(client, systemPrompt, userPrompt);
+      const aiBudget = Math.max(1, Math.min(opts?.aiBudgetMs ?? ASSISTANT_AI_BUDGET_MS, opts?.deadlineAt ? opts.deadlineAt - Date.now() : ASSISTANT_AI_BUDGET_MS));
+      const content = await runChatCompletion(client, systemPrompt, userPrompt, aiBudget);
       const parsed = extractJsonObject(content) as {
         message?: string;
+        picks?: Array<{ jobId?: string; why?: string }>;
         jobIds?: string[];
       };
-
-      const validIds = Array.isArray(parsed.jobIds)
-        ? Array.from(new Set(parsed.jobIds.filter((id): id is string => typeof id === 'string' && jobMap.has(id)))).slice(0, 5)
-        : [];
+      const prefilteredIds = new Set(prefiltered.jobs.map(j => j.id));
+      const picks = Array.isArray(parsed.picks) && parsed.picks.length
+        ? parsed.picks
+        : (parsed.jobIds ?? []).map(jobId => ({ jobId, why: undefined }));
+      const seen = new Set<string>();
+      const reasons: Record<string, string> = {};
+      const validIds: string[] = [];
+      for (const pick of picks) {
+        // Only IDs from the hard-filtered real list are accepted; invented dropped.
+        if (!pick?.jobId || !prefilteredIds.has(pick.jobId) || seen.has(pick.jobId)) continue;
+        seen.add(pick.jobId); validIds.push(pick.jobId);
+        if (typeof pick.why === 'string' && pick.why.trim()) reasons[pick.jobId] = pick.why.trim().replace(/\s+/g, ' ').slice(0, 180);
+        if (validIds.length >= 6) break;
+      }
+      if (validIds.length === 0) return findMatchingJobsFallback(openJobs, cleanQuery, profile, 6);
 
       const salesQuery = parseAssistantQuery(cleanQuery).profession === 'Sales';
       const resolvedJobs = validIds
@@ -444,6 +433,7 @@ export async function askJobAssistantWithAi(
       setCachedValue(assistantCache, cacheKey, {
         message: finalMessage,
         jobIds: resolvedJobs.map(j => j.id),
+        reasons,
       });
 
       return {
@@ -451,6 +441,7 @@ export async function askJobAssistantWithAi(
         cached: false,
         message: finalMessage,
         jobs: resolvedJobs,
+        reasons,
       };
     } catch {
       return findMatchingJobsFallback(openJobs, cleanQuery, profile, 6);

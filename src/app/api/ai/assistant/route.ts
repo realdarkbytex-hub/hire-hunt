@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { AI_TIMEOUT_MS, askJobAssistantWithAi } from '@/lib/ai';
+import { ASSISTANT_ROUTE_DEADLINE_MS, askJobAssistantWithAi } from '@/lib/ai';
 import { DEFAULT_CANDIDATE_PROFILE, findMatchingJobsFallback } from '@/lib/ai-fallback';
 import { getCachedCatalogJobs, getJobsFromDbOrMock } from '@/lib/jobs/repository';
 
@@ -16,7 +16,7 @@ const AssistantRequestSchema = z.object({
 
 export async function POST(request: NextRequest) {
   // Hard deadline from route entry: covers body parse + catalog load + AI.
-  const deadlineAt = Date.now() + AI_TIMEOUT_MS;
+  const deadlineAt = Date.now() + ASSISTANT_ROUTE_DEADLINE_MS;
   let query = '';
   let profile = DEFAULT_CANDIDATE_PROFILE;
   try {

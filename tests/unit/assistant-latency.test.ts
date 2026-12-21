@@ -30,8 +30,8 @@ const job = (o: Partial<Job>): Job => ({
 afterEach(() => { vi.unstubAllEnvs(); clearAiCaches(); clearCatalogCache(); vi.clearAllMocks(); });
 
 describe('assistant latency budget', () => {
-  it('AI budget is 2.5s (warm <3s target)', () => {
-    expect(ASSISTANT_AI_BUDGET_MS).toBe(2500);
+  it('AI budget is 8s (qwen ~4s, route 12s)', () => {
+    expect(ASSISTANT_AI_BUDGET_MS).toBe(8000);
   });
   it('slow AI loses to keyword fallback within budget', async () => {
     vi.stubEnv('NVIDIA_API_KEY', 'test-key');

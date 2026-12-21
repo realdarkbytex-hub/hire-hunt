@@ -37,6 +37,7 @@ export interface AiAssistantResult {
   cached: boolean;
   message: string;
   jobs: Job[];
+  reasons?: Record<string, string>;
 }
 
 const STOP_WORDS = new Set([
@@ -162,7 +163,7 @@ export function summarizeJobFallback(
   const line2 =
     matchedSkills.length > 0
       ? `Your skills in ${matchedSkills.join(', ')} directly fit this role.`
-      : `None of your listed skills (${profile.skills.slice(0, 3).join(', ')}) match directly yet.`;
+      : profile.skills.length ? `None of your listed skills (${profile.skills.slice(0, 3).join(', ')}) match directly yet.` : 'Add your skills to see how well this role fits you.';
   const line3 =
     missingSkills.length > 0
       ? `You may need to brush up on ${missingSkills.slice(0, 2).join(' and ')} to be fully ready.`

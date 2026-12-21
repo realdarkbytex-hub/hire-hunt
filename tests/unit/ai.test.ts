@@ -25,6 +25,9 @@ vi.mock('openai', () => {
 });
 
 import {
+  ASSISTANT_AI_BUDGET_MS,
+  ASSISTANT_ROUTE_DEADLINE_MS,
+  NVIDIA_MODEL,
   askJobAssistantWithAi,
   clearAiCaches,
   rankJobsWithAi,
@@ -83,6 +86,12 @@ const SAMPLE_JOBS: Job[] = [
 ];
 
 describe('NVIDIA NIM AI integration & silent fallback', () => {
+  it('defaults to working qwen model with 12s route / 8s AI budget', () => {
+    expect(NVIDIA_MODEL).toBe(process.env.NVIDIA_MODEL?.trim() || 'qwen/qwen4-35b-a3b');
+    expect(ASSISTANT_ROUTE_DEADLINE_MS).toBe(12_000);
+    expect(ASSISTANT_AI_BUDGET_MS).toBe(8_000);
+  });
+
   const originalKey = process.env.NVIDIA_API_KEY;
 
   beforeEach(() => {
@@ -159,7 +168,10 @@ describe('NVIDIA NIM AI integration & silent fallback', () => {
           message: {
             content: JSON.stringify({
               message: 'Found a real Delhi AI automation internship for you.',
-              jobIds: ['job-py-1', 'non-existent-id'],
+              picks: [
+                { jobId: 'job-py-1', why: 'Python aur agents dono match karte hain.' },
+                { jobId: 'non-existent-id', why: 'invented' },
+              ],
             }),
           },
         },
@@ -175,6 +187,10 @@ describe('NVIDIA NIM AI integration & silent fallback', () => {
     expect(found.source).toBe('ai');
     expect(found.jobs).toHaveLength(1);
     expect(found.jobs[0].id).toBe('job-py-1');
+    expect(found.reasons?.['job-py-1']).toContain('Python');
+    expect(found.reasons?.['non-existent-id']).toBeUndefined();
+    // AI was called with the working qwen model, never the EOL llama.
+    expect(mockCreate.mock.calls[0][0].model).toBe('qwen/qwen4-35b-a3b');
 
     const none = findMatchingJobsFallback(SAMPLE_JOBS, 'Blockchain Rust jobs in Mars');
     expect(none.message).toBe('No matching jobs found');

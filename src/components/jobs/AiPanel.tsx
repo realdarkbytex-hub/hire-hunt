@@ -1,77 +1,226 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { Sparkles, X } from 'lucide-react';
+import { Check, Plus, Sparkles, Target, X } from 'lucide-react';
 import type { Job } from '@/types/job';
 import { useUserSkills } from '@/lib/user-skills';
-import { buildSkillRoadmap } from '@/lib/ai-fallback';
+import { buildSkillRoadmap, computeKeywordFitScore } from '@/lib/ai-fallback';
 import { professionCounts } from '@/lib/jobs/enrich';
 import { AiJobAssistant } from './AiJobAssistant';
 
 export function FitRing({ score, size = 44 }: { score: number; size?: number }) {
-  const r = (size - 6) / 2, c = 2 * Math.PI * r;
+  const stroke = size >= 120 ? 10 : 4;
+  const r = (size - stroke * 2) / 2, c = 2 * Math.PI * r;
+  const clamped = Math.max(0, Math.min(100, score));
   return (
     <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}
       role="img" aria-label={`AI fit score ${score} percent`}>
-      <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--color-emerald-pale)" strokeWidth="4" />
-        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--color-emerald-mid)" strokeWidth="4"
-          strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c - (score/100)*c} />
+      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-emerald-pale)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-emerald-mid)" strokeWidth={stroke}
+          strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c - (clamped / 100) * c}
+          className="transition-[stroke-dashoffset] duration-500 motion-reduce:transition-none" />
       </svg>
-      <span className="absolute text-[11px] font-bold text-[var(--color-emerald-deep)] tabular-nums">{score}%</span>
+      <span className={`absolute font-display font-bold text-[var(--color-emerald-deep)] tabular-nums ${size >= 120 ? 'text-[34px]' : 'text-[11px]'}`}>{score}%</span>
     </span>
   );
 }
 
+const cardCls = 'rounded-[18px] border border-[var(--color-border)] bg-white/90 shadow-[0_2px_10px_rgba(7,29,22,0.05)]';
+
 export function AiPanel({ jobs, onSelectJob }: { jobs: Job[]; onSelectJob?: (j: Job) => void }) {
   const { skills, save } = useUserSkills();
   const [input, setInput] = useState('');
-  const [target, setTarget] = useState('Software');
   const professions = useMemo(() => professionCounts(jobs, Infinity), [jobs]);
+  const [targetChoice, setTarget] = useState<string | null>(null);
+  const target = targetChoice ?? professions.find(p => p.label !== 'Other')?.label ?? 'Software';
   const roadmap = useMemo(() => buildSkillRoadmap(jobs, target, skills), [jobs, target, skills]);
-  const add = () => { if (input.trim()) { save([...skills, ...input.split(',')]); setInput(''); } };
+
+  const fitStats = useMemo(() => {
+    if (!skills.length || !jobs.length) return null;
+    const scores = jobs.map(j => computeKeywordFitScore(j, { education: '', skills }).fitScore);
+    const best = Math.max(...scores);
+    const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+    const strong = scores.filter(s => s >= 60).length;
+    return { best, avg, strong };
+  }, [jobs, skills]);
+
+  const missing = roadmap.steps.filter(s => !s.have).slice(0, 4);
+  const doneSteps = roadmap.steps.filter(s => s.have).length;
+  const progress = roadmap.steps.length ? Math.round((doneSteps / roadmap.steps.length) * 100) : 0;
+
+  const add = (raw: string) => {
+    const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+    if (parts.length) save([...skills, ...parts]);
+  };
+  const submit = () => { add(input); setInput(''); };
+
   return (
-    <section aria-label="AI fit and assistant" className="container-hh py-7">
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="hh-glass-card rounded-[14px] p-5">
-          <h2 className="font-display text-[18px] font-semibold flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-[var(--color-emerald-mid)]" /> Your AI Fit Score
-          </h2>
-          <p className="text-[13px] text-[var(--color-ink-secondary)] mt-1">Add your skills — every job card shows how well you fit, and what is missing.</p>
-          <div className="flex gap-2 mt-3">
-            <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()}
-              placeholder="e.g. Python, Sales, Excel" aria-label="Your skills"
-              className="flex-1 min-w-0 min-h-[44px] rounded-[10px] border border-[var(--color-border-strong)] px-3 text-[14px] bg-white/70 focus:outline-none focus:ring-2 focus:ring-[var(--color-emerald-mid)]" />
-            <button onClick={add} className="min-h-[44px] px-4 rounded-[10px] bg-[var(--color-emerald-primary)] text-white font-semibold text-[14px] cursor-pointer">Add</button>
+    <section aria-label="AI fit and assistant" className="container-hh py-8">
+      <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        {/* 1 — Fit */}
+        <div className={`${cardCls} flex min-w-0 flex-col p-5 sm:p-6`}>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="font-display text-[20px] font-bold leading-tight text-[var(--color-emerald-deep)]">Your AI Fit Score</h2>
+              <p className="mt-1 text-[13px] text-[var(--color-ink-secondary)]">
+                {skills.length
+                  ? `Across ${jobs.length} real roles in the catalog`
+                  : 'Add your skills to see how you fit real roles'}
+              </p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-emerald-pale)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-emerald-deep)]">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Live catalog
+            </span>
           </div>
-          <div className="flex flex-wrap gap-1.5 mt-3">
+
+          <h3 className="mt-5 text-[13px] font-semibold text-[var(--color-ink)]">Your skills</h3>
+          <div className="mt-2 flex flex-wrap gap-2">
             {skills.map(s => (
-              <button key={s} onClick={() => save(skills.filter(x => x !== s))} aria-label={`Remove ${s}`}
-                className="inline-flex items-center gap-1 min-h-[32px] px-2.5 rounded-full bg-[var(--color-emerald-pale)] text-[12px] font-semibold text-[var(--color-emerald-deep)] cursor-pointer">
-                {s}<X className="h-3 w-3" /></button>
+              <button key={s} type="button" onClick={() => save(skills.filter(x => x !== s))} aria-label={`Remove ${s}`}
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-emerald-pale)]/60 px-3 text-[13px] font-medium text-[var(--color-emerald-deep)] transition-colors hover:bg-[var(--color-emerald-pale)]">
+                {s}<X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
             ))}
-            {skills.length === 0 && <span className="text-[12px] text-[var(--color-ink-secondary)]">No skills yet — fit scores appear once you add some.</span>}
+            {skills.length === 0 && (
+              <span className="text-[13px] text-[var(--color-ink-secondary)]">No skills yet — try React, Excel, Communication…</span>
+            )}
           </div>
-          <h3 className="font-display text-[15px] font-semibold mt-5">Skill-gap roadmap</h3>
-          <label className="text-[12px] text-[var(--color-ink-secondary)]">Target profession
-            <select value={target} onChange={e => setTarget(e.target.value)} aria-label="Target profession"
-              className="ml-2 min-h-[36px] rounded-[8px] border border-[var(--color-border-strong)] px-2 text-[13px] bg-white/80">
-              {professions.map(p => <option key={p.label} value={p.label}>{p.label} ({p.count})</option>)}
-            </select></label>
-          <p className="text-[12px] text-[var(--color-ink-secondary)] mt-1">From {roadmap.roleCount} real {target} {roadmap.roleCount === 1 ? 'role' : 'roles'} in the catalog.</p>
-          <ol className="mt-2 space-y-2">
-            {roadmap.steps.map((s, i) => (
-              <li key={s.skill} className="text-[13px]">
-                <div className="flex justify-between"><span>{i+1}. {s.skill} {s.have ? '✓ have it' : ''}</span><span className="tabular-nums text-[var(--color-ink-secondary)]">{s.demand} {s.demand === 1 ? 'role' : 'roles'}</span></div>
-                <div className="h-1.5 rounded bg-[var(--color-emerald-pale)] mt-1"><div className="h-full rounded bg-[var(--color-emerald-mid)]" style={{ width: `${roadmap.roleCount ? Math.round(s.demand/roadmap.roleCount*100) : 0}%` }} /></div>
-              </li>))}
-            {roadmap.steps.length === 0 && <li className="text-[13px] text-[var(--color-ink-secondary)]">No skill data for this profession yet.</li>}
-          </ol>
+          <div className="mt-3 flex gap-2">
+            <input value={input} onChange={e => setInput(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && submit()}
+              placeholder="Add skill…" aria-label="Add your skills"
+              className="min-h-[44px] min-w-0 flex-1 rounded-[12px] border border-[var(--color-border-strong)] bg-white px-3.5 text-[14px] placeholder:text-[var(--color-ink-secondary)]/70 focus:outline-none focus:ring-2 focus:ring-[var(--color-emerald-mid)]" />
+            <button type="button" onClick={submit} aria-label="Add skills"
+              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[12px] bg-[var(--color-emerald-primary)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-emerald-mid)]">
+              <Plus className="h-4 w-4" aria-hidden="true" /><span className="ml-1 hidden sm:inline">Add</span>
+            </button>
+          </div>
+
+          {fitStats ? (
+            <>
+              <div className="mt-6 flex flex-wrap items-center gap-5">
+                <FitRing score={fitStats.best} size={148} />
+                <div className="min-w-[180px] flex-1">
+                  <p className="text-[15px] font-semibold text-[var(--color-ink)]">
+                    {fitStats.best >= 70 ? 'Strong match available' : fitStats.best >= 50 ? 'Good matches in the catalog' : 'Keep building — matches will improve'}
+                  </p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-ink-secondary)]">
+                    Best fit {fitStats.best}% · average {fitStats.avg}% across {jobs.length} roles.
+                    {fitStats.strong > 0 && ` ${fitStats.strong} ${fitStats.strong === 1 ? 'role' : 'roles'} at 60%+ fit.`}
+                  </p>
+                  {missing.length > 0 && (
+                    <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-emerald-pale)] px-2.5 py-1 text-[12px] font-medium text-[var(--color-emerald-deep)]">
+                      <Target className="h-3.5 w-3.5" aria-hidden="true" />
+                      Learn {missing[0].skill} to unlock more {target} roles
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-6 space-y-3.5 border-t border-[var(--color-border)] pt-5">
+                {roadmap.steps.slice(0, 4).map(s => {
+                  const pct = roadmap.roleCount ? Math.round((s.demand / roadmap.roleCount) * 100) : 0;
+                  return (
+                    <div key={s.skill} className="flex items-center gap-3 text-[13px]">
+                      <span className="w-28 shrink-0 truncate font-medium text-[var(--color-ink)]">{s.skill}</span>
+                      <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-[var(--color-emerald-pale)]">
+                        <span className="block h-full rounded-full bg-[var(--color-emerald-mid)] transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${Math.max(pct, 3)}%` }} />
+                      </span>
+                      <span className="w-16 shrink-0 text-right tabular-nums text-[var(--color-ink-secondary)]">{s.demand} {s.demand === 1 ? 'role' : 'roles'}</span>
+                    </div>
+                  );
+                })}
+                <p className="text-[12px] text-[var(--color-ink-secondary)]">Skill demand in {roadmap.roleCount} real {target} roles</p>
+              </div>
+
+              {missing.length > 0 && (
+                <div className="mt-5 border-t border-[var(--color-border)] pt-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="text-[13px] font-semibold text-[var(--color-ink)]">Missing skills</h3>
+                    <span className="text-[12px] text-[var(--color-ink-secondary)]">Tap to add when you learn it</span>
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {missing.map(s => (
+                      <button key={s.skill} type="button" onClick={() => add(s.skill)} aria-label={`Add ${s.skill} to my skills`}
+                        className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full border border-[var(--color-border-strong)] bg-white px-3 text-[13px] font-medium text-[var(--color-emerald-deep)] transition-colors hover:bg-[var(--color-emerald-pale)]/60">
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />{s.skill}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="mt-6 flex flex-1 flex-col items-center justify-center rounded-[14px] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-bg)] px-5 py-8 text-center">
+              <FitRing score={0} size={96} />
+              <p className="mt-3 max-w-[280px] text-[13px] leading-relaxed text-[var(--color-ink-secondary)]">
+                Add 2–3 skills above and every job card will show your fit score, matched skills and what is missing.
+              </p>
+            </div>
+          )}
         </div>
-        <div className="hh-glass-card rounded-[14px] p-5 min-w-0">
-          <h2 className="font-display text-[18px] font-semibold">Ask HireHunt AI</h2>
-          <p className="text-[13px] text-[var(--color-ink-secondary)] mt-1 mb-3">Answers only from real jobs in the catalog — never invented listings.</p>
+
+        {/* 2 — Assistant */}
+        <div className={`${cardCls} min-w-0 overflow-hidden`}>
           <AiJobAssistant onSelectJob={onSelectJob} />
         </div>
+      </div>
+
+      {/* 3 — Roadmap */}
+      <div className={`${cardCls} mt-5 p-5 sm:p-6`}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-[18px] font-bold leading-tight text-[var(--color-emerald-deep)]">Skill-Gap Roadmap</h2>
+            <p className="mt-0.5 text-[13px] text-[var(--color-ink-secondary)]">
+              From {roadmap.roleCount} real {target} {roadmap.roleCount === 1 ? 'role' : 'roles'} in the catalog
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 text-[13px] text-[var(--color-ink-secondary)]">
+              Target
+              <select value={target} onChange={e => setTarget(e.target.value)} aria-label="Target profession"
+                className="min-h-[44px] cursor-pointer rounded-[10px] border border-[var(--color-border-strong)] bg-white px-2.5 text-[13px] font-medium text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-emerald-mid)]">
+                {professions.map(p => <option key={p.label} value={p.label}>{p.label} ({p.count})</option>)}
+              </select>
+            </label>
+            <div className="flex items-center gap-2 text-[13px] text-[var(--color-ink-secondary)]">
+              <span>Progress</span>
+              <span className="font-display text-[16px] font-bold tabular-nums text-[var(--color-emerald-deep)]">{progress}%</span>
+              <span className="h-2 w-24 overflow-hidden rounded-full bg-[var(--color-emerald-pale)]" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Roadmap progress">
+                <span className="block h-full rounded-full bg-[var(--color-emerald-mid)] transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${progress}%` }} />
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {roadmap.steps.length > 0 ? (
+          <ol className="mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 lg:grid lg:snap-none lg:grid-cols-4 lg:overflow-visible">
+            {roadmap.steps.slice(0, 4).map((s, i) => (
+              <li key={s.skill}
+                className={`relative min-w-[220px] flex-1 snap-start rounded-[14px] border p-4 lg:min-w-0 ${s.have
+                  ? 'border-[var(--color-emerald-mid)]/40 bg-[var(--color-emerald-pale)]/50'
+                  : 'border-[var(--color-border)] bg-white'}`}>
+                <div className="flex items-center gap-2.5">
+                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${s.have
+                    ? 'bg-[var(--color-emerald-primary)] text-white'
+                    : 'border border-[var(--color-border-strong)] text-[var(--color-emerald-deep)]'}`}>
+                    {s.have ? <Check className="h-4 w-4" aria-hidden="true" /> : i + 1}
+                  </span>
+                  <span className="text-[12px] font-medium text-[var(--color-ink-secondary)]">Step {i + 1}</span>
+                </div>
+                <h3 className="mt-2.5 font-display text-[15px] font-semibold leading-snug text-[var(--color-ink)]">{s.skill}</h3>
+                <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-ink-secondary)]">
+                  Asked in {s.demand} of {roadmap.roleCount} {target} roles
+                </p>
+                <p className={`mt-2.5 text-[12px] font-semibold ${s.have ? 'text-[var(--color-emerald-primary)]' : 'text-[var(--color-ink-secondary)]'}`}>
+                  {s.have ? 'You have this' : 'Not started'}
+                </p>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="mt-4 text-[13px] text-[var(--color-ink-secondary)]">No skill data for this profession yet.</p>
+        )}
       </div>
     </section>
   );

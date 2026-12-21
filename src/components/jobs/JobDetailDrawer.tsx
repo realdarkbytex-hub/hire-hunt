@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   X,
@@ -74,6 +74,20 @@ export function JobDetailDrawer({
   isSaved = false,
 }: JobDetailDrawerProps) {
   const { skills: userSkills } = useUserSkills();
+  const [aiSummary, setAiSummary] = useState<{ summary: string; source: 'ai' | 'fallback' } | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const jobSlug = job?.slug; const skillsKey = userSkills.join(',');
+  useEffect(() => {
+    if (!isOpen || !jobSlug) return;
+    let cancelled = false; setAiSummary(null); setAiLoading(true);
+    fetch('/api/ai/summarize', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug: jobSlug, ...(skillsKey ? { profile: { skills: skillsKey.split(',') } } : {}) }) })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (!cancelled && d?.summary) setAiSummary({ summary: d.summary, source: d.source ?? 'fallback' }); })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setAiLoading(false); });
+    return () => { cancelled = true; };
+  }, [isOpen, jobSlug, skillsKey]);
   useEffect(() => {
     if (!isOpen) return;
     const prev = document.body.style.overflow;
@@ -171,6 +185,18 @@ export function JobDetailDrawer({
                 <div className="h-1.5 rounded bg-white mt-1"><div className="h-full rounded bg-[var(--color-emerald-mid)]" style={{ width: have ? '100%' : '15%' }} /></div></div>); })}</div>}
               {fit.missingSkills.length > 0 && <p className="text-[12px] mt-3">Missing skills: {fit.missingSkills.join(', ')}</p>}
             </div> ); })()}
+
+          <div className="rounded-[12px] border border-[var(--color-border)] p-4">
+            <div className="flex items-center gap-2 mb-1.5">
+              <p className="font-display font-semibold text-[14px]">AI summary</p>
+              <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold bg-[var(--color-emerald-pale)] text-[var(--color-primary)]">
+                {aiLoading ? 'AI soch raha hai…' : aiSummary?.source === 'ai' ? 'AI (NVIDIA)' : 'Keyword'}
+              </span>
+            </div>
+            <p className="text-[13.5px] leading-relaxed text-[var(--color-ink-secondary)]">
+              {aiSummary?.summary ?? stripHtmlText(job.description).replace(/\s+/g, ' ').slice(0, 240) + '…'}
+            </p>
+          </div>
 
           {/* Description */}
           <div>
