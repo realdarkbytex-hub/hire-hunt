@@ -108,7 +108,7 @@ export function TrackerPageClient({ allJobs }: TrackerPageClientProps) {
                   <div className="flex items-center gap-2 mb-1">
                     <Target className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
                     <h2 className="font-display text-[16px] font-semibold text-[var(--color-ink)]">
-                      Quick select from open jobs
+                      Quick select from catalog roles
                     </h2>
                   </div>
                   <p className="text-[14px] text-[var(--color-ink-secondary)] mb-4">
