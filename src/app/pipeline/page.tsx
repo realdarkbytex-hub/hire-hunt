@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default async function PipelinePage() {
   const allJobs = await getJobsFromDbOrMock();
   const openJobs = allJobs.filter((j) => !isJobFulfilled(j));
-  const metrics = computeCatalogMetrics(openJobs);
+  const baseMetrics = computeCatalogMetrics(openJobs);
 
   // Real source counts computed directly from openJobs (sum === openJobs.length)
   const sourceCounts = new Map<string, number>();
@@ -41,6 +41,14 @@ export default async function PipelinePage() {
     lastFetched: latestPostedIso,
     jobCount,
   }));
+
+  // Truthful metrics: one contributing source set (the catalog actually
+  // shown) and the catalog's own latest posted date — never page-load time.
+  const metrics = {
+    ...baseMetrics,
+    activeSources: sourceCounts.size,
+    lastSync: latestPostedIso,
+  };
 
   const stages = [
     { id: 'ingest', name: 'Source Ingest', description: 'Loaded deterministic catalog & configured feeds', status: 'completed' as const, count: allJobs.length, lastRun: latestPostedIso },
