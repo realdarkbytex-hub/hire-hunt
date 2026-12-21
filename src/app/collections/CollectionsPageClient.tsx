@@ -322,11 +322,11 @@ export function CollectionsPageClient({
                   padding="md"
                   hover
                   onClick={() => handleCollectionClick(collection)}
-                  className="cursor-pointer h-full"
+                  className="hh-collection-card cursor-pointer h-full"
                 >
                   <div className="flex items-start gap-4">
                     <div className={cn(
-                      'w-12 h-12 rounded-xl flex items-center justify-center shrink-0',
+                      'hh-collection-icon w-12 h-12 rounded-xl flex items-center justify-center shrink-0',
                       collection.type === 'region' && 'bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[#C8E2DC]',
                       collection.type === 'tech-stack' && 'bg-[var(--color-accent-soft)] text-[var(--color-accent-ink)] border border-[#F2D9A6]',
                       collection.type === 'role-track' && 'bg-[var(--color-surface-muted)] text-[var(--color-ink)] border border-[var(--color-border-strong)]',
