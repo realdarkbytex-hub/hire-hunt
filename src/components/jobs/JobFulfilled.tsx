@@ -96,7 +96,7 @@ export function JobFulfilled({
 
       <div className="container-hh py-10 max-w-4xl space-y-8">
         <section className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8">
-          <span className="inline-flex items-center rounded-full bg-[var(--color-accent-soft)] border border-[#F2D9A6] px-3 py-1 text-[12px] font-semibold text-[var(--color-accent-ink)] mb-4">
+          <span className="inline-flex items-center rounded-full bg-[var(--color-emerald-pale)] border border-[var(--color-primary-border)] px-3 py-1 text-[12px] font-semibold text-[var(--color-emerald-base)] mb-4">
             {status === 'not_found' ? 'Listing unavailable' : 'Role filled or closed'}
           </span>
 

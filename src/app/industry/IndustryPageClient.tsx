@@ -60,8 +60,14 @@ export function IndustryPageClient({
   const [isSyncingJobs, setIsSyncingJobs] = useState(false);
 
   const filteredArticles = useMemo(() => {
-    if (selectedTopic === 'All') return articles;
-    return articles.filter(a => a.topic === selectedTopic);
+    const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const recent = articles.filter((a) => {
+      const ts = new Date(a.publishedAt).getTime();
+      return !Number.isNaN(ts) && ts >= thirtyDaysAgo;
+    });
+    const pool = recent.length > 0 ? recent : articles.slice(0, 9);
+    if (selectedTopic === 'All') return pool;
+    return pool.filter(a => a.topic === selectedTopic);
   }, [articles, selectedTopic]);
 
   const refreshPulse = useCallback(async () => {

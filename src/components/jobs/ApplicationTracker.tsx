@@ -25,6 +25,7 @@ import {
   Cloud,
   HardDrive,
 } from 'lucide-react';
+import { mergeSavedIdsIntoApplications } from '@/lib/jobs/saved-store';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 
 const STORAGE_KEY = 'hire-hunt-applications';
@@ -57,7 +58,7 @@ export function ApplicationTracker({
   const hasSyncedRef = useRef(false);
 
   const [applications, setApplications] = useState<Application[]>(() =>
-    localStorageGet<Application[]>(STORAGE_KEY, [])
+    mergeSavedIdsIntoApplications(localStorageGet<Application[]>(STORAGE_KEY, []), jobs)
   );
   const [isSyncing, setIsSyncing] = useState(false);
   const [hasLoadedRemote, setHasLoadedRemote] = useState(false);
@@ -85,7 +86,10 @@ export function ApplicationTracker({
       setIsSyncing(true);
       setSyncError(null);
       try {
-        const localApps = localStorageGet<Application[]>(STORAGE_KEY, []);
+        const localApps = mergeSavedIdsIntoApplications(
+          localStorageGet<Application[]>(STORAGE_KEY, []),
+          jobs
+        );
         if (localApps.length > 0) {
           const res = await fetch('/api/applications/sync', {
             method: 'POST',

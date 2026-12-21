@@ -9,6 +9,7 @@ import { JobList } from '@/components/jobs/JobList';
 import { FilterPanel } from '@/components/jobs/FilterPanel';
 import { JobDetailDrawer } from '@/components/jobs/JobDetailDrawer';
 import { cn } from '@/lib/utils';
+import { readSavedJobIds, toggleSavedJobInStore } from '@/lib/jobs/saved-store';
 import { filterJobs, sortJobs } from '@/lib/jobs/ingestion';
 import {
   Globe,
@@ -73,20 +74,11 @@ export function CollectionsPageClient({
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [savedJobIds, setSavedJobIds] = useState<Set<string>>(new Set());
+  const [visibleCount, setVisibleCount] = useState(24);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem('hirehunt_saved_job_ids');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          setSavedJobIds(new Set(parsed.filter((id): id is string => typeof id === 'string')));
-        }
-      }
-    } catch {
-      // ignore
-    }
+    setSavedJobIds(readSavedJobIds());
   }, []);
 
   const filteredCollections = useMemo(() => {
@@ -95,17 +87,8 @@ export function CollectionsPageClient({
   }, [initialCollections, activeTab]);
 
   const handleSave = useCallback((job: Job) => {
-    setSavedJobIds(prev => {
-      const next = new Set(prev);
-      if (next.has(job.id)) next.delete(job.id);
-      else next.add(job.id);
-      try {
-        window.localStorage.setItem('hirehunt_saved_job_ids', JSON.stringify(Array.from(next)));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+    const next = toggleSavedJobInStore(job);
+    setSavedJobIds(new Set(next));
   }, []);
 
   const handleQuickMatch = useCallback((job: Job) => {
@@ -223,9 +206,9 @@ export function CollectionsPageClient({
             </div>
           </div>
 
-          {/* Job List */}
+          {/* Job List (paginated 24 per batch) */}
           <JobList
-            jobs={collectionJobs}
+            jobs={sortJobs(collectionJobs, sortBy).slice(0, visibleCount)}
             isLoading={isLoading}
             onSave={handleSave}
             onQuickMatch={handleQuickMatch}
@@ -234,6 +217,13 @@ export function CollectionsPageClient({
             compact={viewMode === 'grid'}
             emptyMessage="No jobs in this collection match your filters."
           />
+          {collectionJobs.length > visibleCount && (
+            <div className="mt-6 text-center">
+              <Button variant="secondary" size="md" onClick={() => setVisibleCount(c => c + 24)}>
+                Load more roles ({collectionJobs.length - visibleCount} remaining)
+              </Button>
+            </div>
+          )}
         </main>
 
         {/* Filter Panel */}

@@ -217,15 +217,21 @@ export function JobDetailDrawer({
           >
             Full page
           </Link>
-          <a
-            href={job.applyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-[8px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-[14px] font-semibold transition-colors"
-          >
-            <span>Apply</span>
-            <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
-          </a>
+          {job.applyUrl ? (
+            <a
+              href={job.applyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-[8px] bg-[var(--color-emerald-primary)] hover:bg-[var(--color-emerald-mid)] text-white text-[14px] font-semibold transition-colors"
+            >
+              <span>Apply</span>
+              <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </a>
+          ) : (
+            <span className="flex-1 inline-flex items-center justify-center min-h-[44px] px-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] text-[13px] font-medium">
+              Apply link not available
+            </span>
+          )}
         </div>
       </aside>
     </div>

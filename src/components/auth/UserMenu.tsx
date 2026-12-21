@@ -79,8 +79,8 @@ export function UserMenu({
         'inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-[40px] px-4 rounded-[8px] text-[14px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]',
         mobile && 'w-full',
         variant === 'dark'
-          ? 'bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]'
-          : 'bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]'
+          ? 'bg-[var(--color-emerald-mint)] text-[var(--color-emerald-base)] font-semibold hover:bg-[var(--color-emerald-pale)]'
+          : 'bg-[var(--color-emerald-primary)] text-white font-semibold hover:bg-[var(--color-emerald-mid)]'
       )}
     >
       <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />

@@ -26,6 +26,7 @@ import { getExperienceLabel, getSpecializationLabel, getWorkModeLabel, cn } from
 import { JobList, JobListHeader } from '@/components/jobs/JobList';
 import { FilterPanel } from '@/components/jobs/FilterPanel';
 import { JobDetailDrawer } from '@/components/jobs/JobDetailDrawer';
+import { readSavedJobIds, toggleSavedJobInStore } from '@/lib/jobs/saved-store';
 import { Button } from '@/components/ui/Button';
 
 interface HomePageClientProps {
@@ -46,38 +47,18 @@ const SAVED_STORAGE_KEY = 'hirehunt_saved_job_ids';
 const PAGE_SIZE = 24;
 
 function StatCountUp({ target, label }: { target: number; label: string }) {
-  const reduceMotion = useReducedMotion();
-  const [display, setDisplay] = useState(reduceMotion ? target : 0);
-
-  useEffect(() => {
-    if (reduceMotion) {
-      setDisplay(target);
-      return;
-    }
-    const duration = 680;
-    const start = performance.now();
-    let rafId = 0;
-
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(Math.round(eased * target));
-      if (progress < 1) {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [target, reduceMotion]);
-
   return (
-    <div className="hh-glass-stat rounded-[12px] px-4 py-3 min-w-[120px]">
+    <motion.div
+      initial={{ opacity: 0.9, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+      className="hh-glass-stat rounded-[12px] px-4 py-3 min-w-[120px]"
+    >
       <p className="font-display text-[22px] sm:text-[24px] font-bold text-white leading-none tabular-nums">
-        {display}
+        {target}
       </p>
       <p className="text-[12px] font-medium text-[var(--color-emerald-pale)] mt-1">{label}</p>
-    </div>
+    </motion.div>
   );
 }
 
@@ -133,25 +114,7 @@ export function HomePageClient({
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          setSavedJobIds(new Set(parsed.filter((id): id is string => typeof id === 'string')));
-        }
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  const persistSavedIds = useCallback((next: Set<string>) => {
-    try {
-      window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(Array.from(next)));
-    } catch {
-      // ignore
-    }
+    setSavedJobIds(readSavedJobIds());
   }, []);
 
   const combinedJobs = useMemo(() => {
@@ -192,10 +155,10 @@ export function HomePageClient({
 
   const marqueeItems = useMemo(() => {
     const trust = [
-      'Direct company career pages',
-      'Zero paid job listings',
+      'Sample catalog + live API sync',
+      'Level-based salary estimates',
       'Fresher-friendly 0–5 yrs',
-      'No fake counts or reposts',
+      'No paid job listings',
     ];
     const cats = popularChips.map((c) => `${c.label} (${c.count})`);
     return [...trust, ...cats];
@@ -273,18 +236,10 @@ export function HomePageClient({
     }
   }, []);
 
-  const handleSave = useCallback(
-    (job: Job) => {
-      setSavedJobIds((prev) => {
-        const next = new Set(prev);
-        if (next.has(job.id)) next.delete(job.id);
-        else next.add(job.id);
-        persistSavedIds(next);
-        return next;
-      });
-    },
-    [persistSavedIds]
-  );
+  const handleSave = useCallback((job: Job) => {
+    const next = toggleSavedJobInStore(job);
+    setSavedJobIds(new Set(next));
+  }, []);
 
   const handleViewDetails = useCallback(
     (job: Job) => {
@@ -318,6 +273,9 @@ export function HomePageClient({
     setWhatInput('');
     setWhereInput('');
     setSavedOnly(false);
+    setJobType('all');
+    setVisibleCount(PAGE_SIZE);
+    router.replace('/', { scroll: false });
   };
 
   const activeChips = useMemo(() => {
@@ -392,7 +350,13 @@ export function HomePageClient({
     if (savedOnly) {
       chips.push({ key: 'saved-only', label: 'Saved only', onRemove: () => setSavedOnly(false) });
     }
-    return chips;
+    const seenLabels = new Set<string>();
+    return chips.filter((c) => {
+      const k = c.label.trim().toLowerCase();
+      if (seenLabels.has(k)) return false;
+      seenLabels.add(k);
+      return true;
+    });
   }, [filters, whereInput, savedOnly]);
 
   return (

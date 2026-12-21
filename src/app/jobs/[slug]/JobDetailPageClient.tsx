@@ -31,7 +31,7 @@ interface JobDetailPageClientProps {
   relatedJobs: Job[];
 }
 
-const SAVED_STORAGE_KEY = 'hirehunt_saved_job_ids';
+import { readSavedJobIds, toggleSavedJobInStore } from '@/lib/jobs/saved-store';
 
 function formatSalaryINR(job: Job): { label: string; isDisclosed: boolean; isEstimate: boolean } {
   if (!job.salaryRange || (!job.salaryRange.min && !job.salaryRange.max)) {
@@ -74,33 +74,12 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
   const isFresher = job.experienceLevel === 'fresher' || job.experienceLevel === 'internship';
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setIsSaved(parsed.includes(job.id));
-      }
-    } catch {
-      // ignore
-    }
+    setIsSaved(readSavedJobIds().has(job.id));
   }, [job.id]);
 
   const toggleSave = () => {
-    try {
-      const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
-      const list: string[] = raw && Array.isArray(JSON.parse(raw)) ? JSON.parse(raw) : [];
-      const set = new Set(list);
-      if (set.has(job.id)) {
-        set.delete(job.id);
-        setIsSaved(false);
-      } else {
-        set.add(job.id);
-        setIsSaved(true);
-      }
-      window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(Array.from(set)));
-    } catch {
-      setIsSaved((prev) => !prev);
-    }
+    const next = toggleSavedJobInStore(job);
+    setIsSaved(next.has(job.id));
   };
 
   const handleShare = async () => {
@@ -308,15 +287,21 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
           {/* Sticky Right Sidebar Actions */}
           <aside className="hidden lg:block sticky top-20 space-y-4">
             <div className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 space-y-3">
-              <a
-                href={job.applyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[8px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-semibold text-[15px] transition-colors"
-              >
-                <span>Apply on company site</span>
-                <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </a>
+              {job.applyUrl ? (
+                <a
+                  href={job.applyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[8px] bg-[var(--color-emerald-primary)] hover:bg-[var(--color-emerald-mid)] text-white font-semibold text-[15px] transition-colors"
+                >
+                  <span>Apply on company site</span>
+                  <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </a>
+              ) : (
+                <div className="w-full inline-flex items-center justify-center min-h-[46px] px-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] font-medium text-[14px]">
+                  Apply link not available
+                </div>
+              )}
 
               <Button
                 variant="secondary"
@@ -358,15 +343,21 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
         >
           <Bookmark className={cn('h-5 w-5', isSaved && 'fill-current')} aria-hidden="true" />
         </button>
-        <a
-          href={job.applyUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-[8px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-semibold text-[15px]"
-        >
-          <span>Apply on company site</span>
-          <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
-        </a>
+        {job.applyUrl ? (
+          <a
+            href={job.applyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-[8px] bg-[var(--color-emerald-primary)] hover:bg-[var(--color-emerald-mid)] text-white font-semibold text-[15px]"
+          >
+            <span>Apply on company site</span>
+            <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </a>
+        ) : (
+          <span className="flex-1 inline-flex items-center justify-center min-h-[48px] px-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] font-medium text-[14px]">
+            Apply link not available
+          </span>
+        )}
       </div>
     </div>
   );

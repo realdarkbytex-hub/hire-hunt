@@ -234,8 +234,8 @@ export function FilterPanel({
         className={cn(
           'w-full flex items-center justify-between gap-2 min-h-[44px] px-3.5 py-2.5 rounded-[10px] border text-[13px] font-semibold transition-colors cursor-pointer',
           isFresherFriendly
-            ? 'bg-[var(--color-accent-soft)] border-[#E2B55A] text-[var(--color-accent-ink)]'
-            : 'bg-[var(--color-bg)] border-[var(--color-border-strong)] text-[var(--color-ink)] hover:border-[var(--color-primary)]'
+            ? 'bg-[var(--color-emerald-pale)] border-[var(--color-emerald-mid)] text-[var(--color-emerald-base)]'
+            : 'bg-[var(--color-bg)] border-[var(--color-border-strong)] text-[var(--color-ink)] hover:border-[var(--color-emerald-mid)]'
         )}
       >
         <span className="inline-flex items-center gap-2">

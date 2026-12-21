@@ -68,7 +68,7 @@ function formatSalaryINR(job: Job): { label: string; isDisclosed: boolean; isEst
       return val.toLocaleString('en-IN');
     };
     const unit = isIntern ? '/ mo' : '/ yr';
-    const prefix = isEstimate ? 'Est. ' : '';
+    const prefix = isEstimate ? 'Level-based est. ' : '';
     if (min && max && min !== max) {
       return { label: `${prefix}${symbol}${fmt(min)}–${fmt(max)} ${unit}`, isDisclosed: true, isEstimate };
     }
@@ -263,8 +263,8 @@ export function JobCard({
           <div className="mt-3.5 pt-3 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--color-ink-secondary)]">
               <span className="inline-flex items-center gap-1 font-medium text-[var(--color-ink)]">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-primary)] shrink-0" aria-hidden="true" />
-                Company career page
+                <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-emerald-mid)] shrink-0" aria-hidden="true" />
+                {job.sourceBoard || 'Catalog listing'}
               </span>
               <span className="inline-flex items-center gap-1 tabular-nums">
                 <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -276,11 +276,11 @@ export function JobCard({
               {fulfilled ? (
                 <Link
                   href={`/jobs/${job.slug}`}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 rounded-[8px] text-[13px] font-medium border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:border-[var(--color-primary)] transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 rounded-[8px] text-[13px] font-medium border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:border-[var(--color-emerald-mid)] transition-colors"
                 >
                   View similar jobs
                 </Link>
-              ) : (
+              ) : job.applyUrl ? (
                 <a
                   href={job.applyUrl}
                   target="_blank"
@@ -290,6 +290,10 @@ export function JobCard({
                   <span>Apply</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </a>
+              ) : (
+                <span className="inline-flex items-center justify-center min-h-[40px] px-3.5 rounded-[10px] text-[12px] font-medium border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)]">
+                  Apply link not available
+                </span>
               )}
             </div>
           </div>

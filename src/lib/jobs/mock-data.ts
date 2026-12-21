@@ -298,8 +298,10 @@ export function generateMockJobs(count: number = 150): Job[] {
       freshnessTag,
       ghostRiskScore,
       ghostRiskLevel,
-      sourceBoard,
-      applyUrl: `https://${company.name.toLowerCase().replace(/\s+/g, '')}.com/careers/${slug}`,
+      sourceBoard: 'Sample Catalog',
+      // Do not fabricate fake employer /careers/<slug> URLs that 404.
+      // Live API jobs supply their real posting URL via /api/public-jobs.
+      applyUrl: '',
       description: template.baseDescription,
       requirements: template.baseRequirements,
       highlights: [
@@ -450,11 +452,11 @@ export function getCollections() {
       id: 'coll-11',
       slug: 'cloud-devops',
       title: 'Cloud / DevOps',
-      description: 'Infrastructure, CI/CD, and platform engineering',
+      description: 'Infrastructure, CI/CD, and platform engineering roles',
       icon: 'cloud',
-      type: 'tech-stack' as const,
-      jobCount: MOCK_JOBS.filter(j => j.techStack.includes('AWS') || j.techStack.includes('Docker') || j.techStack.includes('Kubernetes')).length,
-      filters: { techStack: ['AWS', 'Docker', 'Kubernetes'] } as JobFilters,
+      type: 'role-track' as const,
+      jobCount: MOCK_JOBS.filter(j => j.specialization.includes('devops-cloud')).length,
+      filters: { specialization: ['devops-cloud' as Specialization] } as JobFilters,
     },
     {
       id: 'coll-12',

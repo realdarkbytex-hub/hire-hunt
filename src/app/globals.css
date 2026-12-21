@@ -18,7 +18,7 @@
   /* Semantic Palette Aliases */
   --color-dark: #071D16;
   --color-dark-surface: #0E3B2E;
-  --color-dark-header: rgba(7, 29, 22, 0.72);
+  --color-dark-header: rgba(7, 29, 22, 0.92);
   --color-dark-muted: #D6F7E8;
   --color-dark-border: rgba(94, 190, 151, 0.22);
 
@@ -192,10 +192,10 @@
 /* 1. Sticky Frosted Liquid-Glass Header */
 .hh-glass-header {
   background-color: var(--color-dark-header);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
   border-bottom: 1px solid var(--color-dark-border);
-  box-shadow: inset 0 1px 0 rgba(214, 247, 232, 0.16), 0 8px 28px rgba(7, 29, 22, 0.22);
+  box-shadow: inset 0 1px 0 rgba(214, 247, 232, 0.16), 0 8px 28px rgba(7, 29, 22, 0.28);
 }
 
 /* 2. Liquid-Glass Search Bar */
