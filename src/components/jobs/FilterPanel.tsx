@@ -106,7 +106,7 @@ function CheckboxList({
                 type="checkbox"
                 checked={checked}
                 onChange={() => onToggle(option.value)}
-                className="h-4 w-4 rounded border-[var(--color-border-strong)] accent-[#0E6B5C] cursor-pointer shrink-0"
+                className="h-4 w-4 rounded border-[var(--color-border-strong)] accent-[#174D38] cursor-pointer shrink-0"
               />
               <span
                 className={cn(
@@ -305,7 +305,7 @@ export function FilterPanel({
               name={`posted-${mode}`}
               checked={!filters.postedWithin}
               onChange={() => onFiltersChange({ ...filters, postedWithin: undefined })}
-              className="h-4 w-4 accent-[#0E6B5C] cursor-pointer"
+              className="h-4 w-4 accent-[#174D38] cursor-pointer"
             />
             <span className="text-[13px] text-[var(--color-ink)]">Any time</span>
           </label>
@@ -319,7 +319,7 @@ export function FilterPanel({
                 name={`posted-${mode}`}
                 checked={filters.postedWithin === opt.value}
                 onChange={() => onFiltersChange({ ...filters, postedWithin: opt.value })}
-                className="h-4 w-4 accent-[#0E6B5C] cursor-pointer"
+                className="h-4 w-4 accent-[#174D38] cursor-pointer"
               />
               <span className="text-[13px] text-[var(--color-ink)]">{opt.label}</span>
             </label>
@@ -367,11 +367,11 @@ export function FilterPanel({
     return (
       <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filter jobs">
         <div
-          className="fixed inset-0 bg-[#0B2E29]/50 animate-fade-in"
+          className="fixed inset-0 hh-glass-overlay animate-fade-in"
           onClick={onClose}
           aria-hidden="true"
         />
-        <aside className="fixed inset-y-0 right-0 w-full max-w-sm bg-[var(--color-surface)] border-l border-[var(--color-border)] shadow-[var(--shadow-lg)] flex flex-col">
+        <aside className="fixed inset-y-0 right-0 w-full max-w-sm bg-[var(--color-surface)] border-l border-[var(--color-border)] shadow-[var(--shadow-lg)] flex flex-col animate-fade-in">
           <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)]">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
@@ -410,7 +410,7 @@ export function FilterPanel({
   return (
     <aside
       aria-label="Job filters"
-      className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sticky top-20"
+      className="rounded-[14px] hh-glass-card p-5 sticky top-20"
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">

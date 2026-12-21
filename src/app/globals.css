@@ -2,51 +2,67 @@
 @import "tw-animate-css";
 
 /* ============================================================================
-   HireHunt Design Tokens — Single Source of Truth
-   Clean, flat, high-contrast light canvas + deep ink-teal anchor sections.
+   HireHunt — "Midnight Emerald" Liquid Glass Design Tokens (Single Source)
+   6 exact emerald tokens + mint-tinted off-white neutrals. No purple/orange.
    ============================================================================ */
 
 @theme {
-  /* Brand & Surface Tokens */
-  --color-bg: #F7F8F6;
+  /* The 6 Exact Midnight Emerald Tokens */
+  --color-emerald-base: #071D16;      /* Near-black emerald: ink, deepest base, text on mint */
+  --color-emerald-deep: #0E3B2E;      /* Deep emerald: hero/header/footer surface, headings on light */
+  --color-emerald-primary: #174D38;   /* Emerald: primary buttons, links, active states, company tiles */
+  --color-emerald-mid: #2E7D5B;       /* Mid emerald: hover, icons, progress bars, focus rings */
+  --color-emerald-mint: #5EBE97;      /* Bright mint: highlights, orb glow, active dark chips, specular tint */
+  --color-emerald-pale: #D6F7E8;      /* Pale mint: soft tints, badges, skeleton base, text glow on dark */
+
+  /* Semantic Palette Aliases */
+  --color-dark: #071D16;
+  --color-dark-surface: #0E3B2E;
+  --color-dark-header: rgba(7, 29, 22, 0.72);
+  --color-dark-muted: #D6F7E8;
+  --color-dark-border: rgba(94, 190, 151, 0.22);
+
+  --color-primary: #174D38;
+  --color-primary-hover: #2E7D5B;
+  --color-primary-soft: #D6F7E8;
+  --color-primary-border: rgba(23, 77, 56, 0.22);
+
+  --color-accent: #5EBE97;
+  --color-accent-dark: #2E7D5B;
+  --color-accent-soft: #D6F7E8;
+  --color-accent-ink: #071D16;
+
+  --color-bg: #F4FBF7;
   --color-surface: #FFFFFF;
-  --color-surface-muted: #EFF2EF;
-  --color-ink: #14201D;
-  --color-ink-secondary: #5A6B64;
-  --color-primary: #0E6B5C;
-  --color-primary-hover: #0B5549;
-  --color-primary-soft: #E8F3F0;
-  --color-dark: #0B2E29;
-  --color-dark-surface: #123D36;
-  --color-dark-muted: #D8E6E2;
-  --color-dark-border: rgba(255, 255, 255, 0.14);
-  --color-accent: #F2A93B;
-  --color-accent-soft: #FEF3DC;
-  --color-accent-ink: #8A5A00;
-  --color-border: #E3E8E4;
-  --color-border-strong: #CBD4CD;
+  --color-surface-glass: rgba(255, 255, 255, 0.82);
+  --color-surface-search: rgba(255, 255, 255, 0.88);
+  --color-surface-muted: #E6F4EC;
+  --color-ink: #071D16;
+  --color-heading: #0E3B2E;
+  --color-ink-secondary: #4A6357;
+  --color-border: rgba(23, 77, 56, 0.16);
+  --color-border-strong: rgba(23, 77, 56, 0.28);
+
   --color-danger: #9B2C2C;
   --color-danger-soft: #FDF2F2;
   --color-danger-border: #F2C9C9;
 
-  /* Semantic aliases (shadcn & legacy compatibility) */
-  --color-background: #F7F8F6;
-  --color-foreground: #14201D;
+  /* shadcn & legacy compatibility */
+  --color-background: #F4FBF7;
+  --color-foreground: #071D16;
   --color-card: #FFFFFF;
-  --color-card-foreground: #14201D;
+  --color-card-foreground: #071D16;
   --color-primary-foreground: #FFFFFF;
-  --color-secondary: #EFF2EF;
-  --color-secondary-foreground: #14201D;
-  --color-muted: #EFF2EF;
-  --color-muted-foreground: #5A6B64;
-
-  /* Legacy token aliases mapped cleanly to new palette */
-  --color-bg-obsidian: #F7F8F6;
+  --color-secondary: #E6F4EC;
+  --color-secondary-foreground: #071D16;
+  --color-muted: #E6F4EC;
+  --color-muted-foreground: #4A6357;
+  --color-bg-obsidian: #F4FBF7;
   --color-surface-pine: #FFFFFF;
-  --color-surface-lichen: #EFF2EF;
-  --color-accent-moss: #0E6B5C;
-  --color-muted-sage: #5A6B64;
-  --color-text-parchment: #14201D;
+  --color-surface-lichen: #E6F4EC;
+  --color-accent-moss: #174D38;
+  --color-muted-sage: #4A6357;
+  --color-text-parchment: #071D16;
 
   /* Typography — Max 2 fonts via next/font */
   --font-display: var(--font-plus-jakarta), 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -57,35 +73,33 @@
 
   /* Border Radius */
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
   --radius-full: 9999px;
 
-  /* Subtle, flat-first shadows tinted to ink */
-  --shadow-sm: 0 1px 2px rgba(20, 32, 29, 0.05);
-  --shadow-md: 0 4px 12px rgba(20, 32, 29, 0.07);
-  --shadow-lg: 0 12px 28px rgba(20, 32, 29, 0.1);
-  --shadow-shadow-sm: 0 1px 2px rgba(20, 32, 29, 0.05);
-  --shadow-shadow-md: 0 4px 12px rgba(20, 32, 29, 0.07);
-  --shadow-shadow-lg: 0 12px 28px rgba(20, 32, 29, 0.1);
-  --shadow-shadow-xl: 0 16px 36px rgba(20, 32, 29, 0.12);
-  --shadow-shadow-card: 0 1px 2px rgba(20, 32, 29, 0.04);
-  --shadow-shadow-elevated: 0 6px 18px rgba(20, 32, 29, 0.08);
+  /* Emerald-tinted shadows */
+  --shadow-sm: 0 2px 8px rgba(7, 29, 22, 0.05);
+  --shadow-md: 0 8px 24px rgba(7, 29, 22, 0.09);
+  --shadow-lg: 0 18px 40px rgba(7, 29, 22, 0.14);
+  --shadow-shadow-sm: 0 2px 8px rgba(7, 29, 22, 0.05);
+  --shadow-shadow-md: 0 8px 24px rgba(7, 29, 22, 0.09);
+  --shadow-shadow-lg: 0 18px 40px rgba(7, 29, 22, 0.14);
+  --shadow-shadow-xl: 0 24px 48px rgba(7, 29, 22, 0.16);
+  --shadow-shadow-card: 0 2px 10px rgba(7, 29, 22, 0.05);
+  --shadow-shadow-elevated: 0 10px 28px rgba(7, 29, 22, 0.10);
 
-  /* Motion — Subtle, purposeful, under 250ms */
+  /* Motion */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --duration-fast: 150ms;
-  --duration-normal: 200ms;
-  --duration-slow: 250ms;
+  --duration-fast: 160ms;
+  --duration-normal: 240ms;
+  --duration-slow: 320ms;
 }
 
 @layer base {
-  * {
-    box-sizing: border-box;
-  }
+  * { box-sizing: border-box; }
 
   html {
     -webkit-text-size-adjust: 100%;
@@ -111,25 +125,20 @@
     text-wrap: balance;
   }
 
-  p {
-    text-wrap: pretty;
-  }
+  p { text-wrap: pretty; }
 
   :focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-emerald-mid);
     outline-offset: 2px;
   }
 
   ::selection {
-    background-color: var(--color-primary-soft);
-    color: var(--color-dark);
+    background-color: var(--color-emerald-pale);
+    color: var(--color-emerald-base);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
+    html { scroll-behavior: auto; }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
@@ -139,10 +148,6 @@
   }
 }
 
-/* ============================================================================
-   Layout Container
-   ============================================================================ */
-
 .container-hh {
   margin-left: auto;
   margin-right: auto;
@@ -151,57 +156,18 @@
   padding-left: 1rem;
   padding-right: 1rem;
 }
+@media (min-width: 640px) { .container-hh { padding-left: 1.5rem; padding-right: 1.5rem; } }
+@media (min-width: 1024px) { .container-hh { padding-left: 2rem; padding-right: 2rem; } }
 
-@media (min-width: 640px) {
-  .container-hh {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .container-hh {
-    padding-left: 2rem;
-    padding-right: 2rem;
-  }
-}
-
-/* ============================================================================
-   Typography Utilities
-   ============================================================================ */
-
+/* Typography */
 .font-display { font-family: var(--font-display); }
 .font-body { font-family: var(--font-body); }
 .font-mono { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
 .font-serif { font-family: var(--font-display); }
-
-.text-display-xl {
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.12;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-}
-
-.text-display-lg {
-  font-size: clamp(1.75rem, 3vw, 2.375rem);
-  line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.text-display-md {
-  font-size: clamp(1.375rem, 2.25vw, 1.875rem);
-  line-height: 1.22;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.text-display-sm {
-  font-size: clamp(1.125rem, 1.8vw, 1.5rem);
-  line-height: 1.28;
-  font-weight: 600;
-}
-
+.text-display-xl { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; }
+.text-display-lg { font-size: clamp(1.75rem, 3vw, 2.375rem); line-height: 1.14; font-weight: 700; letter-spacing: -0.02em; }
+.text-display-md { font-size: clamp(1.375rem, 2.25vw, 1.875rem); line-height: 1.22; font-weight: 700; letter-spacing: -0.02em; }
+.text-display-sm { font-size: clamp(1.125rem, 1.8vw, 1.5rem); line-height: 1.28; font-weight: 600; }
 .text-heading-xl { font-size: 1.5rem; line-height: 1.3; font-weight: 700; }
 .text-heading-lg { font-size: 1.25rem; line-height: 1.35; font-weight: 600; }
 .text-heading-md { font-size: 1.0625rem; line-height: 1.4; font-weight: 600; }
@@ -212,32 +178,180 @@
 .text-caption { font-size: 0.75rem; line-height: 1.4; font-weight: 500; }
 .text-metric { font-size: 1.5rem; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; }
 .text-metric-lg { font-size: 2rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
-
 .tabular-nums { font-variant-numeric: tabular-nums; }
 
 /* ============================================================================
-   Core Surfaces & Cards (Flat, crisp 1px borders)
+   Midnight Emerald Liquid-Glass Surfaces + @supports Solid Fallbacks
    ============================================================================ */
 
+/* Hero gradient #071D16 -> #0E3B2E */
+.hh-hero-bg {
+  background: linear-gradient(145deg, var(--color-emerald-base) 0%, var(--color-emerald-deep) 100%);
+}
+
+/* 1. Sticky Frosted Liquid-Glass Header */
+.hh-glass-header {
+  background-color: var(--color-dark-header);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--color-dark-border);
+  box-shadow: inset 0 1px 0 rgba(214, 247, 232, 0.16), 0 8px 28px rgba(7, 29, 22, 0.22);
+}
+
+/* 2. Liquid-Glass Search Bar */
+.hh-glass-search {
+  background-color: var(--color-surface-search);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(23, 77, 56, 0.08),
+    var(--shadow-lg);
+  transition: transform var(--duration-normal) var(--ease-out),
+              box-shadow var(--duration-normal) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out);
+}
+
+.hh-glass-search:hover,
+.hh-glass-search:focus-within {
+  transform: translateY(-2px);
+  border-color: var(--color-emerald-mid);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 20px 44px rgba(7, 29, 22, 0.22),
+    0 0 0 3px rgba(46, 125, 91, 0.30);
+}
+
+/* 3. Hero Liquid-Glass Chips & Stat Cards */
+.hh-glass-chip {
+  background-color: rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  border: 1px solid rgba(214, 247, 232, 0.24);
+  box-shadow: inset 0 1px 0 rgba(214, 247, 232, 0.30), inset 0 0 18px rgba(94, 190, 151, 0.06);
+  transition: background-color var(--duration-fast) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out),
+              transform var(--duration-fast) var(--ease-out);
+}
+
+.hh-glass-chip:hover,
+.hh-glass-chip-active {
+  background-color: var(--color-emerald-mint);
+  border-color: var(--color-emerald-mint);
+  color: var(--color-emerald-base);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px rgba(94, 190, 151, 0.30);
+}
+
+.hh-glass-stat {
+  background-color: rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(214, 247, 232, 0.22);
+  box-shadow: inset 0 1px 0 rgba(214, 247, 232, 0.32), inset 0 0 20px rgba(94, 190, 151, 0.06);
+}
+
+/* Desktop-only SVG edge refraction */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .hh-liquid-refract::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    backdrop-filter: url(#hh-liquid-glass) blur(1px);
+    -webkit-backdrop-filter: blur(1px);
+    opacity: 0.35;
+    z-index: 0;
+  }
+}
+
+/* Floating depth animation for hero chips */
+@keyframes hh-chip-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+.hh-float-chip-1 { animation: hh-chip-float 6.5s var(--ease-in-out) infinite; }
+.hh-float-chip-2 { animation: hh-chip-float 8.2s var(--ease-in-out) infinite 0.6s; }
+.hh-float-chip-3 { animation: hh-chip-float 7.4s var(--ease-in-out) infinite 1.2s; }
+@media (prefers-reduced-motion: reduce) {
+  .hh-float-chip-1, .hh-float-chip-2, .hh-float-chip-3 { animation: none !important; }
+}
+
+/* 4. Light 60fps Glass Job Cards (blur + highlight only, no SVG displacement) */
+.hh-glass-card,
 .card,
 .glass-card,
 .glass-surface {
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), var(--shadow-sm);
   transition: transform var(--duration-normal) var(--ease-out),
               border-color var(--duration-fast) var(--ease-out),
-              box-shadow var(--duration-normal) var(--ease-out);
+              box-shadow var(--duration-normal) var(--ease-out),
+              background-color var(--duration-fast) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .hh-job-card:hover {
+    background-color: rgba(255, 255, 255, 0.95);
+    border-color: var(--color-emerald-mid);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-5px) scale(1.008);
+  }
+
+  .hh-job-card:hover .hh-company-tile {
+    transform: rotate(-5deg) scale(1.07);
+    background-color: var(--color-emerald-mid);
+    border-color: var(--color-emerald-mid);
+    color: #FFFFFF;
+  }
+
   .card:hover,
   .card-interactive:hover {
-    border-color: var(--color-border-strong);
+    background-color: rgba(255, 255, 255, 0.95);
+    border-color: var(--color-emerald-mid);
     box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
+    transform: translateY(-4px);
   }
+}
+
+.hh-company-tile {
+  background-color: var(--color-emerald-primary);
+  border: 1px solid var(--color-emerald-primary);
+  color: #FFFFFF;
+  transition: transform var(--duration-normal) var(--ease-out),
+              background-color var(--duration-fast) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out);
+}
+
+/* 5. Drawer / Modal Overlay */
+.hh-glass-overlay {
+  background-color: rgba(7, 29, 22, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Mobile lighter blur for smooth 60fps */
+@media (max-width: 767px) {
+  .hh-glass-header { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .hh-glass-search { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .hh-glass-card, .card, .glass-card, .glass-surface { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+}
+
+/* Solid fallbacks */
+@supports not (backdrop-filter: blur(1px)) {
+  .hh-glass-header { background-color: var(--color-emerald-base); }
+  .hh-glass-search { background-color: var(--color-surface); }
+  .hh-glass-chip { background-color: var(--color-emerald-deep); }
+  .hh-glass-stat { background-color: var(--color-emerald-deep); }
+  .hh-glass-card, .card, .glass-card, .glass-surface { background-color: var(--color-surface); }
+  .hh-glass-overlay { background-color: rgba(7, 29, 22, 0.72); }
 }
 
 .card-elevated,
@@ -249,7 +363,68 @@
 }
 
 /* ============================================================================
-   Buttons
+   Emerald / Mint Ambient Orbs (Hero, Results Glow, Footer)
+   ============================================================================ */
+
+@keyframes hh-orb-float-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(18px, -14px, 0) scale(1.06); }
+}
+@keyframes hh-orb-float-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-16px, 12px, 0) scale(1.05); }
+}
+
+.hh-orb {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(74px);
+  will-change: transform;
+}
+.hh-orb-mint { background: var(--color-emerald-mint); opacity: 0.24; animation: hh-orb-float-a 9s var(--ease-in-out) infinite; }
+.hh-orb-mid { background: var(--color-emerald-mid); opacity: 0.32; animation: hh-orb-float-b 11s var(--ease-in-out) infinite; }
+.hh-orb-pale { background: var(--color-emerald-pale); opacity: 0.16; animation: hh-orb-float-a 7.5s var(--ease-in-out) infinite reverse; }
+
+.hh-results-glow {
+  position: absolute;
+  top: 2rem;
+  right: -6rem;
+  width: 28rem;
+  height: 28rem;
+  border-radius: 9999px;
+  background: var(--color-emerald-mint);
+  opacity: 0.18;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hh-orb, .hh-orb-mint, .hh-orb-mid, .hh-orb-pale { animation: none !important; }
+}
+
+/* ============================================================================
+   Slow Category / Trust Marquee (Pause on hover)
+   ============================================================================ */
+
+@keyframes hh-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.hh-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 0.75rem;
+  animation: hh-marquee 34s linear infinite;
+}
+.hh-marquee:hover .hh-marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .hh-marquee-track { animation: none !important; flex-wrap: wrap; width: auto; }
+}
+
+/* ============================================================================
+   Buttons, Inputs & Pills
    ============================================================================ */
 
 .btn {
@@ -266,67 +441,18 @@
               transform var(--duration-fast) var(--ease-out);
   cursor: pointer;
 }
+@media (hover: hover) and (pointer: fine) { .btn:hover:not(:disabled) { transform: translateY(-1px) scale(1.03); } }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-.btn:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-.btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.btn-primary {
-  background-color: var(--color-primary);
-  color: #FFFFFF;
-  padding: 0.625rem 1.25rem;
-  font-size: 0.875rem;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--color-primary-hover);
-}
-
-.btn-secondary {
-  background-color: var(--color-surface);
-  color: var(--color-ink);
-  border: 1px solid var(--color-border-strong);
-  padding: 0.625rem 1.25rem;
-  font-size: 0.875rem;
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background-color: var(--color-surface-muted);
-}
-
-.btn-outline {
-  border: 1px solid var(--color-border-strong);
-  color: var(--color-ink);
-  background-color: var(--color-surface);
-  padding: 0.625rem 1.25rem;
-  font-size: 0.875rem;
-}
-
-.btn-outline:hover:not(:disabled) {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
-.btn-ghost {
-  background-color: transparent;
-  color: var(--color-ink-secondary);
-  padding: 0.5rem 0.875rem;
-  font-size: 0.875rem;
-}
-
-.btn-ghost:hover:not(:disabled) {
-  background-color: var(--color-surface-muted);
-  color: var(--color-ink);
-}
-
-/* ============================================================================
-   Inputs & Filter Controls
-   ============================================================================ */
+.btn-primary { background-color: var(--color-emerald-primary); color: #FFFFFF; padding: 0.625rem 1.25rem; font-size: 0.875rem; }
+.btn-primary:hover:not(:disabled) { background-color: var(--color-emerald-mid); }
+.btn-secondary { background-color: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-border-strong); padding: 0.625rem 1.25rem; font-size: 0.875rem; }
+.btn-secondary:hover:not(:disabled) { border-color: var(--color-emerald-mid); background-color: var(--color-emerald-pale); color: var(--color-emerald-base); }
+.btn-outline { border: 1px solid var(--color-border-strong); color: var(--color-ink); background-color: var(--color-surface); padding: 0.625rem 1.25rem; font-size: 0.875rem; }
+.btn-outline:hover:not(:disabled) { border-color: var(--color-emerald-mid); color: var(--color-emerald-primary); }
+.btn-ghost { background-color: transparent; color: var(--color-ink-secondary); padding: 0.5rem 0.875rem; font-size: 0.875rem; }
+.btn-ghost:hover:not(:disabled) { background-color: var(--color-surface-muted); color: var(--color-ink); }
 
 .input {
   width: 100%;
@@ -337,19 +463,10 @@
   border-radius: var(--radius-md);
   padding: 0.625rem 0.875rem;
   font-size: 0.9375rem;
-  transition: border-color var(--duration-fast) var(--ease-out),
-              box-shadow var(--duration-fast) var(--ease-out);
+  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
-
-.input::placeholder {
-  color: var(--color-ink-secondary);
-}
-
-.input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-soft);
-}
+.input::placeholder { color: var(--color-ink-secondary); }
+.input:focus { outline: none; border-color: var(--color-emerald-mid); box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.24); }
 
 .filter-pill {
   display: inline-flex;
@@ -361,24 +478,13 @@
   font-size: 0.8125rem;
   font-weight: 500;
   border: 1px solid var(--color-border-strong);
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-glass);
   color: var(--color-ink);
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-out),
-              border-color var(--duration-fast) var(--ease-out),
-              color var(--duration-fast) var(--ease-out);
+  transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
-
-.filter-pill:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
-.filter-pill-active {
-  background-color: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #FFFFFF;
-}
+.filter-pill:hover { border-color: var(--color-emerald-mid); color: var(--color-emerald-primary); }
+.filter-pill-active { background-color: var(--color-emerald-primary); border-color: var(--color-emerald-primary); color: #FFFFFF; }
 
 .badge-moss {
   display: inline-flex;
@@ -388,117 +494,42 @@
   padding: 0.25rem 0.625rem;
   font-size: 0.75rem;
   font-weight: 500;
-  background-color: var(--color-primary-soft);
-  color: var(--color-primary);
-  border: 1px solid #C8E2DC;
+  background-color: var(--color-emerald-pale);
+  color: var(--color-emerald-base);
+  border: 1px solid var(--color-primary-border);
 }
 
 /* ============================================================================
-   Motion Helpers (subtle, GPU-only transform/opacity)
+   Motion Helpers & Mint/Off-White Skeleton Shimmer
    ============================================================================ */
 
-@keyframes hh-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+@keyframes hh-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hh-save-pop { 0% { transform: scale(1); } 45% { transform: scale(1.24); } 100% { transform: scale(1); } }
+@keyframes hh-shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 
-@keyframes hh-save-pop {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.18); }
-  100% { transform: scale(1); }
-}
-
-@keyframes hh-shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
-.animate-fade-in {
-  animation: hh-fade-in var(--duration-normal) var(--ease-out);
-}
-
-.animate-save-pop {
-  animation: hh-save-pop 220ms var(--ease-out);
-}
+.animate-fade-in { animation: hh-fade-in var(--duration-normal) var(--ease-out); }
+.animate-save-pop { animation: hh-save-pop 240ms var(--ease-out); }
 
 .skeleton {
   position: relative;
   overflow: hidden;
-  background-color: var(--color-surface-muted);
+  background-color: var(--color-emerald-pale);
   border-radius: var(--radius-sm);
 }
-
 .skeleton::after {
   content: '';
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.72) 50%,
-    transparent 100%
-  );
-  animation: hh-shimmer 1.35s var(--ease-in-out) infinite;
+  background: linear-gradient(90deg, transparent 0%, rgba(244, 251, 247, 0.88) 50%, transparent 100%);
+  animation: hh-shimmer 1.4s var(--ease-in-out) infinite;
 }
+@media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; } }
 
-@media (prefers-reduced-motion: reduce) {
-  .skeleton::after {
-    animation: none;
-  }
-}
-
-/* ============================================================================
-   Scrollbar & Helpers
-   ============================================================================ */
-
-.clamp-1 {
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-border-strong) transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--color-border-strong);
-  border-radius: 3px;
-}
-
-/* Neutralized legacy selectors */
-.glass-navbar {
-  background-color: var(--color-dark);
-  border-bottom: 1px solid var(--color-dark-border);
-}
-
-.nav-pill-active {
-  background-color: rgba(255, 255, 255, 0.14);
-  color: #FFFFFF;
-}
+.clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.custom-scrollbar { scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; }
+.custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }

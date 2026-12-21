@@ -137,7 +137,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
           {/* Main Job Content */}
           <article className="space-y-6 min-w-0">
             {/* Header Card */}
-            <div className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-7">
+            <div className="rounded-[14px] hh-glass-card p-5 sm:p-7">
               <div className="flex items-start gap-4">
                 <div
                   className="w-14 h-14 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] flex items-center justify-center font-display font-bold text-[18px] text-[var(--color-dark)] shrink-0"
@@ -218,7 +218,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
             </div>
 
             {/* Description */}
-            <section className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-7 space-y-6">
+            <section className="rounded-[14px] hh-glass-card p-5 sm:p-7 space-y-6">
               <div>
                 <h2 className="font-display text-[18px] font-semibold text-[var(--color-ink)] mb-3">
                   Role overview

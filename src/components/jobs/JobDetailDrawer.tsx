@@ -84,11 +84,11 @@ export function JobDetailDrawer({
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={job.title}>
       <div
-        className="fixed inset-0 bg-[#0B2E29]/50 animate-fade-in"
+        className="fixed inset-0 hh-glass-overlay animate-fade-in"
         onClick={onClose}
         aria-hidden="true"
       />
-      <aside className="fixed inset-y-0 right-0 w-full max-w-xl bg-[var(--color-surface)] border-l border-[var(--color-border)] shadow-[var(--shadow-lg)] flex flex-col">
+      <aside className="fixed inset-y-0 right-0 w-full max-w-xl bg-[var(--color-surface)] border-l border-[var(--color-border)] shadow-[var(--shadow-lg)] flex flex-col animate-fade-in">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 p-5 border-b border-[var(--color-border)]">
           <div className="min-w-0">

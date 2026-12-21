@@ -121,18 +121,18 @@ export function JobCard({
       style={style}
       onClick={handleCardOpen}
       className={cn(
-        'group rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--shadow-sm)] cursor-pointer transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]',
-        !fulfilled && 'card-interactive',
+        'group rounded-[14px] hh-glass-card cursor-pointer',
+        !fulfilled && 'hh-job-card',
         fulfilled && 'bg-[var(--color-surface-muted)] opacity-85',
         compact ? 'p-4' : 'p-4 sm:p-5',
         className
       )}
     >
       <div className="flex items-start gap-3.5 sm:gap-4">
-        {/* Company Initial Tile */}
+        {/* Company Initial Tile (#174D38 -> #2E7D5B on hover) */}
         <div
           className={cn(
-            'shrink-0 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] flex items-center justify-center font-display font-bold text-[var(--color-dark)] select-none',
+            'hh-company-tile shrink-0 rounded-[10px] flex items-center justify-center font-display font-bold select-none',
             compact ? 'w-10 h-10 text-[13px]' : 'w-11 h-11 sm:w-12 sm:h-12 text-[14px]'
           )}
           aria-hidden="true"
@@ -215,7 +215,7 @@ export function JobCard({
               className={cn(
                 'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold border',
                 isFresherFriendly
-                  ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent-ink)] border-[#F2D9A6]'
+                  ? 'bg-[var(--color-emerald-mint)]/25 text-[var(--color-emerald-base)] border-[var(--color-emerald-mid)]/35'
                   : 'bg-[var(--color-surface-muted)] text-[var(--color-ink)] border-[var(--color-border)]'
               )}
             >
@@ -277,7 +277,7 @@ export function JobCard({
                   href={job.applyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 rounded-[8px] text-[13px] font-semibold bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 rounded-[10px] text-[13px] font-semibold bg-[var(--color-emerald-primary)] text-white hover:bg-[var(--color-emerald-mid)] motion-safe:hover:scale-[1.03] active:scale-[0.97] transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
                 >
                   <span>Apply</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

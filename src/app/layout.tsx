@@ -56,26 +56,35 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://hirehunt.dev',
+    url: 'https://hire-hunt-app.vercel.app',
     siteName: 'HireHunt',
     title: 'HireHunt — Real Jobs from Company Career Pages',
     description:
       'Built for Indian freshers first (0–5 years). Direct company career-page openings, no reposts, no fake salaries.',
+    images: [
+      {
+        url: '/og-image.svg',
+        width: 1200,
+        height: 630,
+        alt: 'HireHunt — Real Jobs from Company Career Pages',
+      },
+    ],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'HireHunt — Real Jobs from Company Career Pages',
     description:
       'Built for Indian freshers first (0–5 years). Direct company career-page openings, no reposts, no fake salaries.',
+    images: ['/og-image.svg'],
   },
-  metadataBase: new URL('https://hirehunt.dev'),
+  metadataBase: new URL('https://hire-hunt-app.vercel.app'),
   alternates: {
-    canonical: 'https://hirehunt.dev',
+    canonical: 'https://hire-hunt-app.vercel.app',
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0B2E29',
+  themeColor: '#071D16',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -98,6 +107,34 @@ export default function RootLayout({
       >
         <AuthProvider>
           <MotionConfig reducedMotion="user">
+            {/* Shared subtle SVG refraction filter for Liquid Glass edges (disabled on mobile & reduced-motion) */}
+            <svg
+              aria-hidden="true"
+              focusable="false"
+              width="0"
+              height="0"
+              className="pointer-events-none fixed opacity-0"
+              style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden' }}
+            >
+              <defs>
+                <filter id="hh-liquid-glass" x="-5%" y="-5%" width="110%" height="110%">
+                  <feTurbulence
+                    type="fractalNoise"
+                    baseFrequency="0.015 0.025"
+                    numOctaves="2"
+                    seed="7"
+                    result="noise"
+                  />
+                  <feDisplacementMap
+                    in="SourceGraphic"
+                    in2="noise"
+                    scale="10"
+                    xChannelSelector="R"
+                    yChannelSelector="G"
+                  />
+                </filter>
+              </defs>
+            </svg>
             <Header />
             <main id="main-content" className="flex-1 w-full">
               {children}
