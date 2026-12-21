@@ -59,20 +59,29 @@ export function IndustryPageClient({
   const [articles, setArticles] = useState<IndustryArticle[]>(initialArticles);
   const [selectedTopic, setSelectedTopic] = useState<'All' | IndustryArticle['topic']>('All');
   const [isRefreshingPulse, setIsRefreshingPulse] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(12);
 
   const [publicJobsResult, setPublicJobsResult] = useState<PublicJobsFetchResult | null>(null);
   const [isSyncingJobs, setIsSyncingJobs] = useState(false);
 
-  const filteredArticles = useMemo(() => {
+  const recentArticles = useMemo(() => {
     const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
     const recent = articles.filter((a) => {
       const ts = new Date(a.publishedAt).getTime();
       return !Number.isNaN(ts) && ts >= thirtyDaysAgo;
     });
-    const pool = recent.length > 0 ? recent : articles.slice(0, 9);
-    if (selectedTopic === 'All') return pool;
-    return pool.filter(a => a.topic === selectedTopic);
-  }, [articles, selectedTopic]);
+    return recent.length > 0 ? recent : articles;
+  }, [articles]);
+  const topicCounts = useMemo(() => {
+    const counts = new Map<string, number>([['All', recentArticles.length]]);
+    for (const a of recentArticles) counts.set(a.topic, (counts.get(a.topic) || 0) + 1);
+    return counts;
+  }, [recentArticles]);
+  const filteredArticles = useMemo(
+    () => selectedTopic === 'All' ? recentArticles : recentArticles.filter(a => a.topic === selectedTopic),
+    [recentArticles, selectedTopic]
+  );
+  const visibleArticles = filteredArticles.slice(0, visibleCount);
 
   const refreshPulse = useCallback(async () => {
     setIsRefreshingPulse(true);
@@ -165,20 +174,20 @@ export function IndustryPageClient({
                     <button
                       key={topic}
                       type="button"
-                      onClick={() => setSelectedTopic(topic)}
+                      onClick={() => { setSelectedTopic(topic); setVisibleCount(12); }}
                       aria-pressed={selectedTopic === topic}
                       className={cn(
                         'filter-pill',
                         selectedTopic === topic && 'filter-pill-active'
                       )}
                     >
-                      {topic}
+                      {topic} ({topicCounts.get(topic) || 0})
                     </button>
                   ))}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {filteredArticles.map((article, idx) => (
+                  {visibleArticles.map((article, idx) => (
                     <motion.a
                       key={article.id}
                       href={article.url}
@@ -229,6 +238,23 @@ export function IndustryPageClient({
                     </motion.a>
                   ))}
                 </div>
+                {filteredArticles.length === 0 && (
+                  <p className="text-body text-[var(--color-ink-secondary)] py-10 text-center">
+                    No {selectedTopic} stories in the last 30 days yet. Try another topic.
+                  </p>
+                )}
+                {filteredArticles.length > 0 && (
+                  <div className="mt-6 flex flex-col items-center gap-3">
+                    <p className="text-caption text-[var(--color-ink-secondary)]">
+                      Showing {visibleArticles.length} of {filteredArticles.length} stories
+                    </p>
+                    {visibleCount < filteredArticles.length && (
+                      <Button variant="secondary" size="sm" onClick={() => setVisibleCount((c) => c + 12)}>
+                        Load more ({filteredArticles.length - visibleCount} remaining)
+                      </Button>
+                    )}
+                  </div>
+                )}
               </TabsContent>
 
               {/* TAB 2: CAREER GROWTH ROADMAPS & SKILL DEMAND */}

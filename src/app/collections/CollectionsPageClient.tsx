@@ -289,7 +289,12 @@ export function CollectionsPageClient({
               >
                 {tab.icon}
                 {tab.label}
-                <span className="tabular-nums text-[12px] font-semibold bg-[var(--color-surface-muted)] text-[var(--color-ink)] px-2 py-0.5 rounded-full">
+                <span className={cn(
+                  'tabular-nums text-[12px] font-semibold px-2 py-0.5 rounded-full',
+                  activeTab === tab.id
+                    ? 'bg-white/20 text-white'
+                    : 'bg-[var(--color-surface-muted)] text-[var(--color-ink)]'
+                )}>
                   {tab.id === 'all' ? initialCollections.length : initialCollections.filter(c => c.type === tab.id).length}
                 </span>
               </button>

@@ -1,8 +1,8 @@
-'use client';
-
 import Link from 'next/link';
 import { ShieldCheck } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
+import { prisma } from '@/lib/db';
+import { getLastIngestionAt } from '@/lib/jobs/real-ingestion';
 
 const FOOTER_SECTIONS = [
   {
@@ -33,7 +33,28 @@ const FOOTER_SECTIONS = [
   },
 ] as const;
 
-export function Footer() {
+async function catalogState(): Promise<{ realJobs: number; lastUpdated: string | null }> {
+  try {
+    const [realJobs, lastUpdated] = await Promise.all([
+      prisma.job.count({ where: { isSample: false, status: 'open' } }),
+      getLastIngestionAt(),
+    ]);
+    return { realJobs, lastUpdated };
+  } catch {
+    return { realJobs: 0, lastUpdated: null };
+  }
+}
+
+export async function Footer() {
+  const state = await catalogState();
+  return <FooterView {...state} />;
+}
+
+export function FooterView({ realJobs, lastUpdated }: { realJobs: number; lastUpdated: string | null }) {
+  const hasRealJobs = realJobs > 0;
+  const updatedLabel = lastUpdated
+    ? new Date(lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+    : null;
   return (
     <footer className="hh-footer-premium relative overflow-hidden bg-[var(--color-emerald-base)] text-white border-t border-[var(--color-dark-border)]">
       {/* Single soft blurred mint orb */}
@@ -49,9 +70,10 @@ export function Footer() {
               <Logo size="md" showText tone="dark" />
             </Link>
             <p className="text-[14px] text-[var(--color-dark-muted)] max-w-sm leading-relaxed mb-4">
-              Built for Indian freshers and early-career tech talent (0–5 years). Explore a curated
-              sample catalog with level-based salary estimates clearly labeled. Real job ingestion
-              is coming soon.
+              Built for Indian freshers and early-career tech talent (0–5 years).{' '}
+              {hasRealJobs
+                ? `${realJobs} real roles from company career pages and job APIs, refreshed daily${updatedLabel ? ` · last updated ${updatedLabel}` : ''}. Estimated salaries are clearly labeled.`
+                : 'Explore a curated sample catalog with level-based salary estimates clearly labeled. Real job ingestion is coming soon.'}
             </p>
             <div className="inline-flex items-start gap-2.5 rounded-[10px] border border-[var(--color-dark-border)] bg-[var(--color-emerald-deep)]/80 px-3.5 py-2.5 max-w-sm">
               <ShieldCheck className="h-4 w-4 text-[var(--color-emerald-mint)] shrink-0 mt-0.5" aria-hidden="true" />
@@ -87,7 +109,7 @@ export function Footer() {
           <p>
             Job sources:{' '}
             <a href="https://www.adzuna.in" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-emerald-mint)]">Jobs by Adzuna</a>
-            {' · '}Company career pages · Jobicy · Himalayas · Jooble. Sample catalog shown until real ingestion runs.
+            {' · '}Company career pages · Jobicy · Himalayas · Jooble.{hasRealJobs ? (updatedLabel ? ` Last updated ${updatedLabel}.` : '') : ' Sample catalog shown until real ingestion runs.'}
           </p>
         </div>
       </div>

@@ -13,6 +13,7 @@ import {
   isJobFulfilled,
 } from '@/lib/jobs/fulfilled';
 import { checkApplyUrlIs404 } from '@/lib/jobs/apply-check';
+import { extractSkills, normalizeLocation, stripHtmlText } from '@/lib/jobs/enrich';
 import type {
   FreshnessTag,
   Job,
@@ -56,13 +57,14 @@ export function mapPrismaJobToDomain(record: PrismaJob): Job {
     title: record.title,
     company: record.company,
     companyType: record.companyType,
-    location: record.location,
+    location: normalizeLocation(record.location),
     workMode: record.workMode,
     experienceLevel: record.experienceLevel,
     specialization: Array.from(
       new Set(record.specialization.map((s) => PRISMA_SPECIALIZATION_TO_DOMAIN[s]))
     ),
-    techStack: Array.from(new Set(record.techStack)),
+    // Existing rows may have empty techStack / raw HTML — enrich at read layer.
+    techStack: Array.from(new Set([...record.techStack, ...extractSkills(record.title, record.description)])),
     postedAt,
     lastSeenAt,
     status,
@@ -72,8 +74,8 @@ export function mapPrismaJobToDomain(record: PrismaJob): Job {
     ghostRiskLevel: record.ghostRiskLevel,
     sourceBoard: record.sourceBoard,
     applyUrl: record.applyUrl,
-    description: record.description,
-    requirements: record.requirements,
+    description: stripHtmlText(record.description),
+    requirements: record.requirements.map((r) => stripHtmlText(r)).filter(Boolean),
     highlights: record.highlights,
     salaryRange:
       record.salaryMin !== null || record.salaryMax !== null

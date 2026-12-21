@@ -22,6 +22,7 @@ import {
   SPECIALIZATION_OPTIONS,
 } from '@/types/job';
 import { filterJobs, sortJobs } from '@/lib/jobs/ingestion';
+import { professionCounts } from '@/lib/jobs/enrich';
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { getExperienceLabel, getSpecializationLabel, getWorkModeLabel, cn } from '@/lib/utils';
 import { JobList, JobListHeader } from '@/components/jobs/JobList';
@@ -118,6 +119,7 @@ export function HomePageClient({
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
+  const [showAllProfessions, setShowAllProfessions] = useState(false);
 
   useEffect(() => {
     setSavedJobIds(readSavedJobIds());
@@ -162,14 +164,12 @@ export function HomePageClient({
   const hasRealJobs = useMemo(() => openJobs.some((j) => !j.isSample), [openJobs]);
   const hasSampleJobs = useMemo(() => openJobs.some((j) => j.isSample), [openJobs]);
   const realJobsCount = useMemo(() => openJobs.filter((j) => !j.isSample).length, [openJobs]);
-  const professionChips = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const job of openJobs) {
-      if (job.category) counts.set(job.category, (counts.get(job.category) || 0) + 1);
-    }
-    return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10)
-      .map(([label, count]) => ({ label, count }));
-  }, [openJobs]);
+  // Counts always sum to openJobs.length; collapsed view folds the tail into Other.
+  const allProfessionChips = useMemo(() => professionCounts(openJobs, Infinity), [openJobs]);
+  const professionChips = useMemo(
+    () => (showAllProfessions ? allProfessionChips : professionCounts(openJobs, 10)),
+    [openJobs, allProfessionChips, showAllProfessions]
+  );
 
   const marqueeItems = useMemo(() => {
     const trust = [
@@ -565,6 +565,16 @@ export function HomePageClient({
                   </button>
                 );
               })}
+              {allProfessionChips.length > 10 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllProfessions((v) => !v)}
+                  aria-expanded={showAllProfessions}
+                  className="hh-glass-chip inline-flex items-center min-h-[34px] px-3 rounded-full text-[13px] font-medium cursor-pointer text-white underline underline-offset-2"
+                >
+                  {showAllProfessions ? 'Show fewer' : `+${allProfessionChips.length - 10} more professions`}
+                </button>
+              )}
             </div>
           )}
         </div>

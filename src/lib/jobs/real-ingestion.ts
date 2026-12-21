@@ -9,6 +9,7 @@
 import { createHash } from 'crypto';
 import { prisma } from '@/lib/db';
 import type { ExperienceLevel, Specialization, WorkMode } from '@/types/job';
+import { extractSkills, inferNewsTopic, normalizeLocation, stripHtmlText } from '@/lib/jobs/enrich';
 
 export type IngestionSourceId = 'adzuna' | 'ats' | 'remote' | 'jooble' | 'news';
 
@@ -35,26 +36,14 @@ export interface NormalizedJob {
   salaryPeriod?: string;
   isRemoteIndia: boolean;
   fingerprint: string;
+  techStack: string[];
 }
 
 type FetchFn = typeof fetch;
 const UA = { 'User-Agent': 'HireHunt/1.0 (+https://hire-hunt-app.vercel.app)' };
 
 // ---------------------------------------------------------------- helpers
-export function stripHtml(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+export const stripHtml = stripHtmlText;
 
 export function fingerprintFor(title: string, company: string, location: string): string {
   const norm = (s: string) =>
@@ -152,15 +141,19 @@ export function dedupeNormalized(jobs: NormalizedJob[]): NormalizedJob[] {
   return [...byFp.values()];
 }
 
-function baseJob(p: Omit<NormalizedJob, 'fingerprint' | 'specialization' | 'experienceLevel' | 'category'> & {
+function baseJob(p: Omit<NormalizedJob, 'fingerprint' | 'specialization' | 'experienceLevel' | 'category' | 'techStack'> & {
   categoryLabel?: string;
 }): NormalizedJob {
+  const location = normalizeLocation(p.location);
   return {
     ...p,
+    location,
+    description: stripHtmlText(p.description),
+    techStack: extractSkills(p.title, p.description),
     category: inferProfession(p.title, p.categoryLabel ?? ''),
     experienceLevel: inferExperience(p.title, p.description),
     specialization: inferSpecialization(p.title, p.description),
-    fingerprint: fingerprintFor(p.title, p.company, p.location),
+    fingerprint: fingerprintFor(p.title, p.company, location),
   };
 }
 
@@ -569,7 +562,7 @@ function jobData(job: NormalizedJob) {
     title: job.title, company: job.company, companyType: 'product' as const,
     location: job.location, workMode: job.workMode, experienceLevel: job.experienceLevel,
     specialization: job.specialization.map((s) => SPEC_TO_PRISMA[s]),
-    techStack: [] as string[], postedAt: job.postedAt, freshnessTag: freshnessTag(job.postedAt),
+    techStack: job.techStack, postedAt: job.postedAt, freshnessTag: freshnessTag(job.postedAt),
     ghostRiskScore: 10, ghostRiskLevel: 'verified' as const,
     sourceBoard: job.sourceBoard, applyUrl: job.applyUrl, description: job.description,
     requirements: [] as string[], highlights: [] as string[],
@@ -683,4 +676,29 @@ export async function getLastIngestionAt(): Promise<string | null> {
     });
     return run?.finishedAt?.toISOString() ?? null;
   } catch { return null; }
+}
+
+export interface DbNewsArticle {
+  id: string; title: string; summary: string; url: string; source: string;
+  topic: 'Career Growth' | 'Interview Prep' | 'Hiring & Market' | 'AI & Tech';
+  author: string; publishedAt: string; tags: string[];
+}
+/** Ingested RSS news (news_items), newest first, topic inferred from text. */
+export async function getDbNewsArticles(limit = 90): Promise<DbNewsArticle[]> {
+  try {
+    const rows = await prisma.newsItem.findMany({
+      orderBy: { publishedAt: 'desc' }, take: limit,
+    });
+    return rows.map((r) => ({
+      id: `news-${r.id}`,
+      title: r.title,
+      summary: r.summary ?? '',
+      url: r.url,
+      source: r.sourceName,
+      topic: inferNewsTopic(`${r.title} ${r.summary ?? ''} ${r.category ?? ''}`),
+      author: r.sourceName,
+      publishedAt: r.publishedAt.toISOString(),
+      tags: r.category ? [r.category] : [],
+    }));
+  } catch { return []; }
 }

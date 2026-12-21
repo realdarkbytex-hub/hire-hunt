@@ -6,6 +6,7 @@ import {
   computeSkillDemand,
 } from '@/lib/jobs/public-apis';
 import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
+import { getDbNewsArticles } from '@/lib/jobs/real-ingestion';
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { IndustryPageClient } from './IndustryPageClient';
 
@@ -24,7 +25,16 @@ export const metadata: Metadata = {
 };
 
 export default async function IndustryPage() {
-  const [articles, allJobs] = await Promise.all([fetchIndustryPulse(), getJobsFromDbOrMock()]);
+  const [pulse, dbNews, allJobs] = await Promise.all([
+    fetchIndustryPulse(), getDbNewsArticles(), getJobsFromDbOrMock(),
+  ]);
+  // Ingested RSS news first (real count), DEV/HN pulse after, deduped by URL.
+  const seenUrls = new Set<string>();
+  const articles = [...dbNews, ...pulse].filter((a) => {
+    if (seenUrls.has(a.url)) return false;
+    seenUrls.add(a.url);
+    return true;
+  });
   // Same open, deduped catalog (and denominator) as home listings and collections.
   const catalogJobs = allJobs.filter((j) => !isJobFulfilled(j));
   const skillDemand = computeSkillDemand(catalogJobs);

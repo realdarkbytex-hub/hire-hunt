@@ -22,6 +22,7 @@ import {
   getSpecializationLabel,
 } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
+import { stripHtmlText } from '@/lib/jobs/enrich';
 
 interface JobDetailDrawerProps {
   job: Job | null;
@@ -162,7 +163,7 @@ export function JobDetailDrawer({
               About the role
             </h3>
             <p className="text-[14px] text-[var(--color-ink)] leading-relaxed whitespace-pre-line">
-              {job.description}
+              {stripHtmlText(job.description)}
             </p>
             {job.isSnippet && (
               <p className="text-[12.5px] text-[var(--color-ink-secondary)] mt-2">Summary only — read the full description on the apply page.</p>

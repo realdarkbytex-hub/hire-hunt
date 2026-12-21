@@ -25,6 +25,7 @@ import {
 } from '@/lib/utils';
 import { JobCard } from '@/components/jobs/JobCard';
 import { Button } from '@/components/ui/Button';
+import { stripHtmlText } from '@/lib/jobs/enrich';
 
 interface JobDetailPageClientProps {
   job: Job;
@@ -209,7 +210,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
                   Role overview
                 </h2>
                 <p className="text-[15px] text-[var(--color-ink)] leading-relaxed max-w-[70ch] whitespace-pre-line">
-                  {job.description}
+                  {stripHtmlText(job.description)}
                 </p>
               </div>
 
@@ -221,7 +222,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
                   <ul className="space-y-2 text-[15px] text-[var(--color-ink)] max-w-[70ch] list-disc pl-5">
                     {job.requirements.map((req, idx) => (
                       <li key={idx} className="leading-relaxed">
-                        {req}
+                        {stripHtmlText(req)}
                       </li>
                     ))}
                   </ul>
