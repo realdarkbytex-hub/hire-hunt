@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { Check, Plus, Sparkles, Target, X } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, Check, Plus, Search, Sparkles, Target, X } from 'lucide-react';
 import type { Job } from '@/types/job';
 import { useUserSkills } from '@/lib/user-skills';
 import { buildSkillRoadmap, computeKeywordFitScore } from '@/lib/ai-fallback';
@@ -119,7 +120,8 @@ export function AiPanel({ jobs, onSelectJob }: { jobs: Job[]; onSelectJob?: (j: 
 
               <div className="mt-6 space-y-3.5 border-t border-[var(--color-border)] pt-5">
                 {roadmap.steps.slice(0, 4).map(s => {
-                  const pct = roadmap.roleCount ? Math.round((s.demand / roadmap.roleCount) * 100) : 0;
+                  const maxDemand = Math.max(...roadmap.steps.slice(0, 4).map(x => x.demand), 1);
+                  const pct = Math.round((s.demand / maxDemand) * 100);
                   return (
                     <div key={s.skill} className="flex items-center gap-3 text-[13px]">
                       <span className="w-28 shrink-0 truncate font-medium text-[var(--color-ink)]">{s.skill}</span>
@@ -151,9 +153,9 @@ export function AiPanel({ jobs, onSelectJob }: { jobs: Job[]; onSelectJob?: (j: 
               )}
             </>
           ) : (
-            <div className="mt-6 flex flex-1 flex-col items-center justify-center rounded-[14px] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-bg)] px-5 py-8 text-center">
-              <FitRing score={0} size={96} />
-              <p className="mt-3 max-w-[280px] text-[13px] leading-relaxed text-[var(--color-ink-secondary)]">
+            <div className="mt-5 flex items-center gap-4 rounded-[14px] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-bg)] px-4 py-3.5">
+              <FitRing score={0} size={56} />
+              <p className="text-[13px] leading-relaxed text-[var(--color-ink-secondary)]">
                 Add 2–3 skills above and every job card will show your fit score, matched skills and what is missing.
               </p>
             </div>
@@ -215,6 +217,23 @@ export function AiPanel({ jobs, onSelectJob }: { jobs: Job[]; onSelectJob?: (j: 
                 <p className={`mt-2.5 text-[12px] font-semibold ${s.have ? 'text-[var(--color-emerald-primary)]' : 'text-[var(--color-ink-secondary)]'}`}>
                   {s.have ? 'You have this' : 'Not started'}
                 </p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {!s.have && (
+                    <button type="button" onClick={() => add(s.skill)} aria-label={`Add ${s.skill} to my skills`}
+                      className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full border border-[var(--color-border-strong)] bg-white px-2.5 text-[12px] font-medium text-[var(--color-emerald-deep)] transition-colors hover:bg-[var(--color-emerald-pale)]/60">
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />Add skill
+                    </button>
+                  )}
+                  <Link href={`/?q=${encodeURIComponent(s.skill)}`} aria-label={`Search jobs asking for ${s.skill}`}
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[var(--color-border-strong)] bg-white px-2.5 text-[12px] font-medium text-[var(--color-emerald-deep)] transition-colors hover:bg-[var(--color-emerald-pale)]/60">
+                    <Search className="h-3.5 w-3.5" aria-hidden="true" />Jobs with {s.skill}
+                  </Link>
+                </div>
+                {i < Math.min(roadmap.steps.length, 4) - 1 && (
+                  <span aria-hidden="true" className="absolute -right-[18px] top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--color-border)] bg-white text-[var(--color-emerald-mid)] lg:flex">
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                )}
               </li>
             ))}
           </ol>

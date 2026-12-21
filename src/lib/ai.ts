@@ -5,6 +5,7 @@ import {
   DEFAULT_CANDIDATE_PROFILE,
   computeKeywordFitScore,
   findMatchingJobsFallback,
+  jobMatchesCity,
   parseAssistantQuery,
   rankJobsFallback,
   summarizeJobFallback,
@@ -386,10 +387,12 @@ export async function askJobAssistantWithAi(
   const cacheKey = `assistant:${normalizedQueryKey}`;
   const cached = getCachedValue(assistantCache, cacheKey);
   if (cached) {
-    const salesQuery = parseAssistantQuery(cleanQuery).profession === 'Sales';
+    const parsedCached = parseAssistantQuery(cleanQuery);
+    const salesQuery = parsedCached.profession === 'Sales';
     const resolvedJobs = cached.jobIds
       .map(id => jobMap.get(id))
-      .filter((job): job is Job => Boolean(job) && !(salesQuery && isEngineeringTitle(job!.title)));
+      .filter((job): job is Job => Boolean(job) && !(salesQuery && isEngineeringTitle(job!.title))
+        && (!parsedCached.city || jobMatchesCity(job!, parsedCached.city)));
     return {
       source: 'ai',
       cached: true,
@@ -444,10 +447,15 @@ export async function askJobAssistantWithAi(
       if (validIds.length === 0) console.error('[ai] assistant fallback: no valid picks: %s', content.slice(0, 300));
       if (validIds.length === 0) return findMatchingJobsFallback(openJobs, cleanQuery, profile, 6);
 
-      const salesQuery = parseAssistantQuery(cleanQuery).profession === 'Sales';
+      const parsedAi = parseAssistantQuery(cleanQuery);
+      const salesQuery = parsedAi.profession === 'Sales';
       const resolvedJobs = validIds
         .map(id => jobMap.get(id))
-        .filter((job): job is Job => Boolean(job) && !(salesQuery && isEngineeringTitle(job!.title)));
+        .filter((job): job is Job => Boolean(job) && !(salesQuery && isEngineeringTitle(job!.title))
+          && (!parsedAi.city || jobMatchesCity(job!, parsedAi.city)));
+      // City hard filter emptied AI picks (prefilter was labelled closest):
+      // return the honest labelled fallback instead of off-city AI picks.
+      if (parsedAi.city && resolvedJobs.length === 0) return findMatchingJobsFallback(openJobs, cleanQuery, profile, 6);
 
       const finalMessage =
         resolvedJobs.length > 0 && typeof parsed.message === 'string' && parsed.message.trim().length > 0

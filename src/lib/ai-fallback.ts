@@ -199,9 +199,53 @@ export interface ParsedAssistantQuery {
   profession: string | null;
   remote: boolean;
   levels: string[];
+  city: string | null;
 }
 
-/** Parse profession / remote / experience intent from a natural query. */
+/** Canonical city -> aliases as they appear in queries / job locations. */
+export const CITY_ALIASES: Record<string, string[]> = {
+  Bengaluru: ['bengaluru', 'bangalore'],
+  Delhi: ['delhi', 'new delhi', 'delhi ncr'],
+  Mumbai: ['mumbai', 'bombay'],
+  Pune: ['pune'],
+  Hyderabad: ['hyderabad'],
+  Chennai: ['chennai', 'madras'],
+  Kolkata: ['kolkata', 'calcutta'],
+  Noida: ['noida', 'greater noida'],
+  Gurugram: ['gurugram', 'gurgaon'],
+  Ahmedabad: ['ahmedabad'],
+  Indore: ['indore'],
+  Jaipur: ['jaipur'],
+  Lucknow: ['lucknow'],
+  Kochi: ['kochi', 'cochin'],
+  Coimbatore: ['coimbatore'],
+  Chandigarh: ['chandigarh'],
+  Bhubaneswar: ['bhubaneswar'],
+  Nagpur: ['nagpur'],
+  Surat: ['surat'],
+  Vadodara: ['vadodara', 'baroda'],
+  'Remote India': ['remote india'],
+};
+
+function cityInText(text: string): string | null {
+  const t = ` ${text.toLowerCase()} `;
+  // Longest alias first so "remote india"/"new delhi" win over substrings.
+  const entries = Object.entries(CITY_ALIASES)
+    .flatMap(([city, aliases]) => aliases.map(a => [city, a] as const))
+    .sort((a, b) => b[1].length - a[1].length);
+  for (const [city, alias] of entries) {
+    if (new RegExp(`\\b${alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(t)) return city;
+  }
+  return null;
+}
+
+/** True when the job location is in the canonical city (aliases included). */
+export function jobMatchesCity(job: Job, city: string): boolean {
+  if (city === 'Remote India') return jobIsRemote(job);
+  return cityInText(job.location || '') === city;
+}
+
+/** Parse profession / remote / experience / city intent from a natural query. */
 export function parseAssistantQuery(query: string): ParsedAssistantQuery {
   const q = ` ${query.toLowerCase()} `;
   let profession: string | null = null;
@@ -211,7 +255,7 @@ export function parseAssistantQuery(query: string): ParsedAssistantQuery {
   const levels = Object.entries(EXPERIENCE_KEYWORDS)
     .filter(([, terms]) => terms.some(term => q.includes(term)))
     .map(([level]) => level);
-  return { profession, remote: /\bremote\b|work from home|\bwfh\b/.test(q), levels };
+  return { profession, remote: /\bremote\b|work from home|\bwfh\b/.test(q), levels, city: cityInText(query) };
 }
 
 function jobMatchesProfession(job: Job, profession: string): boolean {
@@ -251,12 +295,14 @@ export function findMatchingJobsFallback(
   if (tokens.length === 0 || open.length === 0) {
     return { source: 'fallback', cached: false, message: 'No matching jobs found', jobs: [] };
   }
-  const hardFilter = (job: Job, relax: { remote?: boolean; levels?: boolean } = {}) =>
+  const hardFilter = (job: Job, relax: { remote?: boolean; levels?: boolean; city?: boolean } = {}) =>
     (!parsed.profession || jobMatchesProfession(job, parsed.profession)) &&
     (!parsed.remote || relax.remote || jobIsRemote(job)) &&
+    (!parsed.city || relax.city || jobMatchesCity(job, parsed.city)) &&
     (relax.levels || jobMatchesLevels(job, parsed.levels));
 
-  const intentWords = new Set(['remote', 'fresher', 'freshers', 'intern', 'internship', 'internships', 'entry', 'level', 'junior', 'graduate',
+  const intentWords = new Set(['remote', 'fresher', 'freshers', 'intern', 'internship', 'internships', 'entry', 'level', 'junior', 'graduate', 'india',
+    ...(parsed.city ? (CITY_ALIASES[parsed.city] ?? []).flatMap(a => a.split(' ')) : []),
     ...(parsed.profession ? (PROFESSION_TERMS.find(([l]) => l === parsed.profession)?.[1].flatMap(t => t.split(' ')) ?? []) : [])]);
   const extraTokens = tokens.filter(t => !intentWords.has(t));
   const rank = (list: Job[]) => list
@@ -271,29 +317,35 @@ export function findMatchingJobsFallback(
 
   const exact = open.filter(j => hardFilter(j));
   // Without parsed intent, require some token overlap so we never dump random jobs.
-  const exactUsable = (!parsed.profession && !parsed.remote && parsed.levels.length === 0)
+  const exactUsable = (!parsed.profession && !parsed.remote && !parsed.city && parsed.levels.length === 0)
     ? exact.filter(j => tokens.some(t => buildJobSearchCorpus(j).includes(t)))
     : exact;
   if (exactUsable.length > 0) {
     const picked = rank(exactUsable);
-    const label = [parsed.remote ? 'remote' : '', parsed.profession ?? '', parsed.levels.includes('internship') ? 'internship' : parsed.levels.length ? 'fresher' : '']
+    const label = [parsed.remote ? 'remote' : '', parsed.profession ?? '', parsed.levels.includes('internship') ? 'internship' : parsed.levels.length ? 'fresher' : '', parsed.city ? `in ${parsed.city}` : '']
       .filter(Boolean).join(' ');
     return {
       source: 'fallback', cached: false, jobs: picked,
       message: `Found ${exactUsable.length} ${label ? label + ' ' : ''}role${exactUsable.length === 1 ? '' : 's'} in the catalog. Showing top ${picked.length}.`,
     };
   }
-  // No exact match: closest = same profession, relax remote/level, labelled.
-  if (parsed.profession) {
-    const closest = open.filter(j => hardFilter(j, { remote: true, levels: true }));
-    if (closest.length > 0) {
-      const picked = rank(closest);
+  // No exact match: closest = same profession, relax remote/level/city, labelled.
+  if (parsed.profession || parsed.city) {
+    const closest = open.filter(j => hardFilter(j, { remote: true, levels: true, city: true }));
+    // City-only query: closest must still share some token, never random jobs.
+    const usable = parsed.profession ? closest
+      : closest.filter(j => extraTokens.length === 0 || extraTokens.some(t => buildJobSearchCorpus(j).includes(t)));
+    if (usable.length > 0) {
+      const picked = rank(usable);
+      const what = parsed.profession ? `Closest ${parsed.profession} roles` : 'Closest roles';
       return {
         source: 'fallback', cached: false, jobs: picked,
-        message: `No exact match for "${query.trim()}" right now. Closest ${parsed.profession} roles (not exact — check location and experience):`,
+        message: `No exact match for "${query.trim()}" right now. ${what} (not exact — check location and experience):`,
       };
     }
-    return { source: 'fallback', cached: false, jobs: [], message: `No ${parsed.profession} roles in the catalog right now.` };
+    if (parsed.profession) {
+      return { source: 'fallback', cached: false, jobs: [], message: `No ${parsed.profession} roles in the catalog right now.` };
+    }
   }
   return { source: 'fallback', cached: false, jobs: [], message: 'No matching jobs found' };
 }

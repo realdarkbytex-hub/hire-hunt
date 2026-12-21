@@ -207,7 +207,7 @@ export function AiJobAssistant({
   return (
     <div className={`flex flex-col bg-white text-left ${isDrawer
       ? 'h-full rounded-[18px] border border-[var(--color-border)] shadow-[0_18px_40px_rgba(7,29,22,0.16)]'
-      : 'h-full min-h-[560px]'}`}>
+      : 'h-full min-h-[440px]'}`}>
       {/* Header */}
       <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] px-5 py-4">
         <div className="flex min-w-0 items-center gap-3">
@@ -240,7 +240,7 @@ export function AiJobAssistant({
       </div>
 
       {/* Messages */}
-      <div className={`min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 ${isDrawer ? '' : 'max-h-[520px]'}`} aria-live="polite">
+      <div className={`min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 ${isDrawer ? '' : 'max-h-[400px]'}`} aria-live="polite">
         <AnimatePresence initial={false}>
           {turns.map(turn => (
             <motion.div key={turn.id}
@@ -261,6 +261,16 @@ export function AiJobAssistant({
                   <div className="min-w-0 flex-1">
                     {turn.source && <div className="mb-1.5"><SourceBadge source={turn.source} /></div>}
                     <p className="text-[14px] leading-relaxed text-[var(--color-ink)]">{turn.content}</p>
+                    {turn.id === 'welcome-turn' && turns.length === 1 && (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {SAMPLE_PROMPTS.map(prompt => (
+                          <button key={prompt} type="button" onClick={() => void runAssistantQuery(prompt)} disabled={isLoading}
+                            className="inline-flex min-h-[40px] cursor-pointer items-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 text-[12.5px] font-medium text-[var(--color-emerald-deep)] transition-colors hover:bg-[var(--color-emerald-pale)]/60 disabled:opacity-50">
+                            {prompt}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     {turn.jobs && turn.jobs.length > 0 && (
                       <div className="mt-3 space-y-2.5">
                         {turn.jobs.map(job => (

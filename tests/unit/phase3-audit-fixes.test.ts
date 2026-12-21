@@ -51,7 +51,7 @@ describe('assistant hard filters', () => {
     job({ id: 'd1', title: 'React Developer', category: 'Software', workMode: 'remote', experienceLevel: 'fresher', description: 'react sales dashboard' }),
   ];
   it('parses profession/remote/fresher', () => {
-    expect(parseAssistantQuery('remote sales jobs for fresher')).toEqual({ profession: 'Sales', remote: true, levels: ['fresher'] });
+    expect(parseAssistantQuery('remote sales jobs for fresher')).toEqual({ profession: 'Sales', remote: true, levels: ['fresher'], city: null });
   });
   it('returns only remote sales fresher roles', () => {
     const r = findMatchingJobsFallback(jobs, 'remote sales jobs for fresher');
