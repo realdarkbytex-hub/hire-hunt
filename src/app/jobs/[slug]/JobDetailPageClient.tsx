@@ -129,10 +129,12 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
                   {getCompanyInitials(job.company)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--color-primary)] mb-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    Company career page
-                  </div>
+{job.applyUrl && (
+                    <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--color-primary)] mb-1.5">
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      Company career page
+                    </div>
+                  )}
                   <h1 className="font-display text-[24px] sm:text-[28px] font-bold text-[var(--color-ink)] leading-tight">
                     {job.title}
                   </h1>
@@ -273,7 +275,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
             {relatedJobs.length > 0 && (
               <section className="space-y-4">
                 <h2 className="font-display text-[20px] font-semibold text-[var(--color-ink)]">
-                  Similar open roles
+                  Similar roles in catalog
                 </h2>
                 <div className="space-y-3">
                   {relatedJobs.map((rj) => (
@@ -312,9 +314,11 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
                 {isSaved ? 'Saved' : 'Save job'}
               </Button>
 
-              <p className="text-[12px] text-[var(--color-ink-secondary)] text-center pt-1">
-                Opens the official application link in a new tab.
-              </p>
+{job.applyUrl && (
+                <p className="text-[12px] text-[var(--color-ink-secondary)] text-center pt-1">
+                  Opens the official application link in a new tab.
+                </p>
+              )}
             </div>
 
             <div className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-4 flex items-start gap-2.5">
