@@ -40,12 +40,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={cn(
-              'w-full min-h-[44px] bg-[var(--color-surface)] border text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] rounded-[8px] transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-soft)]',
+              'w-full min-h-[44px] bg-[var(--color-surface)] border text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] rounded-[10px] transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--color-emerald-mid)]/40',
               leftIcon ? 'pl-10' : 'pl-3.5',
               rightIcon ? 'pr-10' : 'pr-3.5',
-              'py-2.5 text-[14px]',
+              'py-2.5 text-[16px] sm:text-[14px]',
               error
-                ? 'border-[var(--color-danger)] focus:border-[var(--color-danger)] focus:ring-[var(--color-danger-soft)]'
+                ? 'border-[var(--color-danger)] focus:border-[var(--color-danger)] focus:ring-[var(--color-danger)]/30'
                 : 'border-[var(--color-border-strong)] focus:border-[var(--color-primary)]',
               className
             )}
@@ -105,9 +105,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           id={textareaId}
           className={cn(
-            'w-full bg-[var(--color-surface)] border text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] rounded-[8px] px-3.5 py-2.5 text-[14px] resize-y min-h-[100px] transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-soft)]',
+            'w-full bg-[var(--color-surface)] border text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] rounded-[10px] px-3.5 py-2.5 text-[16px] sm:text-[14px] resize-y min-h-[100px] transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--color-emerald-mid)]/40',
             error
-              ? 'border-[var(--color-danger)] focus:border-[var(--color-danger)] focus:ring-[var(--color-danger-soft)]'
+              ? 'border-[var(--color-danger)] focus:border-[var(--color-danger)] focus:ring-[var(--color-danger)]/30'
               : 'border-[var(--color-border-strong)] focus:border-[var(--color-primary)]',
             className
           )}

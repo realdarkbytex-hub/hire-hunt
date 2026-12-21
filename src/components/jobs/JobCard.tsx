@@ -108,7 +108,7 @@ export function JobCard({
       style={style}
       onClick={handleCardOpen}
       className={cn(
-        'group rounded-[14px] hh-glass-card cursor-pointer',
+        'group rounded-[var(--radius-lg)] hh-glass-card cursor-pointer',
         !fulfilled && 'hh-job-card',
         fulfilled && 'bg-[var(--color-surface-muted)] opacity-85',
         compact ? 'p-4' : 'p-4 sm:p-[18px]',
@@ -203,7 +203,7 @@ export function JobCard({
               className={cn(
                 'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold border',
                 isFresherFriendly
-                  ? 'bg-[var(--color-emerald-mint)]/25 text-[var(--color-emerald-base)] border-[var(--color-emerald-mid)]/35'
+                  ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary-soft-ink)] border-[var(--color-primary-border)]'
                   : 'bg-[var(--color-surface-muted)] text-[var(--color-ink)] border-[var(--color-border)]'
               )}
             >
@@ -211,7 +211,7 @@ export function JobCard({
               {getExperienceLabel(job.experienceLevel)}
             </span>
             {badge && (
-              <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold bg-[var(--color-emerald-primary)] text-white border border-[var(--color-emerald-primary)]">
+              <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] border border-[var(--color-primary-action)]">
                 {tr(badge)}
               </span>
             )}
@@ -294,7 +294,7 @@ export function JobCardSkeleton({ compact = false }: { compact?: boolean }) {
   return (
     <div
       className={cn(
-        'rounded-[14px] hh-glass-card',
+        'rounded-[var(--radius-lg)] hh-glass-card',
         compact ? 'p-4' : 'p-4 sm:p-[18px]'
       )}
       aria-hidden="true"

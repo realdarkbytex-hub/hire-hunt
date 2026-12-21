@@ -14,6 +14,8 @@ interface TrackerPageClientProps {
 }
 
 export function TrackerPageClient({ allJobs }: TrackerPageClientProps) {
+  // Server passes real catalog roles only; quick-select offers open ones.
+  const openJobs = allJobs.filter((j) => !j.isSample && !j.isFulfilled && j.status !== 'filled' && j.status !== 'closed');
   const [activeTab, setActiveTab] = useState<'tracker' | 'matcher'>('tracker');
   const [selectedJobForMatch, setSelectedJobForMatch] = useState<Job | null>(null);
 
@@ -112,10 +114,15 @@ export function TrackerPageClient({ allJobs }: TrackerPageClientProps) {
                     </h2>
                   </div>
                   <p className="text-[14px] text-[var(--color-ink-secondary)] mb-4">
-                    Pick a listing below to pre-fill the job description.
+                    Pick a real listing below to pre-fill the job description. Sample roles are never shown here.
                   </p>
+                  {openJobs.length === 0 && (
+                    <p className="text-[14px] text-[var(--color-ink-secondary)]">
+                      No real catalog roles are available right now — paste a job description above instead.
+                    </p>
+                  )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {allJobs.slice(0, 9).map((job) => (
+                    {openJobs.slice(0, 9).map((job) => (
                       <button
                         key={job.id}
                         type="button"

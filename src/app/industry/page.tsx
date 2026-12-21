@@ -9,20 +9,15 @@ import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
 import { getDbNewsArticles } from '@/lib/jobs/real-ingestion';
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { IndustryPageClient } from './IndustryPageClient';
+import { seoMetadata } from '@/lib/phase5';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Job Industry & Career Growth',
-  description:
-    'Tech industry news, hiring trends, skill demand rankings, career progression roadmaps, and public job API integrations for Indian tech talent.',
-  openGraph: {
-    title: 'HireHunt — Job Industry & Career Growth',
-    description:
-      'Tech industry discussions, career growth roadmaps, and public job API feeds.',
-    type: 'website',
-  },
-};
+export const metadata: Metadata = seoMetadata(
+  'Job Industry & Career Growth',
+  'Tech industry news, hiring trends, skill demand rankings, career progression roadmaps, and public job API integrations for Indian tech talent.',
+  '/industry',
+);
 
 export default async function IndustryPage() {
   const [pulse, dbNews, allJobs] = await Promise.all([

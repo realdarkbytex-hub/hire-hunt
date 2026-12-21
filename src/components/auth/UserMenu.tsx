@@ -26,11 +26,11 @@ export function UserMenu({
         href="/sign-in"
         onClick={onNavigate}
         className={cn(
-          'inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-[40px] px-4 rounded-[8px] text-[14px] font-medium whitespace-nowrap',
+          'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-[8px] text-[14px] font-medium whitespace-nowrap',
           mobile && 'w-full',
           variant === 'dark'
             ? 'bg-[var(--color-emerald-mint)] text-[var(--color-emerald-base)] font-semibold'
-            : 'bg-[var(--color-emerald-primary)] text-white font-semibold'
+            : 'bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] font-semibold'
         )}
       >
         <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -48,7 +48,7 @@ export function UserMenu({
           href="/profile"
           onClick={onNavigate}
           className={cn(
-            'inline-flex items-center gap-2 min-h-[44px] md:min-h-[40px] px-3 rounded-[8px] text-[14px] font-medium transition-colors',
+            'inline-flex items-center gap-2 min-h-[44px] px-3 rounded-[8px] text-[14px] font-medium transition-colors',
             mobile && 'w-full',
             variant === 'dark'
               ? 'text-white bg-white/10 hover:bg-white/16'
@@ -65,7 +65,7 @@ export function UserMenu({
             void signOut({ callbackUrl: '/' });
           }}
           className={cn(
-            'inline-flex items-center gap-2 min-h-[44px] md:min-h-[40px] px-3 rounded-[8px] text-[14px] font-medium transition-colors cursor-pointer',
+            'inline-flex items-center gap-2 min-h-[44px] px-3 rounded-[8px] text-[14px] font-medium transition-colors cursor-pointer',
             mobile && 'w-full',
             variant === 'dark'
               ? 'text-[var(--color-dark-muted)] hover:text-white hover:bg-white/10'
@@ -84,11 +84,11 @@ export function UserMenu({
       href="/sign-in"
       onClick={onNavigate}
       className={cn(
-        'inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-[40px] px-4 rounded-[8px] text-[14px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]',
+        'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-[8px] text-[14px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]',
         mobile && 'w-full',
         variant === 'dark'
           ? 'bg-[var(--color-emerald-mint)] text-[var(--color-emerald-base)] font-semibold hover:bg-[var(--color-emerald-pale)]'
-          : 'bg-[var(--color-emerald-primary)] text-white font-semibold hover:bg-[var(--color-emerald-mid)]'
+          : 'bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] font-semibold hover:bg-[var(--color-primary-action-hover)]'
       )}
     >
       <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />

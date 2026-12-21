@@ -6,8 +6,7 @@ import { Application, ApplicationStatus, Job } from '@/types/job';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { Input } from '@/components/ui/Input';
-import { Textarea } from '@/components/ui/textarea';
+import { Input, Textarea } from '@/components/ui/Input';
 import { cn, localStorageGet, localStorageSet, formatRelativeTime } from '@/lib/utils';
 import {
   Filter,

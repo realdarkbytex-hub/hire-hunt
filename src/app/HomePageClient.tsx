@@ -469,7 +469,7 @@ export function HomePageClient({
 
             <button
               type="submit"
-              className="relative z-10 min-h-[46px] px-6 rounded-[10px] bg-[var(--color-emerald-primary)] hover:bg-[var(--color-emerald-mid)] motion-safe:hover:scale-[1.03] active:scale-[0.97] text-white font-semibold text-[15px] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
+              className="relative z-10 min-h-[46px] px-6 rounded-[10px] bg-[var(--color-primary-action)] hover:bg-[var(--color-primary-action-hover)] motion-safe:hover:scale-[1.03] active:scale-[0.97] text-[var(--color-on-primary-action)] font-semibold text-[15px] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
             >
               {tr('searchJobs')}
             </button>
@@ -501,7 +501,7 @@ export function HomePageClient({
                       });
                     }}
                     className={cn(
-                      'hh-glass-chip inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 min-h-[34px] px-3 rounded-full text-[13px] font-medium cursor-pointer',
+                      'hh-glass-chip inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 min-h-[44px] px-3 rounded-full text-[13px] font-medium cursor-pointer',
                       active ? 'hh-glass-chip-active font-semibold' : 'text-white'
                     )}
                   >
@@ -533,7 +533,7 @@ export function HomePageClient({
                       const next = curr.includes(chip.label) ? curr.filter((v) => v !== chip.label) : [...curr, chip.label];
                       return { ...prev, category: next.length > 0 ? next : undefined };
                     })}
-                    className={cn('hh-glass-chip inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 min-h-[34px] px-3 rounded-full text-[13px] font-medium cursor-pointer', active ? 'hh-glass-chip-active font-semibold' : 'text-white')}
+                    className={cn('hh-glass-chip inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 min-h-[44px] px-3 rounded-full text-[13px] font-medium cursor-pointer', active ? 'hh-glass-chip-active font-semibold' : 'text-white')}
                   >
                     <span>{chip.label}</span>
                     <span className={cn('text-[12px] tabular-nums', active ? 'text-[var(--color-emerald-base)]/80' : 'text-[var(--color-emerald-pale)]')}>{chip.count}</span>
@@ -545,7 +545,7 @@ export function HomePageClient({
                   type="button"
                   onClick={() => setShowAllProfessions((v) => !v)}
                   aria-expanded={showAllProfessions}
-                  className="hh-glass-chip inline-flex shrink-0 whitespace-nowrap items-center min-h-[34px] px-3 rounded-full text-[13px] font-medium cursor-pointer text-white underline underline-offset-2"
+                  className="hh-glass-chip inline-flex shrink-0 whitespace-nowrap items-center min-h-[44px] px-3 rounded-full text-[13px] font-medium cursor-pointer text-white underline underline-offset-2"
                 >
                   {showAllProfessions ? 'Show fewer' : `+${allProfessionChips.length - 10} more professions`}
                 </button>
@@ -571,7 +571,7 @@ export function HomePageClient({
                 <SlidersHorizontal className="h-4 w-4 text-[var(--color-emerald-primary)]" aria-hidden="true" />
                 <span>Filters</span>
                 {activeChips.length > 0 && (
-                  <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--color-emerald-primary)] text-white text-[11px] font-semibold tabular-nums">
+                  <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] text-[11px] font-semibold tabular-nums">
                     {activeChips.length}
                   </span>
                 )}
@@ -582,9 +582,9 @@ export function HomePageClient({
                 onClick={toggleFresherQuick}
                 aria-pressed={isFresherActive}
                 className={cn(
-                  'inline-flex items-center gap-2 min-h-[44px] sm:min-h-[40px] px-3.5 rounded-[10px] border text-[13px] font-semibold transition-colors cursor-pointer',
+                  'inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-[10px] border text-[13px] font-semibold transition-colors cursor-pointer',
                   isFresherActive
-                    ? 'bg-[var(--color-emerald-mint)]/30 border-[var(--color-emerald-mid)] text-[var(--color-emerald-base)]'
+                    ? 'bg-[var(--color-primary-soft)] border-[var(--color-primary)] text-[var(--color-primary-soft-ink)]'
                     : 'bg-[var(--color-surface-glass)] border-[var(--color-border-strong)] text-[var(--color-ink)] hover:border-[var(--color-emerald-mid)]'
                 )}
               >
@@ -597,9 +597,9 @@ export function HomePageClient({
                 onClick={() => setSavedOnly((s) => !s)}
                 aria-pressed={savedOnly}
                 className={cn(
-                  'inline-flex items-center gap-2 min-h-[44px] sm:min-h-[40px] px-3.5 rounded-[10px] border text-[13px] font-medium transition-colors cursor-pointer',
+                  'inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-[10px] border text-[13px] font-medium transition-colors cursor-pointer',
                   savedOnly
-                    ? 'bg-[var(--color-emerald-pale)] border-[var(--color-emerald-primary)] text-[var(--color-emerald-base)]'
+                    ? 'bg-[var(--color-primary-soft)] border-[var(--color-primary)] text-[var(--color-primary-soft-ink)]'
                     : 'bg-[var(--color-surface-glass)] border-[var(--color-border-strong)] text-[var(--color-ink)] hover:border-[var(--color-emerald-mid)]'
                 )}
               >
@@ -616,9 +616,9 @@ export function HomePageClient({
                     aria-pressed={jobType === t}
                     onClick={() => handleJobTypeChange(t)}
                     className={cn(
-                      'min-h-[34px] px-3 rounded-[7px] text-[12px] font-semibold transition-colors cursor-pointer',
+                      'min-h-[44px] px-3 rounded-[8px] text-[12px] font-semibold transition-colors cursor-pointer',
                       jobType === t
-                        ? 'bg-[var(--color-emerald-primary)] text-white'
+                        ? 'bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)]'
                         : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
                     )}
                   >
@@ -636,7 +636,7 @@ export function HomePageClient({
           {syncNotice && (
             <div role="status" className="mb-4 rounded-[10px] border border-[var(--color-primary-border)] bg-[var(--color-emerald-pale)] px-4 py-2.5 text-[13px] font-medium text-[var(--color-emerald-base)] flex items-center justify-between gap-3 animate-fade-in">
               <span>{syncNotice}</span>
-              <button type="button" onClick={() => setSyncNotice(null)} aria-label="Dismiss notice" className="p-1 hover:opacity-75 cursor-pointer">
+              <button type="button" onClick={() => setSyncNotice(null)} aria-label="Dismiss notice" className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -my-2 -mr-2 hover:opacity-75 cursor-pointer">
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
@@ -660,13 +660,13 @@ export function HomePageClient({
                   key={chip.key}
                   type="button"
                   onClick={chip.onRemove}
-                  className="inline-flex items-center gap-1.5 min-h-[32px] pl-3 pr-2 rounded-full bg-[var(--color-emerald-pale)] border border-[var(--color-primary-border)] text-[12px] font-semibold text-[var(--color-emerald-base)] hover:bg-[var(--color-emerald-mint)] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] pl-3 pr-2 rounded-full bg-[var(--color-emerald-pale)] border border-[var(--color-primary-border)] text-[12px] font-semibold text-[var(--color-emerald-base)] hover:bg-[var(--color-emerald-mint)] transition-colors cursor-pointer"
                 >
                   <span>{chip.label}</span>
                   <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </button>
               ))}
-              <button type="button" onClick={clearAllFilters} className="text-[12px] font-semibold text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] underline px-1.5 py-1 cursor-pointer">
+              <button type="button" onClick={clearAllFilters} className="inline-flex items-center min-h-[44px] text-[12px] font-semibold text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] underline px-2 cursor-pointer">
                 Clear all
               </button>
             </div>

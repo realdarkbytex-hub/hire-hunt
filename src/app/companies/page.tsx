@@ -16,12 +16,12 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
     <PageShell title="Companies hiring" sub={`${companies.length} companies with open roles right now. Salary ranges use disclosed salaries only.`}>
       <form action="/companies" className="mb-6 flex gap-2 max-w-md">
         <input name="q" defaultValue={q} placeholder="Search company…" aria-label="Search company"
-          className="min-h-[44px] flex-1 rounded-[10px] border border-[var(--color-border-strong)] bg-white px-3 text-sm" />
-        <button className="min-h-[44px] px-4 rounded-[10px] bg-[var(--color-primary)] text-white font-semibold text-sm">Search</button>
+          className="min-h-[44px] flex-1 rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-ink)] px-3 text-sm" />
+        <button className="min-h-[44px] px-4 rounded-[10px] bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] font-semibold text-sm">Search</button>
       </form>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {companies.slice(0, 120).map((c) => (
-          <li key={c.slug} className="rounded-[14px] border border-[var(--color-border)] bg-white p-4 shadow-sm">
+          <li key={c.slug} className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm">
             <Link href={`/companies/${c.slug}`} className="font-display font-bold text-[var(--color-ink)] hover:text-[var(--color-primary)]">{c.name}</Link>
             <p className="text-[13px] text-[var(--color-ink-secondary)] mt-1">
               {c.jobs.length} open role{c.jobs.length === 1 ? '' : 's'} · {c.locations.slice(0, 3).join(', ')}

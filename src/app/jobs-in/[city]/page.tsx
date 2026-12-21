@@ -16,10 +16,15 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ city: string }> }): Promise<Metadata> {
   const { city: slug } = await params;
   const { city, jobs } = await load(slug);
-  if (!city) return { title: 'Jobs by city' };
-  return seoMetadata(`Jobs in ${city} for Freshers`,
-    `${jobs.length} open roles in ${city} across every profession, fresher first, direct apply links, refreshed daily.`,
-    `/jobs-in/${slug}`);
+  if (!city) return { title: 'Jobs by city', robots: { index: false, follow: true } };
+  const realCount = jobs.filter((j) => !j.isSample).length;
+  return {
+    ...seoMetadata(`Jobs in ${city} for Freshers`,
+      `${realCount} open roles in ${city} across every profession, fresher first, direct apply links, refreshed daily.`,
+      `/jobs-in/${citySlug(city)}`),
+    // Thin/sample-only city pages: reachable, not indexable (sitemap needs 5+ real).
+    ...(realCount < 5 ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 export default async function CityJobsPage({ params }: { params: Promise<{ city: string }> }) {
   const { city: slug } = await params;

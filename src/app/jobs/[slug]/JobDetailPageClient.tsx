@@ -69,13 +69,13 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
   };
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] pb-24 lg:pb-12">
+    <div className="min-h-screen bg-[var(--color-bg)] pb-36 md:pb-24 lg:pb-12">
       {/* Sub-navigation bar */}
       <div className="bg-[var(--color-surface)] border-b border-[var(--color-border)]">
         <div className="container-hh py-3 flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 min-h-[40px] text-[14px] font-medium text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] text-[14px] font-medium text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] transition-colors"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to all jobs
@@ -83,7 +83,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-[8px] text-[13px] font-medium text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-[10px] text-[13px] font-medium text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] cursor-pointer transition-colors"
           >
             <Share2 className="h-4 w-4" aria-hidden="true" />
             {copied ? 'Link copied' : 'Share'}
@@ -96,10 +96,10 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
           {/* Main Job Content */}
           <article className="space-y-6 min-w-0">
             {/* Header Card */}
-            <div className="rounded-[14px] hh-glass-card p-5 sm:p-7">
+            <div className="rounded-[var(--radius-lg)] hh-glass-card p-5 sm:p-7">
               <div className="flex items-start gap-4">
                 <div
-                  className="w-14 h-14 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] flex items-center justify-center font-display font-bold text-[18px] text-[var(--color-dark)] shrink-0"
+                  className="w-14 h-14 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] flex items-center justify-center font-display font-bold text-[18px] text-[var(--color-ink)] shrink-0"
                   aria-hidden="true"
                 >
                   {getCompanyInitials(job.company)}
@@ -142,7 +142,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
                   <p
                     className={cn(
                       'inline-flex items-center gap-1 text-[14px] font-semibold',
-                      isFresher ? 'text-[var(--color-accent-ink)]' : 'text-[var(--color-ink)]'
+                      isFresher ? 'text-[var(--color-primary)]' : 'text-[var(--color-ink)]'
                     )}
                   >
                     <Briefcase className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -179,7 +179,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
             </div>
 
             {/* Description */}
-            <section className="rounded-[14px] hh-glass-card p-5 sm:p-7 space-y-6">
+            <section className="rounded-[var(--radius-lg)] hh-glass-card p-5 sm:p-7 space-y-6">
               <div>
                 <h2 className="font-display text-[18px] font-semibold text-[var(--color-ink)] mb-3">
                   Role overview
@@ -264,19 +264,19 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
 
           {/* Sticky Right Sidebar Actions */}
           <aside className="hidden lg:block sticky top-20 space-y-4">
-            <div className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 space-y-3">
+            <div className="rounded-[var(--radius-lg)] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 space-y-3">
               {job.applyUrl ? (
                 <a
                   href={job.applyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[8px] bg-[var(--color-emerald-primary)] hover:bg-[var(--color-emerald-mid)] text-white font-semibold text-[15px] transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[10px] bg-[var(--color-primary-action)] hover:bg-[var(--color-primary-action-hover)] text-[var(--color-on-primary-action)] font-semibold text-[15px] transition-colors"
                 >
                   <span>Apply on company site</span>
                   <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </a>
               ) : (
-                <div className="w-full inline-flex items-center justify-center min-h-[46px] px-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] font-medium text-[14px]">
+                <div className="w-full inline-flex items-center justify-center min-h-[46px] px-4 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] font-medium text-[14px]">
                   Apply link not available
                 </div>
               )}
@@ -297,7 +297,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
               )}
             </div>
 
-            <div className="rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)] p-4 flex items-start gap-2.5">
+            <div className="rounded-[var(--radius-lg)] bg-[var(--color-surface)] border border-[var(--color-border)] p-4 flex items-start gap-2.5">
               <ShieldCheck className="h-4 w-4 text-[var(--color-primary)] shrink-0 mt-0.5" aria-hidden="true" />
               <p className="text-[12px] text-[var(--color-ink-secondary)] leading-relaxed">
                 HireHunt never charges money for a job. Never pay anyone for an offer letter or interview.
@@ -308,14 +308,14 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
       </div>
 
       {/* Mobile Sticky Bottom Apply Bar */}
-      <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-[var(--color-surface)] border-t border-[var(--color-border)] p-3 flex items-center gap-2.5 shadow-[0_-4px_12px_rgba(20,32,29,0.06)]">
+      <div className="lg:hidden fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-0 z-30 bg-[var(--color-surface)] border-t border-[var(--color-border)] p-3 flex items-center gap-2.5 shadow-[0_-4px_12px_rgba(20,32,29,0.06)]">
         <button
           type="button"
           onClick={toggleSave}
           aria-label={isSaved ? 'Remove from saved jobs' : 'Save job'}
           aria-pressed={isSaved}
           className={cn(
-            'inline-flex items-center justify-center w-12 h-12 rounded-[8px] border shrink-0 cursor-pointer transition-colors',
+            'inline-flex items-center justify-center w-12 h-12 rounded-[10px] border shrink-0 cursor-pointer transition-colors',
             isSaved
               ? 'bg-[var(--color-primary-soft)] border-[var(--color-primary)] text-[var(--color-primary)]'
               : 'bg-[var(--color-surface)] border-[var(--color-border-strong)] text-[var(--color-ink-secondary)]'
@@ -328,13 +328,13 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
             href={job.applyUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-[8px] bg-[var(--color-emerald-primary)] hover:bg-[var(--color-emerald-mid)] text-white font-semibold text-[15px]"
+            className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-[10px] bg-[var(--color-primary-action)] hover:bg-[var(--color-primary-action-hover)] text-[var(--color-on-primary-action)] font-semibold text-[15px]"
           >
             <span>Apply on company site</span>
             <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
           </a>
         ) : (
-          <span className="flex-1 inline-flex items-center justify-center min-h-[48px] px-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] font-medium text-[14px]">
+          <span className="flex-1 inline-flex items-center justify-center min-h-[48px] px-4 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] font-medium text-[14px]">
             Apply link not available
           </span>
         )}

@@ -12,11 +12,15 @@ export const PREFS_INIT_SCRIPT = `(function(){try{var th=localStorage.getItem('$
 export function AppPrefsProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light');
   const [lang, setLang] = useState<Lang>('en');
+  // Until storage is read, state holds SSR defaults. Applying them would
+  // overwrite the pre-paint script's dark theme for a frame (flash).
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const sync = () => {
       setTheme(resolveTheme(localStorage.getItem(THEME_KEY), matchMedia('(prefers-color-scheme: dark)').matches));
       setLang(resolveLang(localStorage.getItem(LANG_KEY)));
+      setReady(true);
     };
     sync();
     const mq = matchMedia('(prefers-color-scheme: dark)');
@@ -25,16 +29,18 @@ export function AppPrefsProvider({ children }: { children: React.ReactNode }) {
     return () => mq.removeEventListener('change', onOs);
   }, []);
 
-  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
-  useEffect(() => { document.documentElement.lang = lang === 'hi' ? 'hi' : 'en-IN'; }, [lang]);
+  useEffect(() => { if (ready) document.documentElement.dataset.theme = theme; }, [theme, ready]);
+  useEffect(() => { if (ready) document.documentElement.lang = lang === 'hi' ? 'hi' : 'en-IN'; }, [lang, ready]);
 
   const toggleTheme = useCallback(() => setTheme((cur) => {
-    const next = cur === 'dark' ? 'light' : 'dark';
+    const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : document.documentElement.dataset.theme === 'light' ? 'light' : cur;
+    const next = current === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem(THEME_KEY, next); } catch { /* ignore */ }
     return next;
   }), []);
   const toggleLang = useCallback(() => setLang((cur) => {
-    const next = cur === 'hi' ? 'en' : 'hi';
+    const current = document.documentElement.lang === 'hi' ? 'hi' : document.documentElement.lang ? 'en' : cur;
+    const next = current === 'hi' ? 'en' : 'hi';
     try { localStorage.setItem(LANG_KEY, next); } catch { /* ignore */ }
     return next;
   }), []);

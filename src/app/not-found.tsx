@@ -23,7 +23,7 @@ export default function NotFound() {
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-[8px] bg-[var(--color-emerald-primary)] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-emerald-mid)]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-[var(--color-primary-action)] px-5 text-[14px] font-semibold text-[var(--color-on-primary-action)] transition-colors hover:bg-[var(--color-primary-action-hover)]"
           >
             Browse roles
           </Link>

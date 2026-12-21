@@ -283,6 +283,8 @@ model SavedSearch {
   category  String?
   company   String?
   location  String?
+  // Alert level: 'all' | 'internship' | 'fresher' | 'junior' (null = any).
+  level     String?
   jobSlug   String?
   createdAt DateTime @default(now())
 

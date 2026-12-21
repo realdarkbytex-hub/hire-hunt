@@ -16,6 +16,7 @@ import {
   type CandidateProfile,
 } from '@/lib/ai-fallback';
 import { isEngineeringTitle } from '@/lib/jobs/enrich';
+import { formatSalary } from '@/lib/jobs/salary';
 
 if (typeof window !== 'undefined') {
   throw new Error('src/lib/ai.ts must only be imported in server-side code.');
@@ -147,7 +148,8 @@ function compactJobForPrompt(job: Job) {
     experienceLevel: job.experienceLevel,
     techStack: job.techStack.slice(0, 6),
     category: job.category,
-    salary: job.salaryRange ? `${job.salaryRange.min ?? ''}-${job.salaryRange.max ?? ''} ${job.salaryRange.currency ?? 'INR'}${job.salaryRange.predicted ? ' (estimated)' : ''}` : 'not disclosed',
+    // Shared formatter so the model sees period + currency + estimate label.
+    salary: formatSalary(job).label,
     skills: job.techStack.slice(0, 6),
     snippet: (job.description || '').replace(/\s+/g, ' ').slice(0, 120),
   };

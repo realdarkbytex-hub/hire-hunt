@@ -3,6 +3,7 @@ import { computeCatalogMetrics, type IngestionSource } from '@/lib/jobs/ingestio
 import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { PipelinePageClient } from './PipelinePageClient';
+import { stripJobText } from '@/lib/jobs/trim';
 
 export const dynamic = 'force-dynamic';
 
@@ -63,7 +64,7 @@ export default async function PipelinePage() {
       initialStages={stages}
       initialMetrics={metrics}
       sources={sources}
-      allJobs={openJobs}
+      allJobs={stripJobText(openJobs)}
     />
   );
 }

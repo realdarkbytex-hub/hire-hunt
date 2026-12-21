@@ -90,7 +90,7 @@ function CheckboxList({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={searchPlaceholder}
-            className="w-full min-h-[38px] rounded-[8px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] pl-8 pr-3 py-1.5 text-[13px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-soft)]"
+            className="w-full min-h-[44px] rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] pl-8 pr-3 py-1.5 text-[13px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-emerald-mid)]/40"
           />
         </div>
       )}
@@ -100,13 +100,13 @@ function CheckboxList({
           return (
             <label
               key={option.value}
-              className="flex items-center gap-2.5 min-h-[38px] px-2 rounded-[8px] cursor-pointer hover:bg-[var(--color-bg)] transition-colors select-none"
+              className="flex items-center gap-2.5 min-h-[44px] px-2 rounded-[10px] cursor-pointer hover:bg-[var(--color-bg)] transition-colors select-none"
             >
               <input
                 type="checkbox"
                 checked={checked}
                 onChange={() => onToggle(option.value)}
-                className="h-4 w-4 rounded border-[var(--color-border-strong)] accent-[#174D38] cursor-pointer shrink-0"
+                className="h-4 w-4 rounded border-[var(--color-border-strong)] accent-[var(--color-primary)] cursor-pointer shrink-0"
               />
               <span
                 className={cn(
@@ -234,7 +234,7 @@ export function FilterPanel({
         className={cn(
           'w-full flex items-center justify-between gap-2 min-h-[44px] px-3.5 py-2.5 rounded-[10px] border text-[13px] font-semibold transition-colors cursor-pointer',
           isFresherFriendly
-            ? 'bg-[var(--color-emerald-pale)] border-[var(--color-emerald-mid)] text-[var(--color-emerald-base)]'
+            ? 'bg-[var(--color-primary-soft)] border-[var(--color-primary)] text-[var(--color-primary-soft-ink)]'
             : 'bg-[var(--color-bg)] border-[var(--color-border-strong)] text-[var(--color-ink)] hover:border-[var(--color-emerald-mid)]'
         )}
       >
@@ -299,27 +299,27 @@ export function FilterPanel({
         onToggle={() => toggleSection('posted')}
       >
         <div className="space-y-1">
-          <label className="flex items-center gap-2.5 min-h-[38px] px-2 rounded-[8px] cursor-pointer hover:bg-[var(--color-bg)]">
+          <label className="flex items-center gap-2.5 min-h-[44px] px-2 rounded-[10px] cursor-pointer hover:bg-[var(--color-bg)]">
             <input
               type="radio"
               name={`posted-${mode}`}
               checked={!filters.postedWithin}
               onChange={() => onFiltersChange({ ...filters, postedWithin: undefined })}
-              className="h-4 w-4 accent-[#174D38] cursor-pointer"
+              className="h-4 w-4 accent-[var(--color-primary)] cursor-pointer"
             />
             <span className="text-[13px] text-[var(--color-ink)]">Any time</span>
           </label>
           {FRESHNESS_OPTIONS.map((opt) => (
             <label
               key={opt.value}
-              className="flex items-center gap-2.5 min-h-[38px] px-2 rounded-[8px] cursor-pointer hover:bg-[var(--color-bg)]"
+              className="flex items-center gap-2.5 min-h-[44px] px-2 rounded-[10px] cursor-pointer hover:bg-[var(--color-bg)]"
             >
               <input
                 type="radio"
                 name={`posted-${mode}`}
                 checked={filters.postedWithin === opt.value}
                 onChange={() => onFiltersChange({ ...filters, postedWithin: opt.value })}
-                className="h-4 w-4 accent-[#174D38] cursor-pointer"
+                className="h-4 w-4 accent-[var(--color-primary)] cursor-pointer"
               />
               <span className="text-[13px] text-[var(--color-ink)]">{opt.label}</span>
             </label>
@@ -420,7 +420,7 @@ export function FilterPanel({
             Filters
           </h2>
           {activeCount > 0 && (
-            <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--color-primary)] text-white text-[11px] font-semibold tabular-nums">
+            <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] text-[11px] font-semibold tabular-nums">
               {activeCount}
             </span>
           )}

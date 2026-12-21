@@ -33,9 +33,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       primary:
-        'bg-[var(--color-emerald-primary)] text-white hover:bg-[var(--color-emerald-mid)]',
+        'bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] hover:bg-[var(--color-primary-action-hover)]',
       secondary:
-        'bg-[var(--color-surface-glass)] text-[var(--color-ink)] border border-[var(--color-border-strong)] hover:border-[var(--color-emerald-mid)] hover:bg-[var(--color-emerald-pale)]',
+        'bg-[var(--color-surface-glass)] text-[var(--color-ink)] border border-[var(--color-border-strong)] hover:border-[var(--color-emerald-mid)] hover:bg-[var(--color-primary-soft)]',
       ghost:
         'bg-transparent text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]',
       outline:
@@ -43,7 +43,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizes = {
-      sm: 'min-h-[38px] px-3.5 py-2 text-[13px]',
+      sm: 'min-h-[44px] px-3.5 py-2 text-[13px]',
       md: 'min-h-[44px] px-4 py-2.5 text-[14px]',
       lg: 'min-h-[48px] px-6 py-3 text-[15px]',
       icon: 'min-h-[44px] min-w-[44px] p-2 rounded-[10px]',

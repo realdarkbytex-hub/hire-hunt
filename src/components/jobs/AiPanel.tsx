@@ -78,7 +78,7 @@ export function AiPanel({ jobs, onSelectJob }: { jobs: Job[]; onSelectJob?: (j: 
           <div className="mt-2 flex flex-wrap gap-2">
             {skills.map(s => (
               <button key={s} type="button" onClick={() => save(skills.filter(x => x !== s))} aria-label={`Remove ${s}`}
-                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-emerald-pale)]/60 px-3 text-[13px] font-medium text-[var(--color-emerald-deep)] transition-colors hover:bg-[var(--color-emerald-pale)]">
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-emerald-pale)]/60 px-3 text-[13px] font-medium text-[var(--color-emerald-deep)] transition-colors hover:bg-[var(--color-emerald-pale)]">
                 {s}<X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             ))}
@@ -90,9 +90,9 @@ export function AiPanel({ jobs, onSelectJob }: { jobs: Job[]; onSelectJob?: (j: 
             <input value={input} onChange={e => setInput(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && submit()}
               placeholder="Add skill…" aria-label="Add your skills"
-              className="min-h-[44px] min-w-0 flex-1 rounded-[12px] border border-[var(--color-border-strong)] bg-white px-3.5 text-[14px] placeholder:text-[var(--color-ink-secondary)]/70 focus:outline-none focus:ring-2 focus:ring-[var(--color-emerald-mid)]" />
+              className="min-h-[44px] min-w-0 flex-1 rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-ink)] px-3.5 text-[14px] placeholder:text-[var(--color-ink-secondary)]/70 focus:outline-none focus:ring-2 focus:ring-[var(--color-emerald-mid)]" />
             <button type="button" onClick={submit} aria-label="Add skills"
-              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[12px] bg-[var(--color-emerald-primary)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-emerald-mid)]">
+              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[10px] bg-[var(--color-primary-action)] px-4 text-[14px] font-semibold text-[var(--color-on-primary-action)] transition-colors hover:bg-[var(--color-primary-action-hover)]">
               <Plus className="h-4 w-4" aria-hidden="true" /><span className="ml-1 hidden sm:inline">Add</span>
             </button>
           </div>
@@ -144,7 +144,7 @@ export function AiPanel({ jobs, onSelectJob }: { jobs: Job[]; onSelectJob?: (j: 
                   <div className="mt-2.5 flex flex-wrap gap-2">
                     {missing.map(s => (
                       <button key={s.skill} type="button" onClick={() => add(s.skill)} aria-label={`Add ${s.skill} to my skills`}
-                        className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full border border-[var(--color-border-strong)] bg-white px-3 text-[13px] font-medium text-[var(--color-emerald-deep)] transition-colors hover:bg-[var(--color-emerald-pale)]/60">
+                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 text-[13px] font-medium text-[var(--color-ink)] transition-colors hover:bg-[var(--color-emerald-pale)]/60">
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />{s.skill}
                       </button>
                     ))}
@@ -204,7 +204,7 @@ export function AiPanel({ jobs, onSelectJob }: { jobs: Job[]; onSelectJob?: (j: 
                   : 'border-[var(--color-border)] bg-white'}`}>
                 <div className="flex items-center gap-2.5">
                   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${s.have
-                    ? 'bg-[var(--color-emerald-primary)] text-white'
+                    ? 'bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)]'
                     : 'border border-[var(--color-border-strong)] text-[var(--color-emerald-deep)]'}`}>
                     {s.have ? <Check className="h-4 w-4" aria-hidden="true" /> : i + 1}
                   </span>
@@ -220,12 +220,12 @@ export function AiPanel({ jobs, onSelectJob }: { jobs: Job[]; onSelectJob?: (j: 
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {!s.have && (
                     <button type="button" onClick={() => add(s.skill)} aria-label={`Add ${s.skill} to my skills`}
-                      className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full border border-[var(--color-border-strong)] bg-white px-2.5 text-[12px] font-medium text-[var(--color-emerald-deep)] transition-colors hover:bg-[var(--color-emerald-pale)]/60">
+                      className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2.5 text-[12px] font-medium text-[var(--color-ink)] transition-colors hover:bg-[var(--color-emerald-pale)]/60">
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />Add skill
                     </button>
                   )}
                   <Link href={`/?q=${encodeURIComponent(s.skill)}`} aria-label={`Search jobs asking for ${s.skill}`}
-                    className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[var(--color-border-strong)] bg-white px-2.5 text-[12px] font-medium text-[var(--color-emerald-deep)] transition-colors hover:bg-[var(--color-emerald-pale)]/60">
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2.5 text-[12px] font-medium text-[var(--color-ink)] transition-colors hover:bg-[var(--color-emerald-pale)]/60">
                     <Search className="h-3.5 w-3.5" aria-hidden="true" />Jobs with {s.skill}
                   </Link>
                 </div>

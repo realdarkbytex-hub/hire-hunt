@@ -86,7 +86,7 @@ export function JobFulfilled({
         <div className="container-hh py-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 min-h-[40px] text-[14px] font-medium text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]"
+            className="inline-flex items-center gap-2 min-h-[44px] text-[14px] font-medium text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to all jobs
@@ -133,7 +133,7 @@ export function JobFulfilled({
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-[8px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-[14px] font-semibold transition-colors"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-[8px] bg-[var(--color-primary-action)] hover:bg-[var(--color-primary-action-hover)] text-[var(--color-on-primary-action)] text-[14px] font-semibold transition-colors"
             >
               Browse all roles in catalog
             </Link>

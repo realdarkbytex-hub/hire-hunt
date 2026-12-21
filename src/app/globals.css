@@ -24,6 +24,13 @@
 
   --color-primary: #174D38;
   --color-primary-hover: #2E7D5B;
+  /* Single primary-action role (buttons/CTAs). Dark flips this one token
+     set instead of mint/deep/mid competing on the same screen. */
+  --color-primary-action: #174D38;
+  --color-primary-action-hover: #1E5B40;
+  --color-on-primary-action: #FFFFFF;
+  --color-on-mint: #071D16;
+  --color-primary-soft-ink: #174D38; /* text on primary-soft */
   --color-primary-soft: #D6F7E8;
   --color-primary-border: rgba(23, 77, 56, 0.22);
 
@@ -40,8 +47,8 @@
   --color-ink: #071D16;
   --color-heading: #0E3B2E;
   --color-ink-secondary: #4A6357;
-  --color-border: rgba(23, 77, 56, 0.16);
-  --color-border-strong: rgba(23, 77, 56, 0.28);
+  --color-border: rgba(23, 77, 56, 0.22);
+  --color-border-strong: rgba(23, 77, 56, 0.45);
 
   --color-danger: #9B2C2C;
   --color-danger-soft: #FDF2F2;
@@ -132,6 +139,13 @@
     outline-offset: 2px;
   }
 
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary); }
+
+  /* iOS Safari zooms into any focused field under 16px. */
+  @media (max-width: 767px) {
+    input, textarea, select { font-size: 16px !important; }
+  }
+
   ::selection {
     background-color: var(--color-emerald-pale);
     color: var(--color-emerald-base);
@@ -148,6 +162,7 @@
   }
 }
 
+@layer components {
 .container-hh {
   margin-left: auto;
   margin-right: auto;
@@ -359,9 +374,11 @@
   border-radius: 999px; padding: 2px 9px;
 }
 .hh-apply-cta {
-  background: linear-gradient(135deg, var(--color-emerald-mid), var(--color-emerald-primary) 60%, var(--color-emerald-deep));
+  background-color: var(--color-primary-action);
+  color: var(--color-on-primary-action);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 20px -8px rgba(23,77,56,0.65);
 }
+.hh-apply-cta:hover { background-color: var(--color-primary-action-hover); }
 .hh-apply-arrow { transition: transform var(--duration-fast) var(--ease-out); }
 .hh-skill-chip { transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
@@ -488,8 +505,8 @@
 .btn:active:not(:disabled) { transform: scale(0.97); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-.btn-primary { background-color: var(--color-emerald-primary); color: #FFFFFF; padding: 0.625rem 1.25rem; font-size: 0.875rem; }
-.btn-primary:hover:not(:disabled) { background-color: var(--color-emerald-mid); }
+.btn-primary { background-color: var(--color-primary-action); color: var(--color-on-primary-action); padding: 0.625rem 1.25rem; font-size: 0.875rem; }
+.btn-primary:hover:not(:disabled) { background-color: var(--color-primary-action-hover); }
 .btn-secondary { background-color: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-border-strong); padding: 0.625rem 1.25rem; font-size: 0.875rem; }
 .btn-secondary:hover:not(:disabled) { border-color: var(--color-emerald-mid); background-color: var(--color-emerald-pale); color: var(--color-emerald-base); }
 .btn-outline { border: 1px solid var(--color-border-strong); color: var(--color-ink); background-color: var(--color-surface); padding: 0.625rem 1.25rem; font-size: 0.875rem; }
@@ -509,7 +526,7 @@
   transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
 .input::placeholder { color: var(--color-ink-secondary); }
-.input:focus { outline: none; border-color: var(--color-emerald-mid); box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.24); }
+.input:focus { outline: none; border-color: var(--color-emerald-mid); box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.38); }
 
 .filter-pill {
   display: inline-flex;
@@ -517,7 +534,7 @@
   white-space: nowrap;
   align-items: center;
   gap: 0.375rem;
-  min-height: 36px;
+  min-height: 44px;
   border-radius: var(--radius-full);
   padding: 0.375rem 0.875rem;
   font-size: 0.8125rem;
@@ -529,7 +546,7 @@
   transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
 .filter-pill:hover { border-color: var(--color-emerald-mid); color: var(--color-emerald-primary); }
-.filter-pill-active { background-color: var(--color-emerald-primary); border-color: var(--color-emerald-primary); color: #FFFFFF !important; }
+.filter-pill-active { background-color: var(--color-primary-action); border-color: var(--color-primary-action); color: var(--color-on-primary-action) !important; }
 .filter-pill-active > * { color: inherit; }
 
 .badge-moss {
@@ -594,7 +611,7 @@
 .hh-empty-orb { background: radial-gradient(circle at 32% 28%, #fff, var(--color-emerald-pale) 55%, rgba(94,190,151,0.55)); box-shadow: inset 0 1px 0 #fff, 0 10px 28px -10px rgba(23,77,56,0.5), 0 0 0 6px rgba(214,247,232,0.55); }
 .hh-footer-premium { box-shadow: inset 0 1px 0 rgba(94,190,151,0.55); }
 .hh-mobile-nav { background: rgba(7,29,22,0.92); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); border-top: 1px solid rgba(94,190,151,0.35); box-shadow: 0 -12px 32px -16px rgba(7,29,22,0.7); }
-@media (max-width: 767px) { body { padding-bottom: 68px; } }
+@media (max-width: 767px) { body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .hh-collection-card { transition: none !important; } .hh-collection-card:hover { transform: none !important; } }
 
 /* Anti-AI-slop restraint pass (Karpathy: simplicity first).
@@ -617,6 +634,8 @@
   }
 }
 .hh-empty-orb { box-shadow: inset 0 1px 0 #fff, 0 8px 20px -10px rgba(23,77,56,0.45); }
+
+}
 
 /* Resume PDF: print only the A4 preview, real selectable text */
 @media print {
@@ -642,9 +661,13 @@ html[data-theme="dark"] {
   --color-heading: #D6F7E8;
   --color-ink-secondary: #A9CBB9;
   --color-border: rgba(94, 190, 151, 0.28);
-  --color-border-strong: rgba(94, 190, 151, 0.45);
+  --color-border-strong: rgba(94, 190, 151, 0.55);
   --color-primary: #5EBE97;
   --color-primary-hover: #7fd3ae;
+  --color-primary-action: #5EBE97;
+  --color-primary-action-hover: #7FD3AE;
+  --color-on-primary-action: #071D16;
+  --color-primary-soft-ink: #D6F7E8;
   --color-primary-soft: #174D38;
   --color-primary-border: rgba(94, 190, 151, 0.45);
   --color-accent-soft: #174D38;
@@ -700,9 +723,7 @@ html[data-theme="dark"] .hh-salary-pill {
 html[data-theme="dark"] .hh-source-chip { background: rgba(14,59,46,0.9); }
 html[data-theme="dark"] .hh-drawer { background: linear-gradient(180deg, #0c3527, var(--color-surface) 220px); }
 html[data-theme="dark"] .hh-drawer-footer { background: rgba(14,59,46,0.92); }
-html[data-theme="dark"] .btn-primary { background-color: var(--color-emerald-mid); color: #FFFFFF; }
 html[data-theme="dark"] .btn-secondary:hover:not(:disabled) { background-color: var(--color-primary-soft); color: var(--color-emerald-pale); }
-html[data-theme="dark"] .filter-pill-active { background-color: var(--color-emerald-mid); border-color: var(--color-emerald-mid); }
 html[data-theme="dark"] .badge-moss { background-color: var(--color-primary-soft); color: var(--color-emerald-pale); }
 html[data-theme="dark"] .skeleton { background-color: #174D38; }
 html[data-theme="dark"] ::selection { background-color: #174D38; color: #D6F7E8; }
@@ -741,3 +762,24 @@ html[data-theme="dark"] [class~="border-[#F2D9A6]"] { border-color: #6e5a24 !imp
 html[data-theme="dark"] [class~="text-red-700"] { color: #F0A3A3 !important; }
 html[data-theme="dark"] input, html[data-theme="dark"] textarea, html[data-theme="dark"] select { color: var(--color-ink); }
 html[data-theme="dark"] #resume-print { background-color: #FFFFFF !important; color: #1C2B26 !important; }
+
+/* Dark gaps the string-match overrides missed: translucent white surfaces,
+   pale/40 drawer tint, filter-pill hover ink. white/10 also sits on the
+   always-dark header/hero, where the pale tint is visually equivalent. */
+html[data-theme="dark"] [class~="bg-white/10"],
+html[data-theme="dark"] [class~="bg-white/15"],
+html[data-theme="dark"] [class~="bg-white/20"] { background-color: rgba(214, 247, 232, 0.10) !important; }
+html[data-theme="dark"] [class~="hover:bg-white/10"]:hover,
+html[data-theme="dark"] [class~="hover:bg-white/16"]:hover { background-color: rgba(214, 247, 232, 0.16) !important; }
+html[data-theme="dark"] [class~="bg-[var(--color-emerald-pale)]/40"] { background-color: var(--color-primary-soft) !important; }
+html[data-theme="dark"] .filter-pill:hover { color: var(--color-emerald-mint); }
+
+/* Mint surfaces keep dark text in dark mode. The text-emerald-base flip
+   above is for headings on dark cards; on solid mint (Sign-in CTA,
+   Install, alert badge) and on mint hover (filter-chip remove, glass
+   chips) near-white text was ~2:1. These exceptions must stay last. */
+html[data-theme="dark"] [class~="bg-[var(--color-emerald-mint)]"][class~="text-[var(--color-emerald-base)]"],
+html[data-theme="dark"] [class~="hover:bg-[var(--color-emerald-mint)]"][class~="text-[var(--color-emerald-base)]"]:hover,
+html[data-theme="dark"] [class~="bg-[var(--color-primary-action)]"][class~="text-white"],
+.hh-glass-chip:hover,
+.hh-glass-chip-active { color: var(--color-on-mint) !important; }

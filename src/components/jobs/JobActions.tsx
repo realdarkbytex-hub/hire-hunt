@@ -57,7 +57,7 @@ export function ApplyButton({ job, className, label }: { job: Job; className?: s
   return (
     <>
       <a href={job.applyUrl} target="_blank" rel="noopener noreferrer" onClick={onApply}
-        className={className ?? 'hh-apply-cta inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-[10px] text-[13.5px] font-semibold text-white motion-safe:hover:scale-[1.03] active:scale-[0.97] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2'}>
+        className={className ?? 'hh-apply-cta inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-[10px] text-[13.5px] font-semibold text-[var(--color-on-primary-action)] motion-safe:hover:scale-[1.03] active:scale-[0.97] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2'}>
         <span>{label ?? tr('apply')}</span>
         <ArrowRight className="hh-apply-arrow h-4 w-4 shrink-0" aria-hidden="true" />
       </a>

@@ -16,6 +16,7 @@ import type { Job } from '@/types/job';
 import type { AiAssistantResult } from '@/lib/ai-fallback';
 import { readUserSkills } from '@/lib/user-skills';
 import { getExperienceLabel, getWorkModeLabel } from '@/lib/utils';
+import { formatSalary } from '@/lib/jobs/salary';
 
 export interface AssistantChatTurn {
   id: string;
@@ -56,21 +57,10 @@ function companyInitials(company: string): string {
 }
 
 function salaryLabel(job: Job): string | null {
-  const s = job.salaryRange;
-  if (!s || (!s.min && !s.max)) return null;
-  const intern = job.experienceLevel === 'internship' || /intern/i.test(job.title);
-  const fmt = (v: number) => {
-    if (!intern && v >= 100000) {
-      const lpa = v / 100000;
-      return `${Number.isInteger(lpa) ? lpa : lpa.toFixed(1)}L`;
-    }
-    return v >= 1000 ? `${Math.round(v / 1000)}k` : v.toLocaleString('en-IN');
-  };
-  const unit = intern ? '/mo' : '/yr';
-  const range = s.min && s.max && s.min !== s.max
-    ? `₹${fmt(s.min)}–${fmt(s.max)} ${unit}`
-    : s.min ? `₹${fmt(s.min)}+ ${unit}` : `Up to ₹${fmt(s.max)} ${unit}`;
-  return s.predicted || job.isSample ? `Est. ${range}` : range;
+  // Shared formatter: period/currency/estimate handling identical to job
+  // cards (the old local copy rendered annual intern pay as ₹1200k/mo).
+  const salary = formatSalary(job);
+  return salary.isDisclosed ? salary.label : null;
 }
 
 function SourceBadge({ source }: { source: 'ai' | 'fallback' }) {
