@@ -76,14 +76,21 @@ export function mapPrismaJobToDomain(record: PrismaJob): Job {
     requirements: record.requirements,
     highlights: record.highlights,
     salaryRange:
-      record.salaryMin !== null && record.salaryMax !== null
+      record.salaryMin !== null || record.salaryMax !== null
         ? {
-            min: record.salaryMin,
-            max: record.salaryMax,
+            min: record.salaryMin ?? 0,
+            max: record.salaryMax ?? 0,
             currency: record.salaryCurrency,
+            predicted: record.salaryPredicted,
+            period: record.salaryPeriod ?? undefined,
           }
         : undefined,
     isRemoteIndia: record.isRemoteIndia,
+    source: record.source,
+    sourceUrl: record.sourceUrl ?? undefined,
+    category: record.category ?? undefined,
+    isSnippet: record.isSnippet,
+    isSample: record.isSample,
   };
 
   mapped.isFulfilled = isJobFulfilled(mapped);
@@ -121,7 +128,10 @@ export async function getJobsFromDbOrMock(): Promise<Job[]> {
     });
 
     if (dbJobs.length > 0) {
-      return dedupeJobsBySignature(dbJobs.map(mapPrismaJobToDomain));
+      const mapped = dbJobs.map(mapPrismaJobToDomain);
+      // Phase 2: once real jobs exist, sample catalog leaves listings/counts.
+      const real = mapped.filter((j) => !j.isSample);
+      return dedupeJobsBySignature(real.length > 0 ? real : mapped);
     }
   } catch (error) {
     console.warn('Falling back to mock jobs (DB unavailable):', error);
@@ -130,6 +140,8 @@ export async function getJobsFromDbOrMock(): Promise<Job[]> {
   return dedupeJobsBySignature(
     MOCK_JOBS.map((job) => ({
       ...job,
+      isSample: true,
+      source: 'sample',
       status: job.status ?? 'open',
       isActive: job.isActive ?? true,
       lastSeenAt: job.lastSeenAt ?? job.postedAt,

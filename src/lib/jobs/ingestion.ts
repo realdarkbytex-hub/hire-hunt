@@ -497,7 +497,8 @@ export function filterJobs(jobs: Job[], filters: JobFilters): Job[] {
       const matchesCompany = job.company.toLowerCase().includes(searchLower);
       const matchesSkills = job.techStack.some(s => s.toLowerCase().includes(searchLower));
       const matchesLocation = job.location.toLowerCase().includes(searchLower);
-      if (!matchesTitle && !matchesCompany && !matchesSkills && !matchesLocation) return false;
+      const matchesCategory = (job.category || '').toLowerCase().includes(searchLower);
+      if (!matchesTitle && !matchesCompany && !matchesSkills && !matchesLocation && !matchesCategory) return false;
     }
 
     if (filters.specialization?.length && !filters.specialization.some(s => job.specialization.includes(s))) return false;
@@ -506,6 +507,7 @@ export function filterJobs(jobs: Job[], filters: JobFilters): Job[] {
     if (filters.location?.length && !filters.location.some(l => job.location.includes(l))) return false;
     if (filters.techStack?.length && !filters.techStack.some(t => job.techStack.includes(t))) return false;
     if (filters.companyType?.length && !filters.companyType.includes(job.companyType)) return false;
+    if (filters.category?.length && !(job.category && filters.category.includes(job.category))) return false;
 
     if (filters.postedWithin) {
       const hoursMap: Record<FreshnessTag, number> = { '24h': 24, '3d': 72, '7d': 168, '30d': 720, 'older': Infinity };
