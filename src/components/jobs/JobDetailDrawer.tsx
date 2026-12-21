@@ -96,10 +96,12 @@ export function JobDetailDrawer({
         {/* Header */}
         <div className="flex items-start justify-between gap-4 p-5 border-b border-[var(--color-border)]">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--color-primary)] mb-1">
-              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Company career page
-            </span>
+{job.applyUrl && (
+              <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--color-primary)] mb-1">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Company career page
+              </span>
+            )}
             <h2 className="font-display text-[20px] font-bold text-[var(--color-ink)] leading-snug">
               {job.title}
             </h2>

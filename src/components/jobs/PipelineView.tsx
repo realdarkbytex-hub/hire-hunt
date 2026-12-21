@@ -17,7 +17,6 @@ import {
   Globe,
   BarChart2,
   Activity,
-  Shield,
   Briefcase
 } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -37,14 +36,13 @@ const STAGE_ICONS = {
 };
 
 const STAGE_DESCRIPTIONS: Record<string, string> = {
-  'Source Ingest': 'Fetching jobs from career pages, job boards, and APIs',
+  'Source Ingest': 'Loading the catalog currently shown on HireHunt',
   'Normalize': 'Converting raw data to unified Job schema',
   'Enrich & Tag': 'Adding skill tags, company types, ghost risk scores',
   'Deduplicate': 'Removing duplicate listings across sources',
   'Freshness Check': 'Scoring recency and detecting stale postings',
 };
 
-const INGESTION_SOURCES_TOTAL = 6;
 
 export function PipelineView({ stages, metrics, isLoading = false }: PipelineViewProps) {
   const stageKeys = ['Source Ingest', 'Normalize', 'Enrich & Tag', 'Deduplicate', 'Freshness Check'] as const;
@@ -55,14 +53,14 @@ export function PipelineView({ stages, metrics, isLoading = false }: PipelineVie
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="font-display text-heading-xl text-text-parchment">Data Pipeline</h2>
-          <p className="text-body-sm text-muted-sage mt-1">Real-time ingestion → normalization → enrichment → deduplication → freshness scoring</p>
+          <p className="text-body-sm text-muted-sage mt-1">Catalog statistics computed from the roles currently shown</p>
         </div>
         <div className="flex items-center gap-3">
-          <Badge variant="moss" className="gap-1.5">
+          <Badge variant="outline" className="gap-1.5">
             <Activity className="h-3 w-3" />
-            Live
+            Sample catalog
           </Badge>
-          <span className="text-caption text-muted-sage">Last sync: {new Date(metrics.lastSync).toLocaleString()}</span>
+          <span className="text-caption text-muted-sage">Catalog data as of: {new Date(metrics.lastSync).toLocaleString()}</span>
         </div>
       </div>
 
@@ -144,7 +142,7 @@ export function PipelineView({ stages, metrics, isLoading = false }: PipelineVie
                     {/* Stage stats */}
                     {stage && stage.duration && (
                       <p className="mt-2 text-caption text-muted-sage">
-                        Completed in {stage.duration.toFixed(0)}ms · Last run: {new Date(stage.lastRun).toLocaleTimeString()}
+                        Computed in {stage.duration.toFixed(0)}ms · Data as of: {new Date(stage.lastRun).toLocaleTimeString()}
                       </p>
                     )}
                   </div>
@@ -156,33 +154,26 @@ export function PipelineView({ stages, metrics, isLoading = false }: PipelineVie
       </Card>
 
       {/* Catalog Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <MetricCard
           title="Total Roles"
           value={metrics.totalJobs.toLocaleString()}
           icon={Briefcase}
-          trend={{ value: metrics.dailyAdded, label: 'added today' }}
+          trend={{ value: metrics.dailyAdded, label: 'posted in last 24h' }}
           trendUp
         />
         <MetricCard
           title="Active Sources"
           value={metrics.activeSources}
           icon={Server}
-          subtitle={`${metrics.activeSources} of ${INGESTION_SOURCES_TOTAL} enabled`}
+          subtitle="contributing to this catalog"
         />
         <MetricCard
           title="Daily Added"
           value={metrics.dailyAdded}
           icon={TrendingUp}
-          trend={{ value: metrics.dailyAdded, label: 'today' }}
+          trend={{ value: metrics.dailyAdded, label: 'posted in last 24h' }}
           trendUp
-        />
-        <MetricCard
-          title="Daily Closed"
-          value={metrics.dailyClosed}
-          icon={TrendingDown}
-          trend={{ value: metrics.dailyClosed, label: 'today' }}
-          trendDown
         />
       </div>
 
@@ -246,34 +237,6 @@ export function PipelineView({ stages, metrics, isLoading = false }: PipelineVie
         </Card>
       </div>
 
-      {/* Ghost Risk Distribution */}
-      <Card variant="default" padding="md">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
-            Posting Reality Distribution
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-3 gap-4">
-            {Object.entries(metrics.ghostRiskDistribution).map(([level, count]) => (
-              <div key={level} className="text-center p-4 bg-surface-lichen rounded-xl">
-                <div className="font-mono text-metric-lg text-text-parchment">{count}</div>
-                <div className="text-caption text-muted-sage mt-1 capitalize">{level}</div>
-                <div className="mt-2 h-2 bg-surface-pine rounded-full overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all duration-500"
-                    style={{
-                      width: `${metrics.totalJobs > 0 ? (count / metrics.totalJobs) * 100 : 0}%`,
-                      backgroundColor: level === 'verified' ? '#22c55e' : level === 'likely' ? '#eab308' : '#ef4444',
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

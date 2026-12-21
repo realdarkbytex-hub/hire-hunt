@@ -127,7 +127,7 @@ export function JobFulfilled({
 
           <p className="mt-4 text-[15px] text-[var(--color-ink-secondary)] leading-relaxed max-w-[60ch]">
             Rather than sending you to a broken link or dead 404 page, here are active similar openings
-            sourced directly from company career pages.
+            from the HireHunt catalog.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -163,7 +163,7 @@ export function JobFulfilled({
         {similarJobs.length > 0 && (
           <section className="space-y-4">
             <h2 className="font-display text-[20px] font-semibold text-[var(--color-ink)]">
-              Similar live openings
+              Similar roles in catalog
             </h2>
             <div className="space-y-3">
               {similarJobs.map((sj) => (

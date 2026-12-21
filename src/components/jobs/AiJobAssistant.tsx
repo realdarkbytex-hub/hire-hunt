@@ -42,7 +42,7 @@ const INITIAL_WELCOME_TURN: AssistantChatTurn = {
   id: 'welcome-turn',
   role: 'assistant',
   content:
-    'Ask me for roles by skill, city, or experience level. I only recommend verified open roles currently in the HireHunt catalog.',
+    'Ask me for roles by skill, city, or experience level. I only recommend roles currently in the HireHunt catalog.',
   source: 'ai',
   jobs: [],
 };
@@ -173,7 +173,7 @@ export function AiJobAssistant({
               </span>
             </div>
             <p className="text-xs" style={{ color: '#C9C2E3' }}>
-              Verified DB/API Matches Only
+              Catalog Matches Only
             </p>
           </div>
         </div>

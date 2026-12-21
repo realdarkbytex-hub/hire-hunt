@@ -475,7 +475,7 @@ export function ApplicationTracker({
                           <div className="flex items-center gap-3 mt-2 text-caption text-muted-sage">
                             <span className="flex items-center gap-1 font-mono">
                               <Calendar className="h-3 w-3" />
-                              Applied: {formatRelativeTime(app.appliedAt)}
+                              {app.status === 'saved' ? 'Saved' : 'Applied'}: {formatRelativeTime(app.appliedAt)}
                             </span>
                             <span className="flex items-center gap-1 font-mono">
                               <Clock className="h-3 w-3" />
