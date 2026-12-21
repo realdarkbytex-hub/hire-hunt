@@ -188,7 +188,7 @@ export function JobCard({
               </p>
             </div>
 
-            {fit && <span className="flex flex-col items-center gap-0.5"><FitRing score={fit.fitScore} /><span className="text-[10px] font-semibold text-[var(--color-ink-secondary)]">AI fit</span></span>}
+            {fit && <span className="flex flex-col items-center gap-0.5"><FitRing score={fit.fitScore} /><span className="text-[10px] font-semibold text-[var(--color-ink-secondary)]">{fit.hasSkillTags ? 'AI fit' : 'AI fit · no skill tags'}</span></span>}
             {/* Save Button (44x44px touch target) */}
             {onSave && (
               <button

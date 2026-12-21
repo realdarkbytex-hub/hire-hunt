@@ -18,8 +18,6 @@ import {
 import {
   Job,
   JobFilters,
-  Specialization,
-  SPECIALIZATION_OPTIONS,
 } from '@/types/job';
 import { filterJobs, sortJobs } from '@/lib/jobs/ingestion';
 import { professionCounts } from '@/lib/jobs/enrich';
@@ -133,19 +131,14 @@ export function HomePageClient({
     return [...uniqueLive, ...initialJobs];
   }, [liveJobs, initialJobs]);
 
-  const popularChips = useMemo(() => {
-    const counts = new Map<Specialization, number>();
-    for (const job of combinedJobs) {
-      if (isJobFulfilled(job)) continue;
-      for (const spec of job.specialization || []) {
-        counts.set(spec, (counts.get(spec) || 0) + 1);
-      }
-    }
-    return SPECIALIZATION_OPTIONS.filter((opt) => (counts.get(opt.value) || 0) > 0)
-      .sort((a, b) => (counts.get(b.value) || 0) - (counts.get(a.value) || 0))
+  // Trending = top professions by real catalog count (all fields, not tech-only).
+  const popularChips = useMemo(
+    () => professionCounts(combinedJobs.filter((j) => !isJobFulfilled(j)), Infinity)
+      .filter((c) => c.label !== 'Other')
       .slice(0, 6)
-      .map((opt) => ({ value: opt.value, label: opt.label, count: counts.get(opt.value) || 0 }));
-  }, [combinedJobs]);
+      .map((c) => ({ value: c.label, label: c.label, count: c.count })),
+    [combinedJobs]
+  );
 
   const openJobs = useMemo(
     () => combinedJobs.filter((j) => !isJobFulfilled(j)),
@@ -514,7 +507,7 @@ export function HomePageClient({
                 Trending:
               </span>
               {popularChips.map((chip, idx) => {
-                const active = filters.specialization?.includes(chip.value);
+                const active = filters.category?.includes(chip.value);
                 return (
                   <motion.button
                     key={chip.value}
@@ -524,11 +517,11 @@ export function HomePageClient({
                     transition={{ duration: 0.35, delay: 0.18 + idx * 0.04, ease: [0.23, 1, 0.32, 1] }}
                     onClick={() => {
                       setFilters((prev) => {
-                        const curr = prev.specialization || [];
+                        const curr = prev.category || [];
                         const next = curr.includes(chip.value)
                           ? curr.filter((v) => v !== chip.value)
                           : [...curr, chip.value];
-                        return { ...prev, specialization: next.length > 0 ? next : undefined };
+                        return { ...prev, category: next.length > 0 ? next : undefined };
                       });
                     }}
                     className={cn(

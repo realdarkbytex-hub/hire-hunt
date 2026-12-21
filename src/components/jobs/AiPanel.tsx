@@ -4,6 +4,7 @@ import { Sparkles, X } from 'lucide-react';
 import type { Job } from '@/types/job';
 import { useUserSkills } from '@/lib/user-skills';
 import { buildSkillRoadmap } from '@/lib/ai-fallback';
+import { professionCounts } from '@/lib/jobs/enrich';
 import { AiJobAssistant } from './AiJobAssistant';
 
 export function FitRing({ score, size = 44 }: { score: number; size?: number }) {
@@ -25,7 +26,7 @@ export function AiPanel({ jobs, onSelectJob }: { jobs: Job[]; onSelectJob?: (j: 
   const { skills, save } = useUserSkills();
   const [input, setInput] = useState('');
   const [target, setTarget] = useState('Software');
-  const professions = useMemo(() => [...new Set(jobs.map(j => j.category).filter(Boolean))] as string[], [jobs]);
+  const professions = useMemo(() => professionCounts(jobs, Infinity), [jobs]);
   const roadmap = useMemo(() => buildSkillRoadmap(jobs, target, skills), [jobs, target, skills]);
   const add = () => { if (input.trim()) { save([...skills, ...input.split(',')]); setInput(''); } };
   return (
@@ -54,13 +55,13 @@ export function AiPanel({ jobs, onSelectJob }: { jobs: Job[]; onSelectJob?: (j: 
           <label className="text-[12px] text-[var(--color-ink-secondary)]">Target profession
             <select value={target} onChange={e => setTarget(e.target.value)} aria-label="Target profession"
               className="ml-2 min-h-[36px] rounded-[8px] border border-[var(--color-border-strong)] px-2 text-[13px] bg-white/80">
-              {professions.map(p => <option key={p}>{p}</option>)}
+              {professions.map(p => <option key={p.label} value={p.label}>{p.label} ({p.count})</option>)}
             </select></label>
-          <p className="text-[12px] text-[var(--color-ink-secondary)] mt-1">From {roadmap.roleCount} real {target} roles in the catalog.</p>
+          <p className="text-[12px] text-[var(--color-ink-secondary)] mt-1">From {roadmap.roleCount} real {target} {roadmap.roleCount === 1 ? 'role' : 'roles'} in the catalog.</p>
           <ol className="mt-2 space-y-2">
             {roadmap.steps.map((s, i) => (
               <li key={s.skill} className="text-[13px]">
-                <div className="flex justify-between"><span>{i+1}. {s.skill} {s.have ? '✓ have it' : ''}</span><span className="tabular-nums text-[var(--color-ink-secondary)]">{s.demand} roles</span></div>
+                <div className="flex justify-between"><span>{i+1}. {s.skill} {s.have ? '✓ have it' : ''}</span><span className="tabular-nums text-[var(--color-ink-secondary)]">{s.demand} {s.demand === 1 ? 'role' : 'roles'}</span></div>
                 <div className="h-1.5 rounded bg-[var(--color-emerald-pale)] mt-1"><div className="h-full rounded bg-[var(--color-emerald-mid)]" style={{ width: `${roadmap.roleCount ? Math.round(s.demand/roadmap.roleCount*100) : 0}%` }} /></div>
               </li>))}
             {roadmap.steps.length === 0 && <li className="text-[13px] text-[var(--color-ink-secondary)]">No skill data for this profession yet.</li>}

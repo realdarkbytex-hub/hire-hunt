@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { ShieldCheck } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
-import { prisma } from '@/lib/db';
+import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
+import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { getLastIngestionAt } from '@/lib/jobs/real-ingestion';
 
 const FOOTER_SECTIONS = [
@@ -35,10 +36,12 @@ const FOOTER_SECTIONS = [
 
 async function catalogState(): Promise<{ realJobs: number; lastUpdated: string | null }> {
   try {
-    const [realJobs, lastUpdated] = await Promise.all([
-      prisma.job.count({ where: { isSample: false, status: 'open' } }),
+    const [catalog, lastUpdated] = await Promise.all([
+      getJobsFromDbOrMock(),
       getLastIngestionAt(),
     ]);
+    // Single source of truth: same deduped open catalog the home page counts.
+    const realJobs = catalog.filter((j) => !j.isSample && !isJobFulfilled(j)).length;
     return { realJobs, lastUpdated };
   } catch {
     return { realJobs: 0, lastUpdated: null };

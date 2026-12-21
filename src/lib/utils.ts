@@ -12,7 +12,7 @@ export function cn(...inputs: ClassValue[]) {
 
 export function formatRelativeTime(dateString: string): string {
   try {
-    return formatDistanceToNow(parseISO(dateString), { addSuffix: true });
+    return formatDistanceToNow(parseISO(dateString), { addSuffix: true }).replace(/^(about|almost|over|less than) /, '');
   } catch {
     return 'Unknown';
   }
