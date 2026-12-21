@@ -259,7 +259,7 @@ export function CollectionsPageClient({
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
               <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--color-ink)]">Curated Collections</h1>
-              <p className="text-body text-[var(--color-ink-secondary)] mt-1.5">Browse verified roles by region, tech stack, or role track</p>
+              <p className="text-body text-[var(--color-ink-secondary)] mt-1.5">Browse roles by region, tech stack, or role track</p>
             </div>
             <div className="flex items-center gap-2">
               <Badge variant="moss" className="gap-1.5">
