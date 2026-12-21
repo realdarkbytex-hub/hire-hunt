@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import {
   X,
-  ExternalLink,
   Bookmark,
   MapPin,
   Briefcase,
@@ -12,6 +11,7 @@ import {
   CheckCircle2,
   Globe,
   Building2,
+  ArrowRight,
 } from 'lucide-react';
 import { Job, ApplicationStatus } from '@/types/job';
 import {
@@ -43,7 +43,7 @@ function formatSalaryINR(job: Job): string {
   const { min, max, currency = 'INR' } = job.salaryRange;
   const symbol = currency === 'INR' ? '₹' : `${currency} `;
   const isIntern = job.experienceLevel === 'internship' || /intern/i.test(job.title);
-  const isEstimate = /^job-\d+$/.test(job.id);
+  const isEstimate = /^job-\d+$/.test(job.id) || Boolean(job.isSample) || Boolean(job.salaryRange.predicted);
   if (currency === 'INR') {
     const fmt = (v: number) => {
       if (!isIntern && v >= 100000) {
@@ -92,14 +92,14 @@ export function JobDetailDrawer({
         onClick={onClose}
         aria-hidden="true"
       />
-      <aside className="fixed inset-y-0 right-0 w-full max-w-xl bg-[var(--color-surface)] border-l border-[var(--color-border)] shadow-[var(--shadow-lg)] flex flex-col animate-fade-in">
+      <aside className="hh-drawer fixed inset-y-0 right-0 w-full max-w-xl border-l border-[var(--color-border)] shadow-[var(--shadow-lg)] flex flex-col animate-fade-in">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 p-5 border-b border-[var(--color-border)]">
           <div className="min-w-0">
-{job.applyUrl && (
-              <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--color-primary)] mb-1">
+{(job.sourceBoard || job.isSample) && (
+              <span className="hh-source-chip inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--color-primary)] mb-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Company career page
+                {job.isSample ? 'Sample catalog' : job.sourceBoard}
               </span>
             )}
             <h2 className="font-display text-[20px] font-bold text-[var(--color-ink)] leading-snug">
@@ -125,7 +125,7 @@ export function JobDetailDrawer({
           <div className="grid grid-cols-2 gap-3 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-border)] p-4 text-[13px]">
             <div>
               <p className="text-[var(--color-ink-secondary)] text-[12px] mb-0.5">Salary</p>
-              <p className="font-semibold text-[var(--color-ink)] tabular-nums">{formatSalaryINR(job)}</p>
+              <p className="hh-salary-pill inline-flex rounded-full px-2.5 py-0.5 font-semibold tabular-nums">{formatSalaryINR(job)}</p>
             </div>
             <div>
               <p className="text-[var(--color-ink-secondary)] text-[12px] mb-0.5">Experience</p>
@@ -164,6 +164,9 @@ export function JobDetailDrawer({
             <p className="text-[14px] text-[var(--color-ink)] leading-relaxed whitespace-pre-line">
               {job.description}
             </p>
+            {job.isSnippet && (
+              <p className="text-[12.5px] text-[var(--color-ink-secondary)] mt-2">Summary only — read the full description on the apply page.</p>
+            )}
           </div>
 
           {job.requirements?.length > 0 && (
@@ -203,7 +206,7 @@ export function JobDetailDrawer({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-[var(--color-border)] bg-[var(--color-surface)] flex flex-wrap items-center gap-2.5">
+        <div className="hh-drawer-footer p-4 border-t border-[var(--color-border)] flex flex-wrap items-center gap-2.5">
           {onSave && (
             <Button
               variant="secondary"
@@ -224,10 +227,10 @@ export function JobDetailDrawer({
               href={job.applyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-[8px] bg-[var(--color-emerald-primary)] hover:bg-[var(--color-emerald-mid)] text-white text-[14px] font-semibold transition-colors"
+              className="hh-apply-cta flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-[10px] text-white text-[14px] font-semibold"
             >
-              <span>Apply</span>
-              <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Apply now</span>
+              <ArrowRight className="hh-apply-arrow h-4 w-4 shrink-0" aria-hidden="true" />
             </a>
           ) : (
             <span className="flex-1 inline-flex items-center justify-center min-h-[44px] px-4 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] text-[13px] font-medium">

@@ -5,13 +5,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Bookmark,
-  ExternalLink,
   MapPin,
   Clock,
   Globe,
   Building2,
   Briefcase,
   CheckCircle2,
+  ArrowRight,
+  IndianRupee,
 } from 'lucide-react';
 import { Job, WorkMode } from '@/types/job';
 import {
@@ -56,7 +57,7 @@ function formatSalaryINR(job: Job): { label: string; isDisclosed: boolean; isEst
   const symbol = currency === 'INR' ? '₹' : `${currency} `;
   const isIntern = job.experienceLevel === 'internship' || /intern/i.test(job.title);
   // Seeded catalog entries use templated bands by experienceLevel; mark them clearly as estimates
-  const isEstimate = /^job-\d+$/.test(job.id);
+  const isEstimate = /^job-\d+$/.test(job.id) || Boolean(job.isSample);
 
   if (currency === 'INR') {
     const fmt = (val: number) => {
@@ -68,7 +69,7 @@ function formatSalaryINR(job: Job): { label: string; isDisclosed: boolean; isEst
       return val.toLocaleString('en-IN');
     };
     const unit = isIntern ? '/ mo' : '/ yr';
-    const prefix = isEstimate ? 'Level-based est. ' : '';
+    const prefix = job.salaryRange.predicted ? 'Estimated (Adzuna) ' : isEstimate ? 'Level-based est. ' : '';
     if (min && max && min !== max) {
       return { label: `${prefix}${symbol}${fmt(min)}–${fmt(max)} ${unit}`, isDisclosed: true, isEstimate };
     }
@@ -235,11 +236,12 @@ export function JobCard({
               className={cn(
                 'inline-flex items-center text-[13px] font-semibold tabular-nums',
                 salary.isDisclosed
-                  ? 'text-[var(--color-ink)] bg-[var(--color-primary-soft)] border border-[#C8E2DC] rounded-full px-2.5 py-0.5'
+                  ? 'hh-salary-pill rounded-full px-3 py-1 text-[13.5px]'
                   : 'text-[var(--color-ink-secondary)] font-medium'
               )}
             >
-              {salary.label}
+              {salary.isDisclosed && <IndianRupee className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+              {salary.label.replace(/^₹/, '')}
             </span>
           </div>
 
@@ -251,7 +253,7 @@ export function JobCard({
                 .map((tech) => (
                   <span
                     key={tech}
-                    className="inline-flex items-center rounded-[6px] bg-[var(--color-bg)] border border-[var(--color-border)] px-2 py-0.5 text-[12px] font-medium text-[var(--color-ink-secondary)]"
+                    className="hh-skill-chip inline-flex items-center rounded-full bg-[var(--color-bg)] border border-[var(--color-border)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--color-ink-secondary)]"
                   >
                     {tech}
                   </span>
@@ -262,21 +264,27 @@ export function JobCard({
           {/* Footer Row: Source + Posted + Single Clear Apply Action */}
           <div className="mt-3.5 pt-3 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--color-ink-secondary)]">
-              <span className="inline-flex items-center gap-1 font-medium text-[var(--color-ink)]">
+              <span className="hh-source-chip inline-flex items-center gap-1 font-medium text-[var(--color-ink)]">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-emerald-mid)] shrink-0" aria-hidden="true" />
-                {job.sourceBoard || 'Catalog listing'}
+                {job.isSample ? 'Sample catalog' : job.sourceBoard || 'Catalog listing'}
               </span>
               <span className="inline-flex items-center gap-1 tabular-nums">
                 <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Posted {formatRelativeTime(job.postedAt)}
               </span>
+              {job.category && (
+                <span className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-0.5 font-medium">
+                  {job.category}
+                </span>
+              )}
+              {job.isSnippet && <span>Summary only — full details on apply page</span>}
             </div>
 
             <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
               {fulfilled ? (
                 <Link
                   href={`/jobs/${job.slug}`}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 rounded-[8px] text-[13px] font-medium border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:border-[var(--color-emerald-mid)] transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-[8px] text-[13px] font-medium border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:border-[var(--color-emerald-mid)] transition-colors"
                 >
                   View similar jobs
                 </Link>
@@ -285,13 +293,13 @@ export function JobCard({
                   href={job.applyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 rounded-[10px] text-[13px] font-semibold bg-[var(--color-emerald-primary)] text-white hover:bg-[var(--color-emerald-mid)] motion-safe:hover:scale-[1.03] active:scale-[0.97] transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
+                  className="hh-apply-cta inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-[10px] text-[13.5px] font-semibold text-white motion-safe:hover:scale-[1.03] active:scale-[0.97] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
                 >
                   <span>Apply</span>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <ArrowRight className="hh-apply-arrow h-4 w-4 shrink-0" aria-hidden="true" />
                 </a>
               ) : (
-                <span className="inline-flex items-center justify-center min-h-[40px] px-3.5 rounded-[10px] text-[12px] font-medium border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)]">
+                <span className="inline-flex items-center justify-center min-h-[44px] px-3.5 rounded-[10px] text-[12px] font-medium border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)]">
                   Apply link not available
                 </span>
               )}
@@ -307,7 +315,7 @@ export function JobCardSkeleton({ compact = false }: { compact?: boolean }) {
   return (
     <div
       className={cn(
-        'rounded-[12px] bg-[var(--color-surface)] border border-[var(--color-border)]',
+        'rounded-[14px] hh-glass-card',
         compact ? 'p-4' : 'p-4 sm:p-5'
       )}
       aria-hidden="true"
@@ -329,7 +337,7 @@ export function JobCardSkeleton({ compact = false }: { compact?: boolean }) {
           </div>
           <div className="pt-3 mt-1 border-t border-[var(--color-border)] flex items-center justify-between gap-3">
             <div className="skeleton h-4 w-44" />
-            <div className="skeleton h-9 w-24 rounded-[8px]" />
+            <div className="skeleton h-11 w-28 rounded-[10px]" />
           </div>
         </div>
       </div>
