@@ -131,3 +131,94 @@ describe('RSS news', () => {
     expect(items[0].title).toBe('Hiring rises in India');
   });
 });
+
+import {
+  ADZUNA_MAX_CALLS,
+  fetchAtsJobs,
+  mapWithConcurrency,
+  planPersist,
+} from '@/lib/jobs/real-ingestion';
+import { selectCatalogJobs, REAL_JOBS_SAMPLE_THRESHOLD } from '@/lib/jobs/repository';
+import type { Job } from '@/types/job';
+
+describe('timeout/concurrency/batch fixes', () => {
+  it('mapWithConcurrency never exceeds limit and keeps order', async () => {
+    let active = 0, peak = 0;
+    const out = await mapWithConcurrency([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 3, async (n) => {
+      active++; peak = Math.max(peak, active);
+      await new Promise((r) => setTimeout(r, 5));
+      active--;
+      return n * 2;
+    });
+    expect(peak).toBeLessThanOrEqual(3);
+    expect(out).toEqual([2, 4, 6, 8, 10, 12, 14, 16, 18, 20]);
+  });
+
+  it('Adzuna uses <=12 calls and one failing query does not kill run', async () => {
+    let n = 0;
+    const fetchFn = vi.fn(async () => {
+      n++;
+      if (n % 3 === 0) throw new Error('timeout');
+      return { ok: true, json: async () => ({ results: [adzunaRaw] }) };
+    });
+    const r = await fetchAdzunaJobs(fetchFn as never, { ADZUNA_APP_ID: 'x', ADZUNA_APP_KEY: 'y' });
+    expect(r.calls).toBeLessThanOrEqual(ADZUNA_MAX_CALLS);
+    expect(r.calls).toBe(12);
+    expect(r.jobs).toHaveLength(1);
+  });
+
+  it('ATS boards fetch with bounded concurrency + timeout signal, failures isolated', async () => {
+    let active = 0, peak = 0, sawSignal = false;
+    const fetchFn = vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.signal) sawSignal = true;
+      active++; peak = Math.max(peak, active);
+      await new Promise((r) => setTimeout(r, 2));
+      active--;
+      throw new Error('board down');
+    });
+    const jobs = await fetchAtsJobs(fetchFn as never);
+    expect(jobs).toEqual([]);
+    expect(peak).toBeLessThanOrEqual(8);
+    expect(sawSignal).toBe(true);
+  });
+
+  it('planPersist batches inserts/updates/deduped in memory', () => {
+    const mk = (id: string, title: string) => normalizeAdzuna({
+      ...adzunaRaw, id, title, company: { display_name: 'Acme' },
+      location: { display_name: 'Pune' }, created: new Date().toISOString(),
+    })!;
+    const existingJob = mk('1', 'Nurse');
+    const dupeJob = mk('2', 'Nurse'); // same fingerprint, same priority -> deduped
+    const newJob = mk('3', 'Teacher');
+    const plan = planPersist([existingJob, dupeJob, newJob], [
+      { id: 'row1', source: 'adzuna', externalId: '1', fingerprint: existingJob.fingerprint },
+    ]);
+    expect(plan.updates).toHaveLength(1);
+    expect(plan.inserts).toHaveLength(1);
+    expect(plan.inserts[0].externalId).toBe('3');
+    expect(plan.deduped).toBe(1);
+  });
+});
+
+describe('sample threshold', () => {
+  const mkJob = (i: number, isSample: boolean): Job => ({
+    id: `${isSample ? 's' : 'r'}${i}`, slug: `job-${isSample ? 's' : 'r'}${i}`,
+    title: `Role ${i}`, company: `Co ${i}`, location: 'Pune', isSample,
+    postedAt: new Date().toISOString(),
+  } as Job);
+
+  it('below 50 real: real first + labelled sample kept', () => {
+    const out = selectCatalogJobs([mkJob(1, false), mkJob(2, false), mkJob(3, false)],
+      [mkJob(101, true), mkJob(102, true)]);
+    expect(out).toHaveLength(5);
+    expect(out.slice(0, 3).every((j) => !j.isSample)).toBe(true);
+    expect(out.slice(3).every((j) => j.isSample)).toBe(true);
+  });
+
+  it('at/above 50 real: sample excluded', () => {
+    const real = Array.from({ length: REAL_JOBS_SAMPLE_THRESHOLD }, (_, i) => mkJob(i, false));
+    const out = selectCatalogJobs(real, [mkJob(999, true)]);
+    expect(out).toHaveLength(REAL_JOBS_SAMPLE_THRESHOLD);
+    expect(out.some((j) => j.isSample)).toBe(false);
+  });
+});

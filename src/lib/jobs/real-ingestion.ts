@@ -164,8 +164,33 @@ function baseJob(p: Omit<NormalizedJob, 'fingerprint' | 'specialization' | 'expe
   };
 }
 
+export const FETCH_TIMEOUT_MS = 10_000;
+export function timeoutSignal(ms = FETCH_TIMEOUT_MS): AbortSignal | undefined {
+  return typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
+    ? AbortSignal.timeout(ms) : undefined;
+}
+/** Bounded-concurrency map; results keep input order, failures are caller's job. */
+export async function mapWithConcurrency<T, R>(
+  items: T[], limit: number, fn: (item: T, index: number) => Promise<R>
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i], i);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
 async function getJson(fetchFn: FetchFn, url: string, init?: RequestInit): Promise<unknown> {
-  const res = await fetchFn(url, { ...init, headers: { ...UA, ...(init?.headers ?? {}) } });
+  const res = await fetchFn(url, {
+    ...init,
+    signal: init?.signal ?? timeoutSignal(),
+    headers: { ...UA, ...(init?.headers ?? {}) },
+  });
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url.split('?')[0]}`);
   return res.json();
 }
@@ -179,12 +204,13 @@ const asNum = (v: unknown): number | undefined => {
 };
 
 // ---------------------------------------------------------------- Adzuna
+// 10 categories + fresher + internship = 12 calls/run max (25-call test plan safe).
 export const ADZUNA_CATEGORIES = [
   'it-jobs', 'engineering-jobs', 'healthcare-nursing-jobs', 'sales-jobs',
   'accounting-finance-jobs', 'hr-jobs', 'teaching-jobs', 'hospitality-catering-jobs',
-  'customer-services-jobs', 'retail-jobs', 'logistics-warehouse-jobs',
-  'creative-design-jobs', 'admin-jobs', 'graduate-jobs',
+  'customer-services-jobs', 'creative-design-jobs',
 ];
+export const ADZUNA_MAX_CALLS = 12;
 export function normalizeAdzuna(raw: unknown): NormalizedJob | null {
   const r = asRecord(raw);
   const title = asStr(r.title).trim();
@@ -220,27 +246,24 @@ export async function fetchAdzunaJobs(
   const appId = env.ADZUNA_APP_ID;
   const appKey = env.ADZUNA_APP_KEY;
   if (!appId || !appKey) return { jobs: [], skipped: true, calls: 0 };
-  const jobs: NormalizedJob[] = [];
-  let calls = 0;
   const queries: Array<Record<string, string>> = [
     ...ADZUNA_CATEGORIES.map((category) => ({ category })),
     { what: 'fresher' }, { what: 'internship' },
-  ];
-  for (const q of queries) {
-    const params = new URLSearchParams({
-      app_id: appId, app_key: appKey, results_per_page: '50',
-      sort_by: 'date', max_days_old: '45', 'content-type': 'application/json', ...q,
-    });
-    calls++;
-    const data = asRecord(await getJson(fetchFn, `https://api.adzuna.com/v1/api/jobs/in/search/1?${params}`));
-    for (const raw of asArray(data.results)) {
-      const job = normalizeAdzuna(raw);
-      if (job) jobs.push(job);
-    }
-  }
-  return { jobs: dedupeNormalized(jobs), skipped: false, calls };
+  ].slice(0, ADZUNA_MAX_CALLS);
+  const perQuery = await mapWithConcurrency(queries, 5, async (q) => {
+    try {
+      const params = new URLSearchParams({
+        app_id: appId, app_key: appKey, results_per_page: '50',
+        sort_by: 'date', max_days_old: '45', 'content-type': 'application/json', ...q,
+      });
+      const data = asRecord(await getJson(fetchFn, `https://api.adzuna.com/v1/api/jobs/in/search/1?${params}`));
+      return asArray(data.results)
+        .map((raw) => normalizeAdzuna(raw))
+        .filter((j): j is NormalizedJob => j !== null);
+    } catch { return []; /* one slow/failed query never kills the run */ }
+  });
+  return { jobs: dedupeNormalized(perQuery.flat()), skipped: false, calls: queries.length };
 }
-
 // ---------------------------------------------------------------- ATS boards
 export interface AtsCompany { name: string; provider: 'greenhouse' | 'lever' | 'ashby'; slug: string }
 /** Curated India-hiring boards; extend freely. Failures are isolated per board. */
@@ -339,7 +362,7 @@ export function normalizeAshby(raw: unknown, company: string): NormalizedJob | n
 
 export async function fetchAtsJobs(fetchFn: FetchFn = fetch): Promise<NormalizedJob[]> {
   const jobs: NormalizedJob[] = [];
-  await Promise.all(ATS_COMPANIES.map(async (c) => {
+  await mapWithConcurrency(ATS_COMPANIES, 8, async (c) => {
     try {
       if (c.provider === 'greenhouse') {
         const data = asRecord(await getJson(fetchFn, `https://boards-api.greenhouse.io/v1/boards/${c.slug}/jobs?content=true`));
@@ -352,7 +375,7 @@ export async function fetchAtsJobs(fetchFn: FetchFn = fetch): Promise<Normalized
         for (const raw of asArray(data.jobs)) { const j = normalizeAshby(raw, c.name); if (j) jobs.push(j); }
       }
     } catch { /* one board failing never blocks others */ }
-  }));
+  });
   return dedupeNormalized(jobs);
 }
 
@@ -400,18 +423,22 @@ export function normalizeHimalayas(raw: unknown): NormalizedJob | null {
   });
 }
 export async function fetchRemoteJobs(fetchFn: FetchFn = fetch): Promise<NormalizedJob[]> {
-  const jobs: NormalizedJob[] = [];
-  try {
-    const data = asRecord(await getJson(fetchFn, 'https://jobicy.com/api/v2/remote-jobs?count=50'));
-    for (const raw of asArray(data.jobs)) { const j = normalizeJobicy(raw); if (j) jobs.push(j); }
-  } catch { /* isolated */ }
-  try {
-    const data = asRecord(await getJson(fetchFn, 'https://himalayas.app/jobs/api?limit=20'));
-    for (const raw of asArray(data.jobs)) { const j = normalizeHimalayas(raw); if (j) jobs.push(j); }
-  } catch { /* isolated */ }
-  return dedupeNormalized(jobs);
+  const [jobicy, himalayas] = await Promise.all([
+    (async () => {
+      try {
+        const data = asRecord(await getJson(fetchFn, 'https://jobicy.com/api/v2/remote-jobs?count=50'));
+        return asArray(data.jobs).map(normalizeJobicy).filter((j): j is NormalizedJob => j !== null);
+      } catch { return []; }
+    })(),
+    (async () => {
+      try {
+        const data = asRecord(await getJson(fetchFn, 'https://himalayas.app/jobs/api?limit=20'));
+        return asArray(data.jobs).map(normalizeHimalayas).filter((j): j is NormalizedJob => j !== null);
+      } catch { return []; }
+    })(),
+  ]);
+  return dedupeNormalized([...jobicy, ...himalayas]);
 }
-
 // ---------------------------------------------------------------- Jooble
 export async function fetchJoobleJobs(
   fetchFn: FetchFn = fetch,
@@ -419,34 +446,37 @@ export async function fetchJoobleJobs(
 ): Promise<{ jobs: NormalizedJob[]; skipped: boolean }> {
   const key = env.JOOBLE_API_KEY;
   if (!key) return { jobs: [], skipped: true };
-  const jobs: NormalizedJob[] = [];
-  for (const keywords of ['fresher', 'internship', 'sales executive', 'staff nurse', 'accountant', 'teacher']) {
-    const data = asRecord(await getJson(fetchFn, `https://jooble.org/api/${key}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ keywords, location: 'India', page: 1 }),
-    }));
-    for (const raw of asArray(data.jobs)) {
-      const r = asRecord(raw);
-      const title = asStr(r.title).trim();
-      const applyUrl = asStr(r.link);
-      if (!title || !applyUrl) continue;
-      const location = asStr(r.location) || 'India';
-      jobs.push(baseJob({
-        source: 'jooble', externalId: asStr(r.id) || applyUrl, title,
-        company: asStr(r.company) || 'Company not disclosed', location,
-        workMode: inferWorkMode(`${title} ${location}`),
-        description: stripHtml(asStr(r.snippet)), isSnippet: true,
-        applyUrl, sourceUrl: applyUrl, sourceBoard: 'via Jooble',
-        postedAt: r.updated ? new Date(asStr(r.updated)) : new Date(),
-        salaryCurrency: 'INR', salaryPredicted: false,
-        isRemoteIndia: inferWorkMode(location) === 'remote',
+  const keywordsList = ['fresher', 'internship', 'sales executive', 'staff nurse', 'accountant', 'teacher'];
+  const perKeyword = await mapWithConcurrency(keywordsList, 3, async (keywords) => {
+    const out: NormalizedJob[] = [];
+    try {
+      const data = asRecord(await getJson(fetchFn, `https://jooble.org/api/${key}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ keywords, location: 'India', page: 1 }),
       }));
-    }
-  }
-  return { jobs: dedupeNormalized(jobs), skipped: false };
+      for (const raw of asArray(data.jobs)) {
+        const r = asRecord(raw);
+        const title = asStr(r.title).trim();
+        const applyUrl = asStr(r.link);
+        if (!title || !applyUrl) continue;
+        const location = asStr(r.location) || 'India';
+        out.push(baseJob({
+          source: 'jooble', externalId: asStr(r.id) || applyUrl, title,
+          company: asStr(r.company) || 'Company not disclosed', location,
+          workMode: inferWorkMode(`${title} ${location}`),
+          description: stripHtml(asStr(r.snippet)), isSnippet: true,
+          applyUrl, sourceUrl: applyUrl, sourceBoard: 'via Jooble',
+          postedAt: r.updated ? new Date(asStr(r.updated)) : new Date(),
+          salaryCurrency: 'INR', salaryPredicted: false,
+          isRemoteIndia: inferWorkMode(location) === 'remote',
+        }));
+      }
+    } catch { /* isolated per keyword */ }
+    return out;
+  });
+  return { jobs: dedupeNormalized(perKeyword.flat()), skipped: false };
 }
-
 // ---------------------------------------------------------------- RSS news
 export const NEWS_FEEDS = [
   { name: 'Economic Times Jobs', url: 'https://economictimes.indiatimes.com/jobs/rssfeeds/107115.cms', category: 'jobs' },
@@ -491,50 +521,99 @@ export interface RunResult {
   fetched: number; inserted: number; updated: number; expired: number; deduped: number; error?: string;
 }
 
-async function persistJobs(jobs: NormalizedJob[]): Promise<{ inserted: number; updated: number; deduped: number }> {
-  let inserted = 0, updated = 0, deduped = 0;
-  for (const job of jobs) {
-    if (isExpired(job)) continue;
-    const data = {
-      title: job.title, company: job.company, companyType: 'product' as const,
-      location: job.location, workMode: job.workMode, experienceLevel: job.experienceLevel,
-      specialization: job.specialization.map((s) => SPEC_TO_PRISMA[s]),
-      techStack: [] as string[], postedAt: job.postedAt, freshnessTag: freshnessTag(job.postedAt),
-      ghostRiskScore: 10, ghostRiskLevel: 'verified' as const,
-      sourceBoard: job.sourceBoard, applyUrl: job.applyUrl, description: job.description,
-      requirements: [] as string[], highlights: [] as string[],
-      salaryMin: job.salaryMin ?? null, salaryMax: job.salaryMax ?? null,
-      salaryCurrency: job.salaryCurrency, isRemoteIndia: job.isRemoteIndia,
-      source: job.source, externalId: job.externalId, sourceUrl: job.sourceUrl ?? null,
-      fingerprint: job.fingerprint, category: job.category,
-      salaryPredicted: job.salaryPredicted, salaryPeriod: job.salaryPeriod ?? null,
-      isSnippet: job.isSnippet, isSample: false, missedRuns: 0,
-      isActive: true, status: 'open' as const, lastSeenAt: new Date(), fulfilledAt: null,
-    };
-    const existing = await prisma.job.findUnique({
-      where: { source_externalId: { source: job.source, externalId: job.externalId } },
-      select: { id: true },
-    });
-    if (existing) {
-      await prisma.job.update({ where: { id: existing.id }, data });
-      updated++;
-      continue;
-    }
-    const dupe = await prisma.job.findFirst({
-      where: { fingerprint: job.fingerprint, isSample: false },
-      select: { id: true, source: true },
-    });
-    if (dupe) {
-      const p = (s: string) => SOURCE_PRIORITY[s] ?? 1;
-      if (p(job.source) <= p(dupe.source)) { deduped++; continue; }
-      await prisma.job.update({ where: { id: dupe.id }, data });
-      updated++;
-      continue;
-    }
-    await prisma.job.create({ data: { slug: slugFor(job), ...data } });
-    inserted++;
+export interface ExistingJobRow { id: string; source: string; externalId: string | null; fingerprint: string | null }
+export interface PersistPlan {
+  inserts: NormalizedJob[];
+  updates: Array<{ id: string; job: NormalizedJob }>;
+  deduped: number;
+}
+/** Pure in-memory plan: fingerprint/source dedupe first, no DB round trips. */
+export function planPersist(jobs: NormalizedJob[], existing: ExistingJobRow[]): PersistPlan {
+  const bySourceKey = new Map<string, ExistingJobRow>();
+  const byFingerprint = new Map<string, ExistingJobRow>();
+  for (const row of existing) {
+    if (row.externalId) bySourceKey.set(`${row.source}|${row.externalId}`, row);
+    if (row.fingerprint && !byFingerprint.has(row.fingerprint)) byFingerprint.set(row.fingerprint, row);
   }
-  return { inserted, updated, deduped };
+  const inserts: NormalizedJob[] = [];
+  const updates: Array<{ id: string; job: NormalizedJob }> = [];
+  const claimed = new Set<string>(); // row ids / fingerprints already handled this batch
+  const unique = dedupeNormalized(jobs);
+  let deduped = jobs.length - unique.length;
+  const priority = (src: string) => SOURCE_PRIORITY[src] ?? 1;
+  for (const job of unique) {
+    if (isExpired(job)) continue;
+    const sameSource = bySourceKey.get(`${job.source}|${job.externalId}`);
+    if (sameSource) {
+      if (claimed.has(sameSource.id)) { deduped++; continue; }
+      claimed.add(sameSource.id);
+      updates.push({ id: sameSource.id, job });
+      continue;
+    }
+    const dupe = byFingerprint.get(job.fingerprint);
+    if (dupe) {
+      if (claimed.has(dupe.id) || priority(job.source) <= priority(dupe.source)) { deduped++; continue; }
+      claimed.add(dupe.id);
+      updates.push({ id: dupe.id, job });
+      continue;
+    }
+    if (claimed.has(`fp:${job.fingerprint}`)) { deduped++; continue; }
+    claimed.add(`fp:${job.fingerprint}`);
+    inserts.push(job);
+  }
+  return { inserts, updates, deduped };
+}
+
+function jobData(job: NormalizedJob) {
+  return {
+    title: job.title, company: job.company, companyType: 'product' as const,
+    location: job.location, workMode: job.workMode, experienceLevel: job.experienceLevel,
+    specialization: job.specialization.map((s) => SPEC_TO_PRISMA[s]),
+    techStack: [] as string[], postedAt: job.postedAt, freshnessTag: freshnessTag(job.postedAt),
+    ghostRiskScore: 10, ghostRiskLevel: 'verified' as const,
+    sourceBoard: job.sourceBoard, applyUrl: job.applyUrl, description: job.description,
+    requirements: [] as string[], highlights: [] as string[],
+    salaryMin: job.salaryMin ?? null, salaryMax: job.salaryMax ?? null,
+    salaryCurrency: job.salaryCurrency, isRemoteIndia: job.isRemoteIndia,
+    source: job.source, externalId: job.externalId, sourceUrl: job.sourceUrl ?? null,
+    fingerprint: job.fingerprint, category: job.category,
+    salaryPredicted: job.salaryPredicted, salaryPeriod: job.salaryPeriod ?? null,
+    isSnippet: job.isSnippet, isSample: false, missedRuns: 0,
+    isActive: true, status: 'open' as const, lastSeenAt: new Date(), fulfilledAt: null,
+  };
+}
+const chunk = <T,>(arr: T[], size: number): T[][] =>
+  Array.from({ length: Math.ceil(arr.length / size) }, (_, i) => arr.slice(i * size, (i + 1) * size));
+
+async function persistJobs(jobs: NormalizedJob[]): Promise<{ inserted: number; updated: number; deduped: number }> {
+  const fresh = dedupeNormalized(jobs).filter((j) => !isExpired(j));
+  if (fresh.length === 0) return { inserted: 0, updated: 0, deduped: 0 };
+  // ONE lookup query for the whole batch (was up to 2 per job).
+  const existing = await prisma.job.findMany({
+    where: {
+      isSample: false,
+      OR: [
+        { externalId: { in: fresh.map((j) => j.externalId) } },
+        { fingerprint: { in: fresh.map((j) => j.fingerprint) } },
+      ],
+    },
+    select: { id: true, source: true, externalId: true, fingerprint: true },
+  });
+  const plan = planPersist(fresh, existing);
+  let inserted = 0;
+  for (const batch of chunk(plan.inserts, 100)) {
+    const res = await prisma.job.createMany({
+      data: batch.map((job) => ({ slug: slugFor(job), ...jobData(job) })),
+      skipDuplicates: true,
+    });
+    inserted += res.count;
+  }
+  for (const batch of chunk(plan.updates, 50)) {
+    await prisma.$transaction(
+      batch.map(({ id, job }) => prisma.job.update({ where: { id }, data: jobData(job) }))
+    );
+  }
+  return { inserted, updated: plan.updates.length, deduped: plan.deduped };
 }
 
 export async function expireStaleJobs(now = new Date()): Promise<number> {
@@ -564,23 +643,21 @@ export async function runIngestion(source: IngestionSourceId, fetchFn: FetchFn =
   };
   try {
     if (source === 'news') {
-      let fetched = 0, inserted = 0;
-      for (const feed of NEWS_FEEDS) {
+      const perFeed = await mapWithConcurrency(NEWS_FEEDS, 3, async (feed) => {
         try {
-          const res = await fetchFn(feed.url, { headers: UA });
-          if (!res.ok) continue;
-          const items = parseRss(await res.text(), feed);
-          fetched += items.length;
-          for (const item of items) {
-            const created = await prisma.newsItem.upsert({
-              where: { url: item.url }, update: {}, create: item, select: { fetchedAt: true },
-            });
-            if (Date.now() - created.fetchedAt.getTime() < 60_000) inserted++;
-          }
-        } catch { /* isolated per feed */ }
+          const res = await fetchFn(feed.url, { headers: UA, signal: timeoutSignal() });
+          if (!res.ok) return [];
+          return parseRss(await res.text(), feed);
+        } catch { return []; /* isolated per feed */ }
+      });
+      const items = perFeed.flat();
+      let inserted = 0;
+      for (const batch of chunk(items, 100)) {
+        const res = await prisma.newsItem.createMany({ data: batch, skipDuplicates: true });
+        inserted += res.count;
       }
       const expired = await expireStaleJobs();
-      return finish({ source, status: 'success', fetched, inserted, updated: 0, expired, deduped: 0 });
+      return finish({ source, status: 'success', fetched: items.length, inserted, updated: 0, expired, deduped: 0 });
     }
     let jobs: NormalizedJob[] = [];
     let skipped = false;

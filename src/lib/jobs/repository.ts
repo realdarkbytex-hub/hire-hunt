@@ -121,6 +121,35 @@ export function dedupeJobsBySignature(jobs: Job[]): Job[] {
  * falling back to MOCK_JOBS if the database has not been seeded or is unreachable.
  * Returns one deterministic, deduplicated dataset so home, collections, and pipeline agree.
  */
+/** Sample catalog leaves listings only once this many real jobs exist. */
+export const REAL_JOBS_SAMPLE_THRESHOLD = 50;
+
+/**
+ * Below threshold: real jobs first + clearly-labelled sample after.
+ * At/above threshold: real only. Counts stay honest either way.
+ */
+export function selectCatalogJobs(real: Job[], sample: Job[]): Job[] {
+  const realUnique = dedupeJobsBySignature(real);
+  if (realUnique.length >= REAL_JOBS_SAMPLE_THRESHOLD) return realUnique;
+  const realKeys = new Set(realUnique.map((j) => `${j.company.toLowerCase()}|${j.title.toLowerCase()}|${j.location.toLowerCase()}`));
+  const sampleUnique = dedupeJobsBySignature(sample).filter(
+    (j) => !realKeys.has(`${j.company.toLowerCase()}|${j.title.toLowerCase()}|${j.location.toLowerCase()}`)
+  );
+  return [...realUnique, ...sampleUnique];
+}
+
+function mockSampleJobs(): Job[] {
+  return MOCK_JOBS.map((job) => ({
+    ...job,
+    isSample: true,
+    source: 'sample',
+    status: job.status ?? 'open',
+    isActive: job.isActive ?? true,
+    lastSeenAt: job.lastSeenAt ?? job.postedAt,
+    isFulfilled: isJobFulfilled(job),
+  }));
+}
+
 export async function getJobsFromDbOrMock(): Promise<Job[]> {
   try {
     const dbJobs = await prisma.job.findMany({
@@ -129,25 +158,16 @@ export async function getJobsFromDbOrMock(): Promise<Job[]> {
 
     if (dbJobs.length > 0) {
       const mapped = dbJobs.map(mapPrismaJobToDomain);
-      // Phase 2: once real jobs exist, sample catalog leaves listings/counts.
       const real = mapped.filter((j) => !j.isSample);
-      return dedupeJobsBySignature(real.length > 0 ? real : mapped);
+      const dbSample = mapped.filter((j) => j.isSample);
+      // Real jobs lead; sample stays (labelled) until real >= threshold.
+      return selectCatalogJobs(real, dbSample.length > 0 ? dbSample : mockSampleJobs());
     }
   } catch (error) {
     console.warn('Falling back to mock jobs (DB unavailable):', error);
   }
 
-  return dedupeJobsBySignature(
-    MOCK_JOBS.map((job) => ({
-      ...job,
-      isSample: true,
-      source: 'sample',
-      status: job.status ?? 'open',
-      isActive: job.isActive ?? true,
-      lastSeenAt: job.lastSeenAt ?? job.postedAt,
-      isFulfilled: isJobFulfilled(job),
-    }))
-  );
+  return dedupeJobsBySignature(mockSampleJobs());
 }
 
 /**

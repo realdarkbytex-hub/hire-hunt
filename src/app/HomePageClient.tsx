@@ -160,6 +160,8 @@ export function HomePageClient({
   );
 
   const hasRealJobs = useMemo(() => openJobs.some((j) => !j.isSample), [openJobs]);
+  const hasSampleJobs = useMemo(() => openJobs.some((j) => j.isSample), [openJobs]);
+  const realJobsCount = useMemo(() => openJobs.filter((j) => !j.isSample).length, [openJobs]);
   const professionChips = useMemo(() => {
     const counts = new Map<string, number>();
     for (const job of openJobs) {
@@ -171,7 +173,7 @@ export function HomePageClient({
 
   const marqueeItems = useMemo(() => {
     const trust = [
-      hasRealJobs ? 'Real jobs, refreshed daily' : 'Sample catalog — real ingestion coming soon',
+      hasRealJobs && hasSampleJobs ? `${realJobsCount} real jobs first · sample catalog labelled below` : hasRealJobs ? 'Real jobs, refreshed daily' : 'Sample catalog — real ingestion coming soon',
       ...(lastUpdated ? [`Last updated ${new Date(lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`] : []),
       'Estimated salaries are labelled',
       'Fresher-friendly 0–5 yrs',
@@ -179,7 +181,7 @@ export function HomePageClient({
     ];
     const cats = popularChips.map((c) => `${c.label} (${c.count})`);
     return [...trust, ...cats];
-  }, [popularChips, hasRealJobs, lastUpdated]);
+  }, [popularChips, hasRealJobs, hasSampleJobs, realJobsCount, lastUpdated]);
 
   const filteredJobs = useMemo(() => {
     let result = filterJobs(openJobs, filters);
@@ -414,7 +416,7 @@ export function HomePageClient({
               <div className="hidden sm:flex flex-wrap items-center gap-2 mb-4" aria-hidden="true">
                 <span className="hh-glass-stat hh-float-chip-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium text-[var(--color-emerald-pale)]">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-emerald-mint)]" />
-                  {hasRealJobs ? 'Real jobs · all professions' : 'Sample catalog'}
+                  {hasRealJobs && hasSampleJobs ? 'Real jobs + labelled sample' : hasRealJobs ? 'Real jobs · all professions' : 'Sample catalog'}
                 </span>
                 <span className="hh-glass-stat hh-float-chip-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium text-[var(--color-emerald-pale)]">
                   <GraduationCap className="h-3.5 w-3.5 text-[var(--color-emerald-mint)]" />

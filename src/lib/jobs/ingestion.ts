@@ -527,7 +527,10 @@ export function sortJobs(jobs: Job[], sortBy: 'freshness' | 'relevance' | 'compa
 
   switch (sortBy) {
     case 'freshness':
-      return sorted.sort((a, b) => new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime());
+      // Real jobs always before labelled sample, then newest first.
+      return sorted.sort((a, b) =>
+        Number(Boolean(a.isSample)) - Number(Boolean(b.isSample)) ||
+        new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime());
     case 'relevance':
       return sorted.sort((a, b) => b.ghostRiskScore - a.ghostRiskScore);
     case 'company':
