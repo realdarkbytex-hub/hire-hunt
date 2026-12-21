@@ -459,7 +459,7 @@ export async function fetchIndustryPulse(): Promise<IndustryArticle[]> {
 export function computeSkillDemand(jobs: Job[]): Array<{ skill: string; count: number; sharePct: number }> {
   const counts = new Map<string, number>();
   for (const job of jobs) {
-    for (const tech of job.techStack) {
+    for (const tech of new Set(job.techStack.map((t) => t.trim()))) {
       const normalized = tech.trim();
       if (!normalized) continue;
       counts.set(normalized, (counts.get(normalized) || 0) + 1);
