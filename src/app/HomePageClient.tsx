@@ -406,6 +406,22 @@ export function HomePageClient({
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               transition={{ duration: 0.65, ease: [0.23, 1, 0.32, 1] }}
             >
+              {/* Floating Liquid-Glass Feature Chips (real product attributes, aria-hidden) */}
+              <div className="hidden sm:flex flex-wrap items-center gap-2 mb-4" aria-hidden="true">
+                <span className="hh-glass-stat hh-float-chip-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium text-white">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-accent)]" />
+                  Company career pages
+                </span>
+                <span className="hh-glass-stat hh-float-chip-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium text-white">
+                  <GraduationCap className="h-3.5 w-3.5 text-[var(--color-orb-sand)]" />
+                  Fresher 0–5 yrs
+                </span>
+                <span className="hh-glass-stat hh-float-chip-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium text-white">
+                  <MapPin className="h-3.5 w-3.5 text-[var(--color-orb-teal)]" />
+                  Remote &amp; India cities
+                </span>
+              </div>
+
               <h1 className="font-display text-[28px] sm:text-[36px] lg:text-[42px] font-bold tracking-tight leading-[1.1] text-white">
                 Direct jobs for Indian freshers, straight from company career pages.
               </h1>
@@ -436,7 +452,7 @@ export function HomePageClient({
             initial={reduceMotion ? false : { opacity: 0, y: 16, filter: 'blur(5px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.65, delay: 0.1, ease: [0.23, 1, 0.32, 1] }}
-            className="mt-6 max-w-4xl rounded-[14px] hh-glass-search p-2 grid grid-cols-1 md:grid-cols-[1fr_240px_auto] gap-2"
+            className="mt-6 max-w-4xl relative rounded-[14px] hh-glass-search hh-liquid-refract p-2 grid grid-cols-1 md:grid-cols-[1fr_240px_auto] gap-2"
           >
             <div className="relative flex items-center">
               <label htmlFor="search-what" className="sr-only">

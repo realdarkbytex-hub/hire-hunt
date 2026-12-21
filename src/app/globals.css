@@ -207,43 +207,53 @@
    Theme 9 Glass / Blur Surfaces + @supports Solid Fallbacks
    ============================================================================ */
 
-/* 1. Sticky Frosted Teal Header */
+/* 1. Sticky Frosted Liquid-Glass Teal Header */
 .hh-glass-header {
   background-color: var(--color-dark-header);
   backdrop-filter: blur(14px) saturate(140%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   border-bottom: 1px solid var(--color-dark-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 28px rgba(13, 43, 46, 0.18);
 }
 
-/* 3. Glass Search Bar */
+/* 3. Liquid-Glass Search Bar */
 .hh-glass-search {
   background-color: var(--color-surface-search);
-  backdrop-filter: blur(16px) saturate(135%);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(20, 102, 107, 0.08),
+    var(--shadow-lg);
   transition: transform var(--duration-normal) var(--ease-out),
               box-shadow var(--duration-normal) var(--ease-out),
-              border-color var(--duration-fast) var(--ease-out);
+              border-color var(--duration-fast) var(--ease-out),
+              border-radius var(--duration-normal) var(--ease-out);
 }
 
 .hh-glass-search:hover,
 .hh-glass-search:focus-within {
   transform: translateY(-2px);
   border-color: var(--color-accent);
-  box-shadow: 0 20px 44px rgba(13, 43, 46, 0.18), 0 0 0 3px rgba(217, 123, 82, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 20px 44px rgba(13, 43, 46, 0.18),
+    0 0 0 3px rgba(217, 123, 82, 0.28);
 }
 
-/* 4. Hero Glass Chips & Stat Cards */
+/* 4. Hero Liquid-Glass Chips & Stat Cards */
 .hh-glass-chip {
   background-color: rgba(255, 255, 255, 0.10);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 18px rgba(255, 255, 255, 0.04);
   transition: background-color var(--duration-fast) var(--ease-out),
               border-color var(--duration-fast) var(--ease-out),
               color var(--duration-fast) var(--ease-out),
-              transform var(--duration-fast) var(--ease-out);
+              transform var(--duration-fast) var(--ease-out),
+              border-radius var(--duration-fast) var(--ease-out);
 }
 
 .hh-glass-chip:hover,
@@ -251,16 +261,51 @@
   background-color: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 6px 18px rgba(217, 123, 82, 0.28);
 }
 
 .hh-glass-stat {
   background-color: rgba(255, 255, 255, 0.11);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 0 22px rgba(255, 255, 255, 0.05);
 }
 
-/* 5. Glass Job Cards over Ivory */
+/* Optional edge refraction helper — desktop & no-reduced-motion only */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .hh-liquid-refract::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    backdrop-filter: url(#hh-liquid-glass) blur(1px);
+    -webkit-backdrop-filter: blur(1px);
+    opacity: 0.35;
+    z-index: 0;
+  }
+}
+
+/* Gentle depth float for decorative hero chips */
+@keyframes hh-chip-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+
+.hh-float-chip-1 { animation: hh-chip-float 6.5s var(--ease-in-out) infinite; }
+.hh-float-chip-2 { animation: hh-chip-float 8.2s var(--ease-in-out) infinite 0.6s; }
+.hh-float-chip-3 { animation: hh-chip-float 7.4s var(--ease-in-out) infinite 1.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hh-float-chip-1,
+  .hh-float-chip-2,
+  .hh-float-chip-3 {
+    animation: none !important;
+  }
+}
+
+/* 5. Lighter Glass Job Cards over Ivory (no SVG displacement — keeps scrolling 60fps) */
 .hh-glass-card,
 .card,
 .glass-card,
@@ -270,7 +315,7 @@
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-sm);
   transition: transform var(--duration-normal) var(--ease-out),
               border-color var(--duration-fast) var(--ease-out),
               box-shadow var(--duration-normal) var(--ease-out),
