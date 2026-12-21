@@ -5,6 +5,7 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/db';
 import { signInSchema } from '@/lib/validations';
 import { authConfig } from './auth.config';
+import { rateLimit } from '@/lib/security';
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -22,6 +23,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!parsed.success) {
           return null;
         }
+        // Brute-force guard: 10 attempts / 15 min per email, generic null.
+        if (!rateLimit(`login:${parsed.data.email.toLowerCase()}`, 10, 15 * 60_000)) return null;
 
         const user = await prisma.user.findUnique({
           where: { email: parsed.data.email },

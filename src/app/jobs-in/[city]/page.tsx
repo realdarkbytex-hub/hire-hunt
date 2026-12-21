@@ -4,6 +4,7 @@ import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { primaryCity, citySlug, cityFromSlug, seoMetadata, jobListJsonLd } from '@/lib/phase5';
 import { JobMiniList, PageShell } from '@/components/phase5/JobMiniList';
+import { escapeJsonLd } from '@/lib/security';
 
 export const dynamic = 'force-dynamic';
 async function load(slug: string) {
@@ -26,7 +27,7 @@ export default async function CityJobsPage({ params }: { params: Promise<{ city:
   if (!city) notFound();
   return (
     <PageShell title={`Jobs in ${city}`} sub={`${jobs.length} open roles in ${city} — every profession, fresher first. Estimated salaries are labelled.`}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jobListJsonLd(jobs, `Jobs in ${city}`)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeJsonLd(jobListJsonLd(jobs, `Jobs in ${city}`)) }} />
       <JobMiniList jobs={jobs.slice(0, 60)} />
     </PageShell>
   );

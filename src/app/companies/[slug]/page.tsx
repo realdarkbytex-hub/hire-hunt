@@ -4,6 +4,7 @@ import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { groupCompanies, formatLPA, seoMetadata, jobListJsonLd } from '@/lib/phase5';
 import { JobMiniList, PageShell } from '@/components/phase5/JobMiniList';
+import { escapeJsonLd } from '@/lib/security';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +27,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   return (
     <PageShell title={`${company.name} jobs`}
       sub={`${company.jobs.length} open roles · ${company.locations.join(', ')} · ${company.professions.join(', ')}`}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jobListJsonLd(company.jobs, `${company.name} jobs`)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeJsonLd(jobListJsonLd(company.jobs, `${company.name} jobs`)) }} />
       <div className="flex flex-wrap gap-3 mb-6">
         <span className="rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)] font-bold text-[13px] px-3 py-2">
           {company.salaryMin != null

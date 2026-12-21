@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   Search,
@@ -55,9 +56,9 @@ function StatCountUp({ target, label }: { target: number; label: string }) {
       initial={{ opacity: 0.9, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-      className="hh-glass-stat rounded-[12px] px-4 py-3 min-w-[120px]"
+      className="hh-glass-stat rounded-[12px] px-3.5 py-2.5 min-w-[104px]"
     >
-      <p className="font-display text-[22px] sm:text-[24px] font-bold text-white leading-none tabular-nums">
+      <p className="font-display text-[20px] sm:text-[22px] font-bold text-white leading-none tabular-nums">
         {target}
       </p>
       <p className="text-[12px] font-medium text-[var(--color-emerald-pale)] mt-1">{label}</p>
@@ -167,17 +168,6 @@ export function HomePageClient({
     [openJobs, allProfessionChips, showAllProfessions]
   );
 
-  const marqueeItems = useMemo(() => {
-    const trust = [
-      hasRealJobs && hasSampleJobs ? `${realJobsCount} real jobs first · sample catalog labelled below` : hasRealJobs ? 'Real jobs, refreshed daily' : 'Sample catalog — real ingestion coming soon',
-      ...(lastUpdated ? [`Last updated ${new Date(lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`] : []),
-      'Estimated salaries are labelled',
-      'Fresher-friendly 0–5 yrs',
-      'No paid job listings',
-    ];
-    const cats = popularChips.map((c) => `${c.label} (${c.count})`);
-    return [...trust, ...cats];
-  }, [popularChips, hasRealJobs, hasSampleJobs, realJobsCount, lastUpdated]);
 
   const filteredJobs = useMemo(() => {
     let result = filterJobs(openJobs, filters);
@@ -400,7 +390,7 @@ export function HomePageClient({
         <div className="hh-orb hh-orb-mid w-80 h-80 -bottom-24 left-[2%]" aria-hidden="true" />
         <div className="hh-orb hh-orb-pale w-56 h-56 top-[20%] right-[32%]" aria-hidden="true" />
 
-        <div className="container-hh py-9 sm:py-12 relative z-10">
+        <div className="container-hh py-6 sm:py-8 relative z-10">
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <motion.div
               className="max-w-3xl"
@@ -408,26 +398,11 @@ export function HomePageClient({
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               transition={{ duration: 0.65, ease: [0.23, 1, 0.32, 1] }}
             >
-              {/* Floating Liquid-Glass Chips (real attributes, aria-hidden) */}
-              <div className="hidden sm:flex flex-wrap items-center gap-2 mb-4" aria-hidden="true">
-                <span className="hh-glass-stat hh-float-chip-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium text-[var(--color-emerald-pale)]">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-emerald-mint)]" />
-                  {hasRealJobs && hasSampleJobs ? 'Real jobs + labelled sample' : hasRealJobs ? 'Real jobs · all professions' : 'Sample catalog'}
-                </span>
-                <span className="hh-glass-stat hh-float-chip-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium text-[var(--color-emerald-pale)]">
-                  <GraduationCap className="h-3.5 w-3.5 text-[var(--color-emerald-mint)]" />
-                  Fresher 0–5 yrs
-                </span>
-                <span className="hh-glass-stat hh-float-chip-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium text-[var(--color-emerald-pale)]">
-                  <MapPin className="h-3.5 w-3.5 text-[var(--color-emerald-mint)]" />
-                  Remote &amp; India cities
-                </span>
-              </div>
 
-              <h1 className="font-display text-[28px] sm:text-[36px] lg:text-[42px] font-bold tracking-tight leading-[1.1] text-white">
+              <h1 className="font-display text-[26px] sm:text-[32px] lg:text-[36px] font-bold tracking-tight leading-[1.1] text-white">
                 {tr('heroTitle')}
               </h1>
-              <p className="mt-3 text-[15px] sm:text-[16px] text-[var(--color-emerald-pale)] leading-relaxed max-w-2xl">
+              <p className="mt-2 text-[14px] sm:text-[15px] text-[var(--color-emerald-pale)] leading-relaxed max-w-2xl">
                 {tr('heroSub')}
               </p>
             </motion.div>
@@ -453,7 +428,7 @@ export function HomePageClient({
             initial={reduceMotion ? false : { opacity: 0, y: 16, filter: 'blur(5px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.65, delay: 0.1, ease: [0.23, 1, 0.32, 1] }}
-            className="mt-6 max-w-4xl relative rounded-[14px] hh-glass-search hh-liquid-refract p-2 grid grid-cols-1 md:grid-cols-[1fr_240px_auto] gap-2"
+            className="mt-5 max-w-4xl relative rounded-[14px] hh-glass-search hh-liquid-refract p-2 grid grid-cols-1 md:grid-cols-[1fr_240px_auto] gap-2"
           >
             <div className="relative z-10 flex items-center">
               <label htmlFor="search-what" className="sr-only">
@@ -502,7 +477,7 @@ export function HomePageClient({
 
           {/* Popular Glass Chips (hover/active fills #5EBE97 with #071D16 text) */}
           {popularChips.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className="mt-3.5 flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--color-emerald-pale)] mr-1">
                 <TrendingUp className="h-3.5 w-3.5 text-[var(--color-emerald-mint)]" aria-hidden="true" />
                 Trending:
@@ -539,8 +514,13 @@ export function HomePageClient({
               })}
             </div>
           )}
+          <p className="mt-2.5 text-[12px] text-[var(--color-emerald-pale)]">
+            {hasRealJobs && hasSampleJobs ? `${realJobsCount} real jobs first · sample catalog labelled` : hasRealJobs ? 'Real jobs, refreshed daily' : 'Sample catalog — real ingestion coming soon'}
+            {lastUpdated ? ` · Last updated ${new Date(lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''}
+            {' · Estimated salaries are labelled · No paid job listings'}
+          </p>
           {professionChips.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Profession filter">
+            <div className="mt-2 flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Profession filter">
               <span className="text-[13px] font-medium text-[var(--color-emerald-pale)] mr-1">Profession:</span>
               {professionChips.map((chip) => {
                 const active = filters.category?.includes(chip.label);
@@ -575,27 +555,12 @@ export function HomePageClient({
         </div>
       </section>
 
-      {/* Slow Marquee of Real Categories & Trust Points */}
-      <div className="hh-marquee overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-emerald-pale)]/45 py-2.5" aria-label="Platform highlights">
-        <div className="hh-marquee-track px-4">
-          {[...marqueeItems, ...marqueeItems].map((item, i) => (
-            <span
-              key={`${item}-${i}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-glass)] text-[12px] font-medium text-[var(--color-emerald-deep)] whitespace-nowrap"
-            >
-              <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-emerald-mid)] shrink-0" aria-hidden="true" />
-              {item}
-            </span>
-          ))}
-        </div>
-      </div>
 
-      <AiPanel jobs={openJobs} onSelectJob={setSelectedJob} />
       {/* Results with Soft Mint Ambient Glow */}
       <section ref={resultsRef} className="relative overflow-x-clip">
         <div className="hh-results-glow" aria-hidden="true" />
 
-        <div className="container-hh py-7 sm:py-9 scroll-mt-16 relative z-10">
+        <div className="container-hh py-5 sm:py-7 scroll-mt-16 relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -756,6 +721,24 @@ export function HomePageClient({
               )}
             </div>
           </div>
+        </div>
+      </section>
+
+      <AiPanel jobs={openJobs} onSelectJob={setSelectedJob} />
+
+      {/* Collections + industry news, compact strip below AI */}
+      <section className="container-hh pb-10 -mt-2" aria-label="Explore more">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Link href="/collections" className="rounded-[14px] hh-glass-card p-4 flex items-center justify-between gap-3 hover:border-[var(--color-emerald-mid)] transition-colors">
+            <span><span className="block font-display text-[15px] font-semibold text-[var(--color-ink)]">Job collections</span>
+            <span className="block text-[13px] text-[var(--color-ink-secondary)] mt-0.5">Curated lists by skill, city and profession</span></span>
+            <span aria-hidden="true" className="text-[var(--color-emerald-primary)] font-semibold">→</span>
+          </Link>
+          <Link href="/industry" className="rounded-[14px] hh-glass-card p-4 flex items-center justify-between gap-3 hover:border-[var(--color-emerald-mid)] transition-colors">
+            <span><span className="block font-display text-[15px] font-semibold text-[var(--color-ink)]">Industry &amp; career news</span>
+            <span className="block text-[13px] text-[var(--color-ink-secondary)] mt-0.5">Hiring trends and career growth updates</span></span>
+            <span aria-hidden="true" className="text-[var(--color-emerald-primary)] font-semibold">→</span>
+          </Link>
         </div>
       </section>
 

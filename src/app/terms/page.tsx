@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'Terms of Use — HireHunt',
   description: 'Simple, honest terms for using HireHunt job listings, AI features and resume builder.',
@@ -21,7 +22,7 @@ export default function TermsPage() {
       <p className={P}>HireHunt is free. No genuine employer asks candidates to pay for an offer letter, training kit or interview slot. If someone asks for money in our name or an employer&apos;s name, it is a scam — do not pay.</p>
 
       <h2 className={H}>Your account and content</h2>
-      <p className={P}>Keep your account details accurate and your sign-in secure. Your resume and tracker data belong to you; we only store them to provide the service (see the <a className="font-semibold text-[var(--color-primary)] hover:underline" href="/privacy">Privacy Policy</a>). Do not misuse the site — no scraping at scale, spam, or trying to break security.</p>
+      <p className={P}>Keep your account details accurate and your sign-in secure. Your resume and tracker data belong to you; we only store them to provide the service (see the <Link className="font-semibold text-[var(--color-primary)] hover:underline" href="/privacy">Privacy Policy</Link>). Do not misuse the site — no scraping at scale, spam, or trying to break security.</p>
 
       <h2 className={H}>Availability</h2>
       <p className={P}>HireHunt is provided as-is, free of charge. We may change or stop features, and we are not liable for decisions made based on listings or AI suggestions.</p>

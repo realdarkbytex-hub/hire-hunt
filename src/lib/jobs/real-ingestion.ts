@@ -9,6 +9,7 @@
 import { createHash } from 'crypto';
 import { prisma } from '@/lib/db';
 import type { ExperienceLevel, Specialization, WorkMode } from '@/types/job';
+import { safeHttpsUrl } from '@/lib/security';
 import { clampPostedDate, extractSkills, inferNewsTopic, isEngineeringTitle, normalizeLocation, stripHtmlText } from '@/lib/jobs/enrich';
 
 export type IngestionSourceId = 'adzuna' | 'ats' | 'remote' | 'jooble' | 'news';
@@ -542,6 +543,7 @@ export function planPersist(jobs: NormalizedJob[], existing: ExistingJobRow[]): 
   const priority = (src: string) => SOURCE_PRIORITY[src] ?? 1;
   for (const job of unique) {
     if (isExpired(job)) continue;
+    if (!safeHttpsUrl(job.applyUrl)) continue; // never store non-https apply links
     const sameSource = bySourceKey.get(`${job.source}|${job.externalId}`);
     if (sameSource) {
       if (claimed.has(sameSource.id)) { deduped++; continue; }

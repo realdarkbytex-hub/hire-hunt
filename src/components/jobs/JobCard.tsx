@@ -143,7 +143,7 @@ export function JobCard({
         'group rounded-[14px] hh-glass-card cursor-pointer',
         !fulfilled && 'hh-job-card',
         fulfilled && 'bg-[var(--color-surface-muted)] opacity-85',
-        compact ? 'p-4' : 'p-4 sm:p-5',
+        compact ? 'p-4' : 'p-4 sm:p-[18px]',
         className
       )}
     >
@@ -193,7 +193,7 @@ export function JobCard({
               </p>
             </div>
 
-            {fit && <span className="flex flex-col items-center gap-0.5"><FitRing score={fit.fitScore} /><span className="text-[10px] font-semibold text-[var(--color-ink-secondary)]">{fit.hasSkillTags ? 'AI fit' : 'AI fit · no skill tags'}</span></span>}
+            {fit && <span className="flex flex-col items-center gap-0.5"><FitRing score={fit.fitScore} size={38} /><span className="text-[10px] font-semibold text-[var(--color-ink-secondary)]">AI fit</span></span>}
             {/* Save Button (44x44px touch target) */}
             {onSave && (
               <button
@@ -222,7 +222,7 @@ export function JobCard({
           </div>
 
           {/* Scan Strip: Location + Work mode + Experience + Salary */}
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px]">
+          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px]">
             <span className="inline-flex items-center gap-1.5 text-[var(--color-ink)] font-medium">
               {renderWorkModeIcon(job.workMode)}
               <span>
@@ -265,7 +265,7 @@ export function JobCard({
           {!compact && job.techStack && job.techStack.length > 0 && (
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {Array.from(new Set(job.techStack.map((t) => t.trim()).filter(Boolean)))
-                .slice(0, 4)
+                .slice(0, 3)
                 .map((tech) => (
                   <span
                     key={tech}
@@ -278,7 +278,7 @@ export function JobCard({
           )}
 
           {/* Footer Row: Source + Posted + Single Clear Apply Action */}
-          <div className="mt-3.5 pt-3 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div className="mt-3 pt-2.5 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--color-ink-secondary)]">
               <span className="hh-source-chip inline-flex items-center gap-1 font-medium text-[var(--color-ink)]">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-emerald-mid)] shrink-0" aria-hidden="true" />
@@ -327,7 +327,7 @@ export function JobCardSkeleton({ compact = false }: { compact?: boolean }) {
     <div
       className={cn(
         'rounded-[14px] hh-glass-card',
-        compact ? 'p-4' : 'p-4 sm:p-5'
+        compact ? 'p-4' : 'p-4 sm:p-[18px]'
       )}
       aria-hidden="true"
     >

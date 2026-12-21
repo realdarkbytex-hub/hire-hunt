@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { aiRateLimitOk, clientIp } from '@/lib/security';
 import { ASSISTANT_ROUTE_DEADLINE_MS, askJobAssistantWithAi } from '@/lib/ai';
 import { DEFAULT_CANDIDATE_PROFILE, findMatchingJobsFallback } from '@/lib/ai-fallback';
 import { getCachedCatalogJobs, getJobsFromDbOrMock } from '@/lib/jobs/repository';
@@ -15,6 +16,7 @@ const AssistantRequestSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  if (!aiRateLimitOk(clientIp(request.headers))) return NextResponse.json({ error: 'Too many requests. Please wait a bit.' }, { status: 429 });
   // Hard deadline from route entry: covers body parse + catalog load + AI.
   const deadlineAt = Date.now() + ASSISTANT_ROUTE_DEADLINE_MS;
   let query = '';
