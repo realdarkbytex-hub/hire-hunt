@@ -1,0 +1,183 @@
+// @vitest-environment node
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Job } from '@/types/job';
+import {
+  DEFAULT_CANDIDATE_PROFILE,
+  computeKeywordFitScore,
+  findMatchingJobsFallback,
+  summarizeJobFallback,
+} from '@/lib/ai-fallback';
+
+const mockCreate = vi.fn();
+
+vi.mock('openai', () => {
+  return {
+    default: vi.fn().mockImplementation(function MockOpenAI() {
+      return {
+        chat: {
+          completions: {
+            create: mockCreate,
+          },
+        },
+      };
+    }),
+  };
+});
+
+import {
+  askJobAssistantWithAi,
+  clearAiCaches,
+  rankJobsWithAi,
+  summarizeJobWithAi,
+} from '@/lib/ai';
+
+const SAMPLE_JOBS: Job[] = [
+  {
+    id: 'job-py-1',
+    slug: 'python-ai-automation-intern-delhi',
+    title: 'Python AI Automation Intern',
+    company: 'Acme Agents Lab',
+    companyType: 'startup',
+    location: 'New Delhi, India',
+    workMode: 'hybrid',
+    experienceLevel: 'internship',
+    specialization: ['data-ai', 'backend'],
+    techStack: ['Python', 'AI automation', 'agents', 'FastAPI'],
+    description: 'Build Python automation agents and workflow pipelines.',
+    requirements: ['Python scripting', 'Interest in AI automation and agents'],
+    highlights: ['Work directly on AI agents and Python automation scripts'],
+    postedAt: new Date().toISOString(),
+    lastSeenAt: new Date().toISOString(),
+    freshnessTag: '24h',
+    ghostRiskScore: 5,
+    ghostRiskLevel: 'verified',
+    sourceBoard: 'Direct Career Page',
+    applyUrl: 'https://example.com/jobs/python-ai-intern/apply',
+    isRemoteIndia: false,
+    status: 'open',
+  },
+  {
+    id: 'job-java-2',
+    slug: 'junior-java-platform-engineer-blr',
+    title: 'Junior Java Platform Engineer',
+    company: 'LegacyFin Systems',
+    companyType: 'enterprise',
+    location: 'Bengaluru, India',
+    workMode: 'onsite',
+    experienceLevel: 'junior',
+    specialization: ['backend'],
+    techStack: ['Java', 'Spring Boot', 'Kafka', 'Oracle'],
+    description: 'Build high-throughput banking settlements in Java.',
+    requirements: ['Java', 'Spring Boot'],
+    highlights: ['Enterprise scale systems'],
+    postedAt: new Date().toISOString(),
+    lastSeenAt: new Date().toISOString(),
+    freshnessTag: '24h',
+    ghostRiskScore: 10,
+    ghostRiskLevel: 'verified',
+    sourceBoard: 'Direct Career Page',
+    applyUrl: 'https://example.com/jobs/java-architect/apply',
+    isRemoteIndia: false,
+    status: 'open',
+  },
+];
+
+describe('NVIDIA NIM AI integration & silent fallback', () => {
+  const originalKey = process.env.NVIDIA_API_KEY;
+
+  beforeEach(() => {
+    clearAiCaches();
+    mockCreate.mockReset();
+    delete process.env.NVIDIA_API_KEY;
+  });
+
+  afterAll(() => {
+    if (originalKey !== undefined) {
+      process.env.NVIDIA_API_KEY = originalKey;
+    } else {
+      delete process.env.NVIDIA_API_KEY;
+    }
+  });
+
+  it('computes higher keyword fit score for matching intern Python/AI role when key is missing', async () => {
+    const pyScore = computeKeywordFitScore(SAMPLE_JOBS[0], DEFAULT_CANDIDATE_PROFILE);
+    const javaScore = computeKeywordFitScore(SAMPLE_JOBS[1], DEFAULT_CANDIDATE_PROFILE);
+    expect(pyScore.fitScore).toBeGreaterThan(javaScore.fitScore);
+
+    const ranked = await rankJobsWithAi(SAMPLE_JOBS, DEFAULT_CANDIDATE_PROFILE);
+    expect(ranked.source).toBe('fallback');
+    expect(ranked.rankings).toHaveLength(2);
+    expect(ranked.rankings[0].jobId).toBe('job-py-1');
+  });
+
+  it('uses NVIDIA NIM for AI Fit Score v2, caches for 1 hour, and drops hallucinated IDs', async () => {
+    process.env.NVIDIA_API_KEY = 'test-only-dummy-value';
+    mockCreate.mockResolvedValueOnce({
+      choices: [
+        {
+          message: {
+            content: JSON.stringify({
+              rankings: [
+                { jobId: 'job-py-1', fitScore: 91, reason: 'Strong Python and AI agent skill match.' },
+                { jobId: 'invented-fake-id', fitScore: 99, reason: 'Fake job should be ignored.' },
+              ],
+            }),
+          },
+        },
+      ],
+    });
+
+    const first = await rankJobsWithAi(SAMPLE_JOBS, DEFAULT_CANDIDATE_PROFILE, 'user-1');
+    expect(first.source).toBe('ai');
+    expect(first.cached).toBe(false);
+    expect(first.rankings.map(r => r.jobId)).toEqual(['job-py-1', 'job-java-2']);
+    expect(first.rankings[0].fitScore).toBe(91);
+
+    const second = await rankJobsWithAi(SAMPLE_JOBS, DEFAULT_CANDIDATE_PROFILE, 'user-1');
+    expect(second.source).toBe('ai');
+    expect(second.cached).toBe(true);
+    expect(mockCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back silently on NVIDIA errors or timeouts for summarizer', async () => {
+    process.env.NVIDIA_API_KEY = 'test-only-dummy-value';
+    mockCreate.mockRejectedValueOnce(new Error('Request timed out'));
+
+    const res = await summarizeJobWithAi(SAMPLE_JOBS[0], DEFAULT_CANDIDATE_PROFILE);
+    expect(res.source).toBe('fallback');
+    expect(res.summary).toContain('Python AI Automation Intern');
+
+    const directFallback = summarizeJobFallback(SAMPLE_JOBS[0], DEFAULT_CANDIDATE_PROFILE);
+    expect(directFallback.matchedSkills).toContain('Python');
+  });
+
+  it('never hallucinates jobs in AI Job Assistant and filters to real DB/API jobs only', async () => {
+    process.env.NVIDIA_API_KEY = 'test-only-dummy-value';
+    mockCreate.mockResolvedValueOnce({
+      choices: [
+        {
+          message: {
+            content: JSON.stringify({
+              message: 'Found a real Delhi AI automation internship for you.',
+              jobIds: ['job-py-1', 'non-existent-id'],
+            }),
+          },
+        },
+      ],
+    });
+
+    const found = await askJobAssistantWithAi(
+      'AI automation internships in Delhi',
+      SAMPLE_JOBS,
+      DEFAULT_CANDIDATE_PROFILE,
+      'user-1'
+    );
+    expect(found.source).toBe('ai');
+    expect(found.jobs).toHaveLength(1);
+    expect(found.jobs[0].id).toBe('job-py-1');
+
+    const none = findMatchingJobsFallback(SAMPLE_JOBS, 'Blockchain Rust jobs in Mars');
+    expect(none.message).toBe('No matching jobs found');
+    expect(none.jobs).toHaveLength(0);
+  });
+});

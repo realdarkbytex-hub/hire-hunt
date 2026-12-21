@@ -1,0 +1,248 @@
+import {
+  FreshnessTag as PrismaFreshnessTag,
+  Job as PrismaJob,
+  JobListingStatus as PrismaJobListingStatus,
+  Specialization as PrismaSpecialization,
+} from '@prisma/client';
+import { prisma } from '@/lib/db';
+import { MOCK_JOBS } from '@/lib/jobs/mock-data';
+import { filterJobs } from '@/lib/jobs/ingestion';
+import {
+  inferJobMetaFromSlug,
+  InferredJobMeta,
+  isJobFulfilled,
+} from '@/lib/jobs/fulfilled';
+import { checkApplyUrlIs404 } from '@/lib/jobs/apply-check';
+import type {
+  FreshnessTag,
+  Job,
+  JobListingStatus,
+  JobResolutionStatus,
+  Specialization,
+} from '@/types/job';
+
+const PRISMA_SPECIALIZATION_TO_DOMAIN: Record<PrismaSpecialization, Specialization> = {
+  frontend: 'frontend',
+  backend: 'backend',
+  fullstack: 'fullstack',
+  data_ai: 'data-ai',
+  qa_testing: 'qa-testing',
+  devops_cloud: 'devops-cloud',
+  ui_ux_design: 'ui-ux-design',
+};
+
+const PRISMA_FRESHNESS_TO_DOMAIN: Record<PrismaFreshnessTag, FreshnessTag> = {
+  h24: '24h',
+  d3: '3d',
+  d7: '7d',
+  d30: '30d',
+  older: 'older',
+};
+
+const PRISMA_STATUS_TO_DOMAIN: Record<PrismaJobListingStatus, JobListingStatus> = {
+  open: 'open',
+  filled: 'filled',
+  closed: 'closed',
+};
+
+export function mapPrismaJobToDomain(record: PrismaJob): Job {
+  const status = PRISMA_STATUS_TO_DOMAIN[record.status];
+  const postedAt = record.postedAt.toISOString();
+  const lastSeenAt = record.lastSeenAt.toISOString();
+
+  const mapped: Job = {
+    id: record.id,
+    slug: record.slug,
+    title: record.title,
+    company: record.company,
+    companyType: record.companyType,
+    location: record.location,
+    workMode: record.workMode,
+    experienceLevel: record.experienceLevel,
+    specialization: Array.from(
+      new Set(record.specialization.map((s) => PRISMA_SPECIALIZATION_TO_DOMAIN[s]))
+    ),
+    techStack: Array.from(new Set(record.techStack)),
+    postedAt,
+    lastSeenAt,
+    status,
+    isActive: record.isActive,
+    freshnessTag: PRISMA_FRESHNESS_TO_DOMAIN[record.freshnessTag],
+    ghostRiskScore: record.ghostRiskScore,
+    ghostRiskLevel: record.ghostRiskLevel,
+    sourceBoard: record.sourceBoard,
+    applyUrl: record.applyUrl,
+    description: record.description,
+    requirements: record.requirements,
+    highlights: record.highlights,
+    salaryRange:
+      record.salaryMin !== null && record.salaryMax !== null
+        ? {
+            min: record.salaryMin,
+            max: record.salaryMax,
+            currency: record.salaryCurrency,
+          }
+        : undefined,
+    isRemoteIndia: record.isRemoteIndia,
+  };
+
+  mapped.isFulfilled = isJobFulfilled(mapped);
+  return mapped;
+}
+
+/**
+ * Loads jobs from PostgreSQL (preserving filled/closed status and ghost-aged jobs),
+ * falling back to MOCK_JOBS if the database has not been seeded or is unreachable.
+ */
+export async function getJobsFromDbOrMock(): Promise<Job[]> {
+  try {
+    const dbJobs = await prisma.job.findMany({
+      orderBy: { postedAt: 'desc' },
+    });
+
+    if (dbJobs.length > 0) {
+      return dbJobs.map(mapPrismaJobToDomain);
+    }
+  } catch (error) {
+    console.warn('Falling back to mock jobs (DB unavailable):', error);
+  }
+
+  return MOCK_JOBS.map((job) => ({
+    ...job,
+    status: job.status ?? 'open',
+    isActive: job.isActive ?? true,
+    lastSeenAt: job.lastSeenAt ?? job.postedAt,
+    isFulfilled: isJobFulfilled(job),
+  }));
+}
+
+/**
+ * Selects 3-4 open similar jobs matching specialization and/or company.
+ */
+export function getSimilarOpenJobs(
+  allJobs: Job[],
+  options: {
+    excludeId?: string;
+    excludeSlug?: string;
+    specialization?: Specialization[];
+    company?: string;
+    limit?: number;
+  }
+): Job[] {
+  const limit = options.limit ?? 4;
+  const openJobs = allJobs.filter(
+    (j) =>
+      j.id !== options.excludeId &&
+      j.slug !== options.excludeSlug &&
+      !isJobFulfilled(j)
+  );
+
+  const sameCompany = options.company
+    ? openJobs.filter((j) => j.company.toLowerCase() === options.company?.toLowerCase())
+    : [];
+
+  const sameCategory =
+    options.specialization && options.specialization.length > 0
+      ? filterJobs(openJobs, { specialization: options.specialization })
+      : [];
+
+  const merged: Job[] = [];
+  const seenIds = new Set<string>();
+
+  for (const candidate of [...sameCategory, ...sameCompany, ...openJobs]) {
+    if (seenIds.has(candidate.id)) continue;
+    seenIds.add(candidate.id);
+    merged.push(candidate);
+    if (merged.length >= limit) break;
+  }
+
+  return merged;
+}
+
+export interface ResolvedJobResult {
+  status: JobResolutionStatus;
+  job: Job | null;
+  inferredMeta: InferredJobMeta | null;
+  similarJobs: Job[];
+}
+
+/**
+ * Resolves a job detail page or API request by slug without ever triggering 404:
+ * returns 'open', 'fulfilled', or 'not_found' with similar open jobs.
+ */
+export async function resolveJobDetailBySlug(slug: string): Promise<ResolvedJobResult> {
+  const allJobs = await getJobsFromDbOrMock();
+
+  let dbRecord: PrismaJob | null = null;
+  try {
+    dbRecord = await prisma.job.findUnique({ where: { slug } });
+  } catch {
+    dbRecord = null;
+  }
+
+  let job: Job | null = dbRecord
+    ? mapPrismaJobToDomain(dbRecord)
+    : allJobs.find((j) => j.slug === slug) ?? null;
+
+  if (!job) {
+    const inferredMeta = inferJobMetaFromSlug(slug);
+    const similarJobs = getSimilarOpenJobs(allJobs, {
+      excludeSlug: slug,
+      specialization: inferredMeta.specialization,
+      company: inferredMeta.company,
+      limit: 4,
+    });
+
+    return {
+      status: 'not_found',
+      job: null,
+      inferredMeta,
+      similarJobs,
+    };
+  }
+
+  let fulfilled = isJobFulfilled(job);
+
+  // If still marked open, verify external Apply link is not returning 404/410
+  if (!fulfilled && job.applyUrl) {
+    const applyIs404 = await checkApplyUrlIs404(job.applyUrl);
+    if (applyIs404) {
+      fulfilled = true;
+      job = {
+        ...job,
+        status: 'filled',
+        isActive: false,
+        isFulfilled: true,
+      };
+
+      // Keep the job in DB and mark it fulfilled so title/company remain available
+      if (dbRecord) {
+        await prisma.job
+          .update({
+            where: { id: dbRecord.id },
+            data: {
+              status: 'filled',
+              isActive: false,
+              fulfilledAt: dbRecord.fulfilledAt ?? new Date(),
+            },
+          })
+          .catch(() => undefined);
+      }
+    }
+  }
+
+  const similarJobs = getSimilarOpenJobs(allJobs, {
+    excludeId: job.id,
+    excludeSlug: job.slug,
+    specialization: job.specialization,
+    company: job.company,
+    limit: 4,
+  });
+
+  return {
+    status: fulfilled ? 'fulfilled' : 'open',
+    job,
+    inferredMeta: null,
+    similarJobs,
+  };
+}

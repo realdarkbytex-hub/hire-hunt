@@ -1,0 +1,277 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// Enums (aligned 1:1 with src/types/job.ts)
+// ============================================================================
+
+enum WorkMode {
+  remote
+  hybrid
+  onsite
+}
+
+enum ExperienceLevel {
+  internship
+  fresher
+  junior
+}
+
+enum Specialization {
+  frontend
+  backend
+  fullstack
+  data_ai      @map("data-ai")
+  qa_testing   @map("qa-testing")
+  devops_cloud @map("devops-cloud")
+  ui_ux_design @map("ui-ux-design")
+}
+
+enum FreshnessTag {
+  h24   @map("24h")
+  d3    @map("3d")
+  d7    @map("7d")
+  d30   @map("30d")
+  older
+}
+
+enum GhostRiskLevel {
+  verified
+  likely
+  stale
+}
+
+enum ApplicationStatus {
+  saved
+  applied
+  interview
+  offer
+  rejected
+}
+
+enum CompanyType {
+  product
+  service
+  startup
+  enterprise
+}
+
+enum CollectionType {
+  region
+  tech_stack @map("tech-stack")
+  role_track @map("role-track")
+}
+
+enum JobListingStatus {
+  open
+  filled
+  closed
+}
+
+// ============================================================================
+// Auth.js v5 / NextAuth Models (@auth/prisma-adapter)
+// ============================================================================
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  profile       UserProfile?
+  applications  Application[]
+  savedSearches SavedSearch[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ============================================================================
+// HireHunt Domain Models
+// ============================================================================
+
+model Job {
+  id              String           @id @default(cuid())
+  slug            String           @unique
+  title           String
+  company         String
+  companyType     CompanyType
+  location        String
+  workMode        WorkMode
+  experienceLevel ExperienceLevel
+  specialization  Specialization[]
+  techStack       String[]
+  postedAt        DateTime
+  freshnessTag    FreshnessTag
+  ghostRiskScore  Int
+  ghostRiskLevel  GhostRiskLevel
+  sourceBoard     String
+  applyUrl        String
+  description     String           @db.Text
+  requirements    String[]
+  highlights      String[]
+  salaryMin       Int?
+  salaryMax       Int?
+  salaryCurrency  String           @default("INR")
+  isRemoteIndia   Boolean          @default(false)
+  isActive        Boolean          @default(true)
+  status          JobListingStatus @default(open)
+  lastSeenAt      DateTime         @default(now())
+  fulfilledAt     DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  applications Application[]
+
+  @@index([workMode])
+  @@index([experienceLevel])
+  @@index([location])
+  @@index([postedAt(sort: Desc)])
+  @@index([ghostRiskLevel])
+  @@index([status])
+  @@map("jobs")
+}
+
+model Application {
+  id             String            @id @default(cuid())
+  userId         String
+  jobId          String
+  jobRefId       String?
+  jobSlug        String
+  jobTitle       String?
+  company        String?
+  status         ApplicationStatus @default(saved)
+  appliedAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  notes          String            @default("") @db.Text
+  interviewDates String[]
+  offerDetails   String?           @db.Text
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job  Job? @relation(fields: [jobRefId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, jobId])
+  @@index([userId, status])
+  @@map("applications")
+}
+
+model UserProfile {
+  userId             String     @id
+  headline           String?
+  bio                String?    @db.Text
+  skills             String[]
+  projects           Json?
+  experience         String?
+  preferredLocations String[]
+  preferredWorkModes WorkMode[]
+  resumeUrl          String?
+  portfolioUrl       String?
+  linkedinUrl        String?
+  githubUrl          String?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model Collection {
+  id          String         @id @default(cuid())
+  slug        String         @unique
+  title       String
+  description String         @db.Text
+  icon        String
+  type        CollectionType
+  jobCount    Int            @default(0)
+  filters     Json
+  isCurated   Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@map("collections")
+}
+
+model PipelineRun {
+  id               String    @id @default(cuid())
+  startedAt        DateTime  @default(now())
+  completedAt      DateTime?
+  status           String
+  jobsIngested     Int       @default(0)
+  jobsNormalized   Int       @default(0)
+  jobsEnriched     Int       @default(0)
+  jobsDeduplicated Int       @default(0)
+  jobsFinal        Int       @default(0)
+  stageTimings     Json?
+  errorMessage     String?   @db.Text
+  triggeredBy      String    @default("manual")
+
+  @@map("pipeline_runs")
+}
+
+model SavedSearch {
+  id        String   @id @default(cuid())
+  userId    String
+  query     String?
+  category  String?
+  company   String?
+  location  String?
+  jobSlug   String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("saved_searches")
+}

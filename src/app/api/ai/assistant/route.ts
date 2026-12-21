@@ -1,0 +1,56 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import { askJobAssistantWithAi } from '@/lib/ai';
+import { DEFAULT_CANDIDATE_PROFILE } from '@/lib/ai-fallback';
+import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
+
+const AssistantRequestSchema = z.object({
+  query: z.string().trim().min(1).max(280),
+  profile: z
+    .object({
+      education: z.string().min(1).max(120).optional(),
+      skills: z.array(z.string().min(1).max(60)).min(1).max(20).optional(),
+    })
+    .optional(),
+});
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json().catch(() => null);
+    const parsed = AssistantRequestSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Please enter a valid job question.', details: parsed.error.flatten() },
+        { status: 400 }
+      );
+    }
+
+    const availableJobs = await getJobsFromDbOrMock();
+    const profile = {
+      education: parsed.data.profile?.education ?? DEFAULT_CANDIDATE_PROFILE.education,
+      skills: parsed.data.profile?.skills ?? DEFAULT_CANDIDATE_PROFILE.skills,
+    };
+
+    const rateLimitKey =
+      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
+
+    const result = await askJobAssistantWithAi(
+      parsed.data.query,
+      availableJobs,
+      profile,
+      rateLimitKey
+    );
+
+    return NextResponse.json(result);
+  } catch {
+    return NextResponse.json(
+      {
+        source: 'fallback',
+        cached: false,
+        message: 'No matching jobs found',
+        jobs: [],
+      },
+      { status: 200 }
+    );
+  }
+}

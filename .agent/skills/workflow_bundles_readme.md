@@ -1,0 +1,1 @@
+/home/nikspc/.claude/skills/workflow_bundles_readme.md

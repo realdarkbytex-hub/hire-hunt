@@ -1,0 +1,27 @@
+{
+  "name": "Hire Hunt — Job Discovery & Placement Readiness",
+  "short_name": "Hire Hunt",
+  "description": "Discover direct company career openings, track applications, and match skills to job descriptions. Built for Indian students, freshers, and early-career tech professionals.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F1F17",
+  "theme_color": "#0F1F17",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "education", "productivity"],
+  "lang": "en-IN",
+  "dir": "ltr"
+}

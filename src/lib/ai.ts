@@ -1,0 +1,453 @@
+import OpenAI from 'openai';
+import type { Job } from '@/types/job';
+import {
+  DEFAULT_CANDIDATE_PROFILE,
+  computeKeywordFitScore,
+  findMatchingJobsFallback,
+  rankJobsFallback,
+  summarizeJobFallback,
+  type AiAssistantResult,
+  type AiRankItem,
+  type AiRankResult,
+  type AiSummaryResult,
+  type CandidateProfile,
+} from '@/lib/ai-fallback';
+
+if (typeof window !== 'undefined') {
+  throw new Error('src/lib/ai.ts must only be imported in server-side code.');
+}
+
+export const NVIDIA_BASE_URL = 'https://integrate.api.nvidia.com/v1';
+export const NVIDIA_MODEL =
+  process.env.NVIDIA_MODEL?.trim() || 'nvidia/nemotron-3.5-bolt-e4b';
+const NVIDIA_FALLBACK_MODELS = [
+  'nvidia/nemotron-3.5-bolt-e4b',
+  'mistralai/mistral-large-4-1t-a52b',
+];
+export const NVIDIA_TEMPERATURE = 0.3;
+export const NVIDIA_MAX_TOKENS = 500;
+export const AI_TIMEOUT_MS = 10_000;
+export const AI_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+const SEARCH_RATE_LIMIT_MS = 1_500;
+let activeNimModel: string | null = null;
+
+interface CacheEntry<T> {
+  value: T;
+  expiresAt: number;
+}
+
+const rankCache = new Map<string, CacheEntry<AiRankItem[]>>();
+const summaryCache = new Map<string, CacheEntry<Omit<AiSummaryResult, 'source' | 'cached'>>>();
+const assistantCache = new Map<string, CacheEntry<{ message: string; jobIds: string[] }>>();
+const inFlightRequests = new Map<string, Promise<unknown>>();
+const lastSearchCallByKey = new Map<string, number>();
+
+export function clearAiCaches(): void {
+  rankCache.clear();
+  summaryCache.clear();
+  assistantCache.clear();
+  inFlightRequests.clear();
+  lastSearchCallByKey.clear();
+}
+
+function getCachedValue<T>(cache: Map<string, CacheEntry<T>>, key: string): T | null {
+  const entry = cache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    cache.delete(key);
+    return null;
+  }
+  return entry.value;
+}
+
+function setCachedValue<T>(cache: Map<string, CacheEntry<T>>, key: string, value: T): void {
+  cache.set(key, {
+    value,
+    expiresAt: Date.now() + AI_CACHE_TTL_MS,
+  });
+}
+
+function canInvokeSearchAi(rateLimitKey: string): boolean {
+  const now = Date.now();
+  const prev = lastSearchCallByKey.get(rateLimitKey) ?? 0;
+  if (now - prev < SEARCH_RATE_LIMIT_MS) {
+    return false;
+  }
+  lastSearchCallByKey.set(rateLimitKey, now);
+  return true;
+}
+
+function getNvidiaClient(): OpenAI | null {
+  const apiKey = process.env.NVIDIA_API_KEY?.trim();
+  if (!apiKey) return null;
+
+  return new OpenAI({
+    apiKey,
+    baseURL: NVIDIA_BASE_URL,
+    timeout: AI_TIMEOUT_MS,
+    maxRetries: 0,
+  });
+}
+
+function extractJsonObject(raw: string): unknown {
+  const trimmed = raw.trim();
+  const fencedMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const jsonCandidate = fencedMatch ? fencedMatch[1].trim() : trimmed;
+  const start = jsonCandidate.indexOf('{');
+  const end = jsonCandidate.lastIndexOf('}');
+  if (start === -1 || end <= start) {
+    throw new Error('AI response did not contain valid JSON');
+  }
+  return JSON.parse(jsonCandidate.slice(start, end + 1));
+}
+
+async function runChatCompletion(
+  client: OpenAI,
+  systemPrompt: string,
+  userPrompt: string
+): Promise<string> {
+  const candidates = Array.from(
+    new Set([activeNimModel ?? NVIDIA_MODEL, ...NVIDIA_FALLBACK_MODELS])
+  );
+
+  let lastError: unknown;
+  for (const model of candidates) {
+    try {
+      const response = await client.chat.completions.create(
+        {
+          model,
+          temperature: NVIDIA_TEMPERATURE,
+          max_tokens: NVIDIA_MAX_TOKENS,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+        },
+        { signal: AbortSignal.timeout(AI_TIMEOUT_MS) }
+      );
+
+      const content = response.choices[0]?.message?.content;
+      if (!content) {
+        throw new Error('Empty AI completion');
+      }
+      activeNimModel = model;
+      return content;
+    } catch (err) {
+      lastError = err;
+      const status = (err as { status?: number })?.status;
+      // Only rotate models on retired/not-found errors (404/410)
+      if (status !== 404 && status !== 410) {
+        throw err;
+      }
+    }
+  }
+
+  throw lastError ?? new Error('No NVIDIA NIM chat model succeeded');
+}
+
+function compactJobForPrompt(job: Job) {
+  return {
+    id: job.id,
+    title: job.title,
+    company: job.company,
+    location: job.location,
+    workMode: job.workMode,
+    experienceLevel: job.experienceLevel,
+    techStack: job.techStack.slice(0, 6),
+    highlights: job.highlights.slice(0, 3),
+  };
+}
+
+/**
+ * Ranks up to the top 10 jobs using NVIDIA NIM with 1-hour caching and silent fallback.
+ */
+export async function rankJobsWithAi(
+  jobs: Job[],
+  profile: CandidateProfile = DEFAULT_CANDIDATE_PROFILE,
+  rateLimitKey = 'global'
+): Promise<AiRankResult> {
+  const topJobs = jobs.slice(0, 10);
+  if (topJobs.length === 0) {
+    return { source: 'fallback', cached: false, rankings: [] };
+  }
+
+  const profileKey = `${profile.education}|${profile.skills.join(',')}`;
+  const cacheKey = `rank:${profileKey}:${topJobs.map(j => j.id).join(',')}`;
+  const cached = getCachedValue(rankCache, cacheKey);
+  if (cached) {
+    return { source: 'ai', cached: true, rankings: cached };
+  }
+
+  const client = getNvidiaClient();
+  if (!client || !canInvokeSearchAi(`rank:${rateLimitKey}`)) {
+    return rankJobsFallback(topJobs, profile);
+  }
+
+  const existingInFlight = inFlightRequests.get(cacheKey) as Promise<AiRankResult> | undefined;
+  if (existingInFlight) {
+    return existingInFlight;
+  }
+
+  const task = (async (): Promise<AiRankResult> => {
+    try {
+      const systemPrompt = [
+        'You evaluate job fit for a candidate.',
+        'STRICT RULES:',
+        '- ONLY score the jobs provided in the JSON input.',
+        '- NEVER invent experience, skills, credentials, or jobs.',
+        '- Output ONLY valid JSON: {"rankings":[{"jobId":"...","fitScore":0,"reason":"..."}]}.',
+        '- Keep each reason under 16 words in plain English.',
+      ].join('\n');
+
+      const userPrompt = JSON.stringify({
+        candidate: profile,
+        jobs: topJobs.map(compactJobForPrompt),
+      });
+
+      const content = await runChatCompletion(client, systemPrompt, userPrompt);
+      const parsed = extractJsonObject(content) as {
+        rankings?: Array<{ jobId?: string; fitScore?: number; reason?: string }>;
+      };
+
+      const validIds = new Set(topJobs.map(j => j.id));
+      const aiMap = new Map<string, AiRankItem>();
+
+      for (const item of parsed.rankings ?? []) {
+        if (!item?.jobId || !validIds.has(item.jobId)) continue;
+        const score = Number(item.fitScore);
+        const clampedScore = Number.isFinite(score)
+          ? Math.max(0, Math.min(100, Math.round(score)))
+          : computeKeywordFitScore(topJobs.find(j => j.id === item.jobId)!, profile).fitScore;
+        const reason = typeof item.reason === 'string' && item.reason.trim().length > 0
+          ? item.reason.trim().replace(/\s+/g, ' ').slice(0, 140)
+          : computeKeywordFitScore(topJobs.find(j => j.id === item.jobId)!, profile).reason;
+
+        aiMap.set(item.jobId, {
+          jobId: item.jobId,
+          fitScore: clampedScore,
+          reason,
+        });
+      }
+
+      if (aiMap.size === 0) {
+        return rankJobsFallback(topJobs, profile);
+      }
+
+      const finalRankings = topJobs.map(job => {
+        const aiRank = aiMap.get(job.id);
+        if (aiRank) return aiRank;
+        const fb = computeKeywordFitScore(job, profile);
+        return { jobId: job.id, fitScore: fb.fitScore, reason: fb.reason };
+      });
+
+      setCachedValue(rankCache, cacheKey, finalRankings);
+      return { source: 'ai', cached: false, rankings: finalRankings };
+    } catch {
+      return rankJobsFallback(topJobs, profile);
+    } finally {
+      inFlightRequests.delete(cacheKey);
+    }
+  })();
+
+  inFlightRequests.set(cacheKey, task);
+  return task;
+}
+
+/**
+ * Generates a 2-3 line plain-English summary of why a role fits the candidate.
+ */
+export async function summarizeJobWithAi(
+  job: Job,
+  profile: CandidateProfile = DEFAULT_CANDIDATE_PROFILE
+): Promise<AiSummaryResult> {
+  const profileKey = `${profile.education}|${profile.skills.join(',')}`;
+  const cacheKey = `summary:${job.id}:${profileKey}`;
+  const cached = getCachedValue(summaryCache, cacheKey);
+  if (cached) {
+    return { source: 'ai', cached: true, ...cached };
+  }
+
+  const client = getNvidiaClient();
+  if (!client) {
+    return summarizeJobFallback(job, profile);
+  }
+
+  const existingInFlight = inFlightRequests.get(cacheKey) as Promise<AiSummaryResult> | undefined;
+  if (existingInFlight) {
+    return existingInFlight;
+  }
+
+  const task = (async (): Promise<AiSummaryResult> => {
+    try {
+      const systemPrompt = [
+        'Explain in 2-3 short, plain-English sentences (no jargon) how well a job fits the student.',
+        'Cover: (1) what the role needs, (2) which of the student skills match, (3) which skill is missing.',
+        'STRICT RULES:',
+        '- NEVER invent experience or skills the student does not have.',
+        '- Output ONLY valid JSON: {"summary":"...","matchedSkills":["..."],"missingSkills":["..."]}.',
+      ].join('\n');
+
+      const userPrompt = JSON.stringify({
+        candidate: profile,
+        job: {
+          ...compactJobForPrompt(job),
+          description: job.description.slice(0, 700),
+        },
+      });
+
+      const content = await runChatCompletion(client, systemPrompt, userPrompt);
+      const parsed = extractJsonObject(content) as {
+        summary?: string;
+        matchedSkills?: string[];
+        missingSkills?: string[];
+      };
+
+      const summary = typeof parsed.summary === 'string' ? parsed.summary.trim() : '';
+      if (!summary) {
+        return summarizeJobFallback(job, profile);
+      }
+
+      const allowedSkillsLower = new Set(profile.skills.map(s => s.toLowerCase()));
+      const matchedSkills = Array.isArray(parsed.matchedSkills)
+        ? parsed.matchedSkills
+            .filter((s): s is string => typeof s === 'string' && allowedSkillsLower.has(s.toLowerCase()))
+            .slice(0, 6)
+        : [];
+      const missingSkills = Array.isArray(parsed.missingSkills)
+        ? parsed.missingSkills
+            .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+            .slice(0, 4)
+        : [];
+
+      const payload = { summary, matchedSkills, missingSkills };
+      setCachedValue(summaryCache, cacheKey, payload);
+      return { source: 'ai', cached: false, ...payload };
+    } catch {
+      return summarizeJobFallback(job, profile);
+    } finally {
+      inFlightRequests.delete(cacheKey);
+    }
+  })();
+
+  inFlightRequests.set(cacheKey, task);
+  return task;
+}
+
+/**
+ * Finds real DB/API jobs matching a natural-language user prompt.
+ * Never fabricates jobs, companies, salaries, or links.
+ */
+export async function askJobAssistantWithAi(
+  query: string,
+  availableJobs: Job[],
+  profile: CandidateProfile = DEFAULT_CANDIDATE_PROFILE,
+  rateLimitKey = 'global'
+): Promise<AiAssistantResult> {
+  const cleanQuery = query.trim();
+  if (!cleanQuery || availableJobs.length === 0) {
+    return {
+      source: 'fallback',
+      cached: false,
+      message: 'No matching jobs found',
+      jobs: [],
+    };
+  }
+
+  const openJobs = availableJobs.filter(job => job.status !== 'filled' && job.status !== 'closed');
+  const jobMap = new Map(openJobs.map(job => [job.id, job]));
+
+  const normalizedQueryKey = cleanQuery.toLowerCase().replace(/\s+/g, ' ');
+  const cacheKey = `assistant:${normalizedQueryKey}`;
+  const cached = getCachedValue(assistantCache, cacheKey);
+  if (cached) {
+    const resolvedJobs = cached.jobIds
+      .map(id => jobMap.get(id))
+      .filter((job): job is Job => Boolean(job));
+    return {
+      source: 'ai',
+      cached: true,
+      message: resolvedJobs.length > 0 ? cached.message : 'No matching jobs found',
+      jobs: resolvedJobs,
+    };
+  }
+
+  // Pre-filter real open jobs strictly from DB/API before passing to NIM so prompt stays bounded.
+  const prefiltered = findMatchingJobsFallback(openJobs, cleanQuery, profile, 20);
+  if (prefiltered.jobs.length === 0) {
+    return {
+      source: 'fallback',
+      cached: false,
+      message: 'No matching jobs found',
+      jobs: [],
+    };
+  }
+
+  const client = getNvidiaClient();
+  if (!client || !canInvokeSearchAi(`assistant:${rateLimitKey}`)) {
+    return findMatchingJobsFallback(openJobs, cleanQuery, profile, 6);
+  }
+
+  const existingInFlight = inFlightRequests.get(cacheKey) as Promise<AiAssistantResult> | undefined;
+  if (existingInFlight) {
+    return existingInFlight;
+  }
+
+  const task = (async (): Promise<AiAssistantResult> => {
+    try {
+      const systemPrompt = [
+        'You help a student find matching jobs strictly from the provided real database job list.',
+        'STRICT RULES:',
+        '- ONLY select job IDs that exist verbatim in the provided jobs array.',
+        '- NEVER invent any job title, company, salary, or URL.',
+        '- If none of the provided jobs genuinely match the user request (including location/role constraints), return {"message":"No matching jobs found","jobIds":[]}.',
+        '- Output ONLY valid JSON: {"message":"...","jobIds":["..."]} with at most 5 jobIds.',
+      ].join('\n');
+
+      const userPrompt = JSON.stringify({
+        query: cleanQuery,
+        candidate: profile,
+        jobs: prefiltered.jobs.map(compactJobForPrompt),
+      });
+
+      const content = await runChatCompletion(client, systemPrompt, userPrompt);
+      const parsed = extractJsonObject(content) as {
+        message?: string;
+        jobIds?: string[];
+      };
+
+      const validIds = Array.isArray(parsed.jobIds)
+        ? Array.from(new Set(parsed.jobIds.filter((id): id is string => typeof id === 'string' && jobMap.has(id)))).slice(0, 5)
+        : [];
+
+      const resolvedJobs = validIds
+        .map(id => jobMap.get(id))
+        .filter((job): job is Job => Boolean(job));
+
+      const finalMessage =
+        resolvedJobs.length > 0 && typeof parsed.message === 'string' && parsed.message.trim().length > 0
+          ? parsed.message.trim().slice(0, 240)
+          : resolvedJobs.length > 0
+            ? `Found ${resolvedJobs.length} matching open role${resolvedJobs.length === 1 ? '' : 's'} for you.`
+            : 'No matching jobs found';
+
+      setCachedValue(assistantCache, cacheKey, {
+        message: finalMessage,
+        jobIds: resolvedJobs.map(j => j.id),
+      });
+
+      return {
+        source: 'ai',
+        cached: false,
+        message: finalMessage,
+        jobs: resolvedJobs,
+      };
+    } catch {
+      return findMatchingJobsFallback(openJobs, cleanQuery, profile, 6);
+    } finally {
+      inFlightRequests.delete(cacheKey);
+    }
+  })();
+
+  inFlightRequests.set(cacheKey, task);
+  return task;
+}
