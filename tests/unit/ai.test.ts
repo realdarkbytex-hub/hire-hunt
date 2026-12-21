@@ -87,9 +87,9 @@ const SAMPLE_JOBS: Job[] = [
 ];
 
 describe('NVIDIA NIM AI integration & silent fallback', () => {
-  it('defaults to working qwen model with 12s route / 8s AI budget', () => {
+  it('defaults to working qwen model with 15s route / 8s AI budget', () => {
     expect(NVIDIA_MODEL).toBe(process.env.NVIDIA_MODEL?.trim() || 'qwen/qwen4-35b-a3b');
-    expect(ASSISTANT_ROUTE_DEADLINE_MS).toBe(12_000);
+    expect(ASSISTANT_ROUTE_DEADLINE_MS).toBe(15_000);
     expect(ASSISTANT_AI_BUDGET_MS).toBe(8_000);
   });
 
@@ -211,5 +211,19 @@ describe('NVIDIA NIM AI integration & silent fallback', () => {
     const none = findMatchingJobsFallback(SAMPLE_JOBS, 'Blockchain Rust jobs in Mars');
     expect(none.message).toBe('No matching jobs found');
     expect(none.jobs).toHaveLength(0);
+  });
+});
+
+import { parseAssistantPicks } from '@/lib/ai';
+describe('parseAssistantPicks tolerant formats', () => {
+  const valid = new Set(['a1', 'b2', '123']);
+  it('accepts jobId/why, id/reason, string and numeric ids, reasons map', () => {
+    expect(parseAssistantPicks({ picks: [{ jobId: 'a1', why: 'fits' }] }, valid)).toEqual({ ids: ['a1'], reasons: { a1: 'fits' } });
+    expect(parseAssistantPicks({ picks: [{ id: 'b2', reason: 'good' }] }, valid).ids).toEqual(['b2']);
+    expect(parseAssistantPicks({ jobIds: ['a1', 123, 'invented'] }, valid).ids).toEqual(['a1', '123']);
+    expect(parseAssistantPicks({ picks: [' b2 '], reasons: { b2: 'map reason' } }, valid)).toEqual({ ids: ['b2'], reasons: { b2: 'map reason' } });
+    expect(parseAssistantPicks({ results: [{ job_id: 'a1', explanation: 'x' }] }, valid).ids).toEqual(['a1']);
+    expect(parseAssistantPicks({ picks: [{ jobId: 'nope' }] }, valid).ids).toEqual([]);
+    expect(parseAssistantPicks(null, valid).ids).toEqual([]);
   });
 });

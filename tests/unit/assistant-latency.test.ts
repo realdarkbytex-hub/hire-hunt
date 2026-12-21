@@ -30,7 +30,7 @@ const job = (o: Partial<Job>): Job => ({
 afterEach(() => { vi.unstubAllEnvs(); clearAiCaches(); clearCatalogCache(); vi.clearAllMocks(); });
 
 describe('assistant latency budget', () => {
-  it('AI budget is 8s (qwen ~4s, route 12s)', () => {
+  it('AI budget is 8s (qwen ~4s, route 15s)', () => {
     expect(ASSISTANT_AI_BUDGET_MS).toBe(8000);
   });
   it('slow AI loses to keyword fallback within budget', async () => {
@@ -44,13 +44,13 @@ describe('assistant latency budget', () => {
     expect(r.source).toBe('fallback');
     expect(r.jobs.map((j) => j.id)).toEqual(['s1']);
   });
-  it('route deadline already spent -> immediate fallback', async () => {
+  it('catalog eating route deadline does not eat AI budget; fallback after budget', async () => {
     vi.stubEnv('NVIDIA_API_KEY', 'test-key');
     mockCreate.mockImplementation(() => new Promise(() => {}));
     const start = Date.now();
     const r = await askJobAssistantWithAi(
       'remote sales jobs for fresher', [job({})], undefined, 'deadline-test',
-      { deadlineAt: Date.now() - 1 }
+      { deadlineAt: Date.now() - 1, aiBudgetMs: 120 }
     );
     expect(Date.now() - start).toBeLessThan(1000);
     expect(r.jobs.map((j) => j.id)).toEqual(['s1']);
