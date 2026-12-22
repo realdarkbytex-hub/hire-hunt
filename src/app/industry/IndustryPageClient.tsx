@@ -29,6 +29,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useRequireAuth } from '@/components/auth/useRequireAuth';
 
 interface IndustryPageClientProps {
   initialArticles: IndustryArticle[];
@@ -55,6 +56,7 @@ export function IndustryPageClient({
   catalogCount,
   isSampleCatalog,
 }: IndustryPageClientProps) {
+  const requireAuth = useRequireAuth();
   const [activeTab, setActiveTab] = useState<'pulse' | 'growth' | 'apis'>('pulse');
   const [articles, setArticles] = useState<IndustryArticle[]>(initialArticles);
   const [selectedTopic, setSelectedTopic] = useState<'All' | IndustryArticle['topic']>('All');
@@ -461,6 +463,7 @@ export function IndustryPageClient({
                             <span className="font-mono">{formatRelativeTime(job.postedAt, new Date(), { dateOnly: job.postedDateClamped })}</span>
                             <a
                               href={job.applyUrl}
+                              onClick={(e) => { if (!requireAuth('apply')) e.preventDefault(); }}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 text-[var(--color-primary)] hover:text-[var(--color-ink)] font-medium"

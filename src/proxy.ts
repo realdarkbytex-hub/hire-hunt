@@ -1,6 +1,7 @@
 import NextAuth from 'next-auth';
 import { NextResponse } from 'next/server';
 import { authConfig } from '@/auth.config';
+import { gateReasonForPath, isGatedPath, signInUrl } from '@/lib/gate';
 
 const { auth } = NextAuth(authConfig);
 
@@ -26,9 +27,14 @@ export const proxy = auth((req) => {
     return NextResponse.redirect(buildOriginUrl(req, safeTarget));
   }
 
+  if (!isLoggedIn && isGatedPath(pathname)) {
+    const callback = pathname + req.nextUrl.search;
+    return NextResponse.redirect(buildOriginUrl(req, signInUrl(callback, gateReasonForPath(pathname))));
+  }
+
   return NextResponse.next();
 });
 
 export const config = {
-  matcher: ['/sign-in'],
+  matcher: ['/sign-in', '/resume/:path*', '/tracker/:path*', '/alerts/:path*', '/dashboard/:path*', '/profile/:path*', '/pipeline/:path*'],
 };

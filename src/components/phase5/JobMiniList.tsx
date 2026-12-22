@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Job } from '@/types/job';
 import { companySlug, formatLPA, annualSalary } from '@/lib/phase5';
+import { ApplyButton } from '@/components/jobs/JobActions';
 
 export function JobMiniList({ jobs, empty = 'No open roles right now.' }: { jobs: Job[]; empty?: string }) {
   if (!jobs.length) return <p className="text-sm text-[var(--color-ink-secondary)] py-8 text-center">{empty}</p>;
@@ -19,7 +20,7 @@ export function JobMiniList({ jobs, empty = 'No open roles right now.' }: { jobs
               {sal ? `${formatLPA(sal.min)}–${formatLPA(sal.max)}/yr${sal.predicted ? ' (estimated)' : ''}` : 'Salary not disclosed'}
             </p>
             {j.applyUrl && (
-              <a href={j.applyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-[44px] mt-1 text-[13px] font-semibold text-[var(--color-primary)] hover:underline">Apply →</a>
+              <ApplyButton job={j} label="Apply →" className="inline-flex items-center min-h-[44px] mt-1 text-[13px] font-semibold text-[var(--color-primary)] hover:underline" />
             )}
           </li>
         );

@@ -4,7 +4,8 @@ import { User, Briefcase, ArrowRight, ShieldCheck } from 'lucide-react';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/db';
 import { SignOutButton } from './SignOutButton';
-import { GuestProfile } from './GuestProfile';
+import { redirect } from 'next/navigation';
+import { signInUrl } from '@/lib/gate';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 export default async function ProfilePage() {
   const session = await auth();
   if (!session?.user?.id) {
-    return <GuestProfile />;
+    redirect(signInUrl('/profile', 'profile'));
   }
 
   let applicationCount = 0;

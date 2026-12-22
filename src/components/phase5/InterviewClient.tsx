@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Sparkles, Check } from 'lucide-react';
 import { interviewQuestions } from '@/lib/phase5';
+import { useRequireAuth } from '@/components/auth/useRequireAuth';
 
 export function InterviewClient({ professions }: { professions: string[] }) {
   const [profession, setProfession] = useState(professions[0] ?? 'Software');
@@ -9,6 +10,7 @@ export function InterviewClient({ professions }: { professions: string[] }) {
   const [source, setSource] = useState<'ai' | 'fallback'>('fallback');
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState<Record<string, boolean>>({});
+  const requireAuth = useRequireAuth();
 
   useEffect(() => {
     try { setDone(JSON.parse(localStorage.getItem('hirehunt_interview_done') ?? '{}')); } catch { /* ignore */ }
@@ -20,6 +22,7 @@ export function InterviewClient({ professions }: { professions: string[] }) {
   };
   const pick = (p: string) => { setProfession(p); setQuestions(interviewQuestions(p)); setSource('fallback'); };
   const generate = async () => {
+    if (!requireAuth('interview')) return;
     setLoading(true);
     try {
       const r = await fetch('/api/ai/interview', {

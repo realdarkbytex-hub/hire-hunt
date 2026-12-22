@@ -69,7 +69,7 @@ export function AlertsClient({ jobs, professions, cities }: { jobs: Job[]; profe
           ? 'Alert saved — it already existed on your account, so no duplicate was created.'
           : 'Alert created and saved to your account.');
       } else if (res.status === 401) {
-        setFeedback('Alert created on this device. Sign in only if you want it synced.');
+        setFeedback('Alert created.');
       } else {
         setFeedback('Alert created on this device, but saving to your account failed.');
       }

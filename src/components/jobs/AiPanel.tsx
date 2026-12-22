@@ -8,6 +8,7 @@ import { buildSkillRoadmap, computeKeywordFitScore } from '@/lib/ai-fallback';
 import { professionCounts } from '@/lib/jobs/enrich';
 import { AiJobAssistant } from './AiJobAssistant';
 import { useCountUp } from '@/lib/motion';
+import { useRequireAuth } from '@/components/auth/useRequireAuth';
 
 export function FitRing({ score, size = 44 }: { score: number; size?: number }) {
   const stroke = size >= 120 ? 10 : 4;
@@ -33,6 +34,7 @@ const cardCls = 'rounded-[18px] border border-[var(--color-border)] bg-[var(--co
 
 export function AiPanel({ jobs, onSelectJob }: { jobs: Job[]; onSelectJob?: (j: Job) => void }) {
   const { skills, save } = useUserSkills();
+  const requireAuth = useRequireAuth();
   const [input, setInput] = useState('');
   const professions = useMemo(() => professionCounts(jobs, Infinity), [jobs]);
   const [targetChoice, setTarget] = useState<string | null>(null);
@@ -53,6 +55,7 @@ export function AiPanel({ jobs, onSelectJob }: { jobs: Job[]; onSelectJob?: (j: 
   const progress = roadmap.steps.length ? Math.round((doneSteps / roadmap.steps.length) * 100) : 0;
 
   const add = (raw: string) => {
+    if (!requireAuth('ai')) return;
     const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
     if (parts.length) save([...skills, ...parts]);
   };

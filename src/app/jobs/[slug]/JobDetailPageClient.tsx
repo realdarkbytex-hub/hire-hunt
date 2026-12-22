@@ -34,6 +34,7 @@ interface JobDetailPageClientProps {
 }
 
 import { readSavedJobIds, toggleSavedJobInStore } from '@/lib/jobs/saved-store';
+import { useRequireAuth } from '@/components/auth/useRequireAuth';
 
 
 function getCompanyInitials(company: string): string {
@@ -46,6 +47,7 @@ function getCompanyInitials(company: string): string {
 export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientProps) {
   const [isSaved, setIsSaved] = useState(false);
   const [copied, setCopied] = useState(false);
+  const requireAuth = useRequireAuth();
   const salary = formatSalary(job);
   const isFresher = job.experienceLevel === 'fresher' || job.experienceLevel === 'internship';
 
@@ -54,6 +56,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
   }, [job.id]);
 
   const toggleSave = () => {
+    if (!requireAuth('save')) return;
     const next = toggleSavedJobInStore(job);
     setIsSaved(next.has(job.id));
   };
@@ -268,6 +271,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
               {job.applyUrl ? (
                 <a
                   href={job.applyUrl}
+                  onClick={(e) => { if (!requireAuth('apply')) e.preventDefault(); }}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[10px] bg-[var(--color-primary-action)] hover:bg-[var(--color-primary-action-hover)] text-[var(--color-on-primary-action)] font-semibold text-[15px] transition-colors"
@@ -326,6 +330,7 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
         {job.applyUrl ? (
           <a
             href={job.applyUrl}
+            onClick={(e) => { if (!requireAuth('apply')) e.preventDefault(); }}
             target="_blank"
             rel="noopener noreferrer"
             className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-[10px] bg-[var(--color-primary-action)] hover:bg-[var(--color-primary-action-hover)] text-[var(--color-on-primary-action)] font-semibold text-[15px]"

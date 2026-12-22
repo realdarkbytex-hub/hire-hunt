@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Logo } from '@/components/ui/Logo';
 import { oauthErrorMessage, safeCallbackUrl } from '@/lib/auth-errors';
+import { GATE_COPY, type GateReason } from '@/lib/gate';
 
 interface SignInClientProps {
   oauthEnabled: {
@@ -21,6 +22,8 @@ export function SignInClient({ oauthEnabled }: SignInClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = safeCallbackUrl(searchParams.get('callbackUrl'));
+  const reason = searchParams.get('reason') as GateReason | null;
+  const gateCopy = reason && reason in GATE_COPY ? GATE_COPY[reason] : null;
 
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [showPassword, setShowPassword] = useState(false);
@@ -116,9 +119,9 @@ export function SignInClient({ oauthEnabled }: SignInClientProps) {
             {mode === 'signin' ? 'Sign in to HireHunt' : 'Create your free account'}
           </h1>
           <p className="text-[14px] text-[var(--color-ink-secondary)]">
-            {mode === 'signin'
-              ? 'Access your saved roles and application tracker across devices.'
-              : 'Save openings and track every application from saved to offer.'}
+            {gateCopy ?? (mode === 'signin'
+              ? 'Apply, save, AI aur tracker ke liye sign in karo — ek click Google se.'
+              : 'Save openings and track every application from saved to offer.')}
           </p>
         </div>
 

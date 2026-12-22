@@ -29,6 +29,7 @@ import { companySlug } from '@/lib/phase5';
 import { fresherBadge } from '@/lib/prefs';
 import { usePrefs } from '@/components/providers/AppPrefs';
 import { ApplyButton, ShareButton } from './JobActions';
+import { useRequireAuth } from '@/components/auth/useRequireAuth';
 
 export interface CardFitInfo {
   fitScore: number;
@@ -84,7 +85,9 @@ export function JobCard({
   const { tr } = usePrefs();
   const badge = fresherBadge(job);
 
+  const requireAuth = useRequireAuth();
   const handleSave = (e: React.MouseEvent) => {
+    if (!requireAuth('save')) { e.preventDefault(); e.stopPropagation(); return; }
     e.stopPropagation();
     e.preventDefault();
     setPopKey((k) => k + 1);
