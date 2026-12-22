@@ -19,7 +19,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
           className="min-h-[44px] flex-1 rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-ink)] px-3 text-sm" />
         <button className="min-h-[44px] px-4 rounded-[10px] bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] font-semibold text-sm">Search</button>
       </form>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {companies.slice(0, 120).map((c) => (
           <li key={c.slug} className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm">
             <Link href={`/companies/${c.slug}`} className="font-display font-bold text-[var(--color-ink)] hover:text-[var(--color-primary)]">{c.name}</Link>
