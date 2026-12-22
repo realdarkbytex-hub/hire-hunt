@@ -53,21 +53,22 @@ export function fingerprintFor(title: string, company: string, location: string)
   return createHash('sha256').update(`${norm(title)}|${norm(company)}|${city}`).digest('hex');
 }
 
-const INDIA_TERMS = [
-  'india', 'bengaluru', 'bangalore', 'mumbai', 'delhi', 'gurgaon', 'gurugram',
-  'noida', 'hyderabad', 'pune', 'chennai', 'kolkata', 'ahmedabad', 'jaipur',
-  'kochi', 'coimbatore', 'indore', 'lucknow', 'chandigarh', 'remote - india',
-  'remote, india', 'india - remote',
-];
+// Word-boundary match: plain substring made "Indianapolis, IN" an India
+// job (found live on the Block board, 22 Dec 2026).
+const INDIA_LOCATION_RE =
+  /\b(india|bengaluru|bangalore|mumbai|delhi|gurgaon|gurugram|noida|hyderabad|pune|chennai|kolkata|ahmedabad|jaipur|kochi|coimbatore|indore|lucknow|chandigarh|mysuru|mysore|vadodara|surat|nagpur|bhopal|patna|guwahati|bhubaneswar|visakhapatnam|vizag|thiruvananthapuram|trivandrum|madurai|kanpur|nashik|rajkot|varanasi|dehradun|mohali|panchkula|kozhikode|thrissur|ranchi|raipur|jodhpur|udaipur|ludhiana|amritsar|agra|meerut|gandhinagar|thane|worldwide)\b/i;
 export function isIndiaLocation(location: string): boolean {
-  const l = location.toLowerCase();
-  return INDIA_TERMS.some((t) => l.includes(t));
+  return INDIA_LOCATION_RE.test(location);
+}
+/** First India location in a list (primary + secondary offices), if any. */
+export function pickIndiaLocation(locations: string[]): string | null {
+  return locations.find((l) => l && isIndiaLocation(l)) ?? null;
 }
 
 export function inferWorkMode(text: string): WorkMode {
   const t = text.toLowerCase();
   if (t.includes('hybrid')) return 'hybrid';
-  if (t.includes('remote') || t.includes('work from home') || t.includes('wfh')) return 'remote';
+  if (t.includes('remote') || t.includes('work from home') || t.includes('wfh') || t.includes('home based') || t.includes('home-based')) return 'remote';
   return 'onsite';
 }
 
@@ -185,14 +186,35 @@ export async function mapWithConcurrency<T, R>(
   return results;
 }
 
-async function getJson(fetchFn: FetchFn, url: string, init?: RequestInit): Promise<unknown> {
-  const res = await fetchFn(url, {
-    ...init,
-    signal: init?.signal ?? timeoutSignal(),
-    headers: { ...UA, ...(init?.headers ?? {}) },
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url.split('?')[0]}`);
-  return res.json();
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function getJson(
+  fetchFn: FetchFn, url: string, init?: RequestInit, retries = 0
+): Promise<unknown> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetchFn(url, {
+        ...init,
+        // Fresh timeout per attempt; a shared signal would already be aborted.
+        signal: init?.signal ?? timeoutSignal(),
+        headers: { ...UA, ...(init?.headers ?? {}) },
+      });
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status} for ${url.split('?')[0]}`);
+        // 4xx (dead slug, bad key) will not heal on retry; 429/5xx might.
+        if (res.status !== 429 && res.status < 500) throw err;
+        lastError = err;
+      } else {
+        return await res.json();
+      }
+    } catch (err) {
+      if (err instanceof Error && /^HTTP 4(?!29)/.test(err.message)) throw err;
+      lastError = err; // timeout / network: transient, retry below
+    }
+    if (attempt < retries) await sleep(300 * (attempt + 1) + Math.random() * 200);
+  }
+  throw lastError instanceof Error ? lastError : new Error(`fetch failed for ${url.split('?')[0]}`);
 }
 const asRecord = (v: unknown): Record<string, unknown> =>
   v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
@@ -266,7 +288,15 @@ export async function fetchAdzunaJobs(
 }
 // ---------------------------------------------------------------- ATS boards
 export interface AtsCompany { name: string; provider: 'greenhouse' | 'lever' | 'ashby'; slug: string }
-/** Curated India-hiring boards; extend freely. Failures are isolated per board. */
+/**
+ * Curated India-hiring boards (84). Every slug was verified live against
+ * the provider's public API on 22 Dec 2026; most had India-location roles
+ * open that day, the rest are global/remote boards whose India roles
+ * rotate. Removed that day after 404 on all three providers: Postman,
+ * BrowserStack, Razorpay, Chargebee, Atlassian, Netflix, Deel, HubSpot,
+ * Zendesk (Freshworks moved Greenhouse -> Lever). Failures are isolated
+ * per board, so a board going dark never breaks the run.
+ */
 export const ATS_COMPANIES: AtsCompany[] = [
   { name: 'Stripe', provider: 'greenhouse', slug: 'stripe' },
   { name: 'GitLab', provider: 'greenhouse', slug: 'gitlab' },
@@ -278,26 +308,80 @@ export const ATS_COMPANIES: AtsCompany[] = [
   { name: 'Airbnb', provider: 'greenhouse', slug: 'airbnb' },
   { name: 'Pinterest', provider: 'greenhouse', slug: 'pinterest' },
   { name: 'Reddit', provider: 'greenhouse', slug: 'reddit' },
-  { name: 'Postman', provider: 'greenhouse', slug: 'postman' },
-  { name: 'BrowserStack', provider: 'greenhouse', slug: 'browserstack' },
-  { name: 'Razorpay', provider: 'greenhouse', slug: 'razorpay' },
-  { name: 'Freshworks', provider: 'greenhouse', slug: 'freshworks' },
-  { name: 'Chargebee', provider: 'greenhouse', slug: 'chargebee' },
-  { name: 'Atlassian', provider: 'lever', slug: 'atlassian' },
-  { name: 'Netflix', provider: 'lever', slug: 'netflix' },
-  { name: 'Spotify', provider: 'lever', slug: 'spotify' },
+  { name: 'Figma', provider: 'greenhouse', slug: 'figma' },
   { name: 'Meesho', provider: 'lever', slug: 'meesho' },
   { name: 'CRED', provider: 'lever', slug: 'cred' },
+  { name: 'Spotify', provider: 'lever', slug: 'spotify' },
+  { name: 'Freshworks', provider: 'lever', slug: 'freshworks' },
   { name: 'Linear', provider: 'ashby', slug: 'linear' },
   { name: 'Ramp', provider: 'ashby', slug: 'ramp' },
   { name: 'Mercury', provider: 'ashby', slug: 'mercury' },
-  { name: 'Deel', provider: 'ashby', slug: 'deel' },
   { name: 'Notion', provider: 'ashby', slug: 'notion' },
   { name: 'Vercel', provider: 'ashby', slug: 'vercel' },
   { name: 'Supabase', provider: 'ashby', slug: 'supabase' },
-  { name: 'Figma', provider: 'greenhouse', slug: 'figma' },
-  { name: 'HubSpot', provider: 'greenhouse', slug: 'hubspot' },
-  { name: 'Zendesk', provider: 'greenhouse', slug: 'zendesk' },
+  { name: 'Paytm', provider: 'lever', slug: 'paytm' },
+  { name: 'Okta', provider: 'greenhouse', slug: 'okta' },
+  { name: 'Zscaler', provider: 'greenhouse', slug: 'zscaler' },
+  { name: 'Databricks', provider: 'greenhouse', slug: 'databricks' },
+  { name: 'Rubrik', provider: 'greenhouse', slug: 'rubrik' },
+  { name: 'HighRadius', provider: 'greenhouse', slug: 'highradius' },
+  { name: 'Zeta', provider: 'lever', slug: 'zeta' },
+  { name: 'Roblox', provider: 'greenhouse', slug: 'roblox' },
+  { name: 'Mindtickle', provider: 'lever', slug: 'mindtickle' },
+  { name: 'Airwallex', provider: 'ashby', slug: 'airwallex' },
+  { name: 'Deliveroo', provider: 'greenhouse', slug: 'deliveroo' },
+  { name: 'Scopely', provider: 'greenhouse', slug: 'scopely' },
+  { name: 'JFrog', provider: 'greenhouse', slug: 'jfrog' },
+  { name: 'Sumo Logic', provider: 'greenhouse', slug: 'sumologic' },
+  { name: 'OpenAI', provider: 'ashby', slug: 'openai' },
+  { name: 'Snowflake', provider: 'ashby', slug: 'snowflake' },
+  { name: 'Twilio', provider: 'greenhouse', slug: 'twilio' },
+  { name: 'Sauce Labs', provider: 'greenhouse', slug: 'saucelabs' },
+  { name: 'Groww', provider: 'greenhouse', slug: 'groww' },
+  { name: 'Anthropic', provider: 'greenhouse', slug: 'anthropic' },
+  { name: 'Turing', provider: 'greenhouse', slug: 'turing' },
+  { name: 'Handshake', provider: 'ashby', slug: 'handshake' },
+  { name: 'Druva', provider: 'greenhouse', slug: 'druva' },
+  { name: 'New Relic', provider: 'greenhouse', slug: 'newrelic' },
+  { name: 'ElevenLabs', provider: 'ashby', slug: 'elevenlabs' },
+  { name: 'Black Duck', provider: 'greenhouse', slug: 'blackduck' },
+  { name: 'Showpad', provider: 'greenhouse', slug: 'showpad' },
+  { name: 'Agoda', provider: 'greenhouse', slug: 'agoda' },
+  { name: 'Together AI', provider: 'greenhouse', slug: 'togetherai' },
+  { name: 'Sonatype', provider: 'lever', slug: 'sonatype' },
+  { name: 'Cerebras', provider: 'ashby', slug: 'cerebras' },
+  { name: 'Kenko', provider: 'lever', slug: 'kenko' },
+  { name: 'Mixpanel', provider: 'greenhouse', slug: 'mixpanel' },
+  { name: 'LaunchDarkly', provider: 'greenhouse', slug: 'launchdarkly' },
+  { name: 'GoDaddy', provider: 'greenhouse', slug: 'godaddy' },
+  { name: 'Outreach', provider: 'lever', slug: 'outreach' },
+  { name: 'Observe.AI', provider: 'greenhouse', slug: 'observeai' },
+  { name: 'Wrike', provider: 'greenhouse', slug: 'wrike' },
+  { name: 'Adyen', provider: 'greenhouse', slug: 'adyen' },
+  { name: 'Binance', provider: 'greenhouse', slug: 'binance' },
+  { name: 'Vonage', provider: 'greenhouse', slug: 'vonage' },
+  { name: 'Redis', provider: 'ashby', slug: 'redis' },
+  { name: 'Sama', provider: 'greenhouse', slug: 'samainc' },
+  { name: 'Duolingo', provider: 'greenhouse', slug: 'duolingo' },
+  { name: 'Scale AI', provider: 'greenhouse', slug: 'scaleai' },
+  { name: 'Salesloft', provider: 'greenhouse', slug: 'salesloft' },
+  { name: 'Fastly', provider: 'greenhouse', slug: 'fastly' },
+  { name: 'Labelbox', provider: 'greenhouse', slug: 'labelbox' },
+  { name: 'Appen', provider: 'greenhouse', slug: 'appen' },
+  { name: 'Zapier', provider: 'ashby', slug: 'zapier' },
+  { name: 'Thoughtworks', provider: 'ashby', slug: 'thoughtworks' },
+  { name: 'Fivetran', provider: 'greenhouse', slug: 'fivetran' },
+  { name: 'Plane', provider: 'ashby', slug: 'plane' },
+  { name: 'ClickHouse', provider: 'ashby', slug: 'clickhouse' },
+  { name: 'Bitwarden', provider: 'greenhouse', slug: 'bitwarden' },
+  { name: 'Harvey', provider: 'ashby', slug: 'harvey' },
+  { name: 'Canonical', provider: 'greenhouse', slug: 'canonical' },
+  { name: 'Asana', provider: 'greenhouse', slug: 'asana' },
+  { name: 'PagerDuty', provider: 'greenhouse', slug: 'pagerduty' },
+  { name: 'Perplexity', provider: 'ashby', slug: 'perplexity' },
+  { name: 'Snyk', provider: 'ashby', slug: 'snyk' },
+  { name: 'Amplitude', provider: 'ashby', slug: 'amplitude' },
+  { name: 'ClickUp', provider: 'ashby', slug: 'clickup' },
 ];
 
 export function normalizeGreenhouse(raw: unknown, company: string): NormalizedJob | null {
@@ -313,7 +397,11 @@ export function normalizeGreenhouse(raw: unknown, company: string): NormalizedJo
     description: stripHtml(asStr(r.content)).slice(0, 6000),
     isSnippet: false, applyUrl, sourceUrl: applyUrl,
     sourceBoard: 'Company career page',
-    postedAt: r.updated_at ? new Date(asStr(r.updated_at)) : new Date(),
+    // first_published is the real posting date; updated_at bumps on any
+    // edit and would keep stale roles "fresh" forever.
+    postedAt: r.first_published
+      ? new Date(asStr(r.first_published))
+      : r.updated_at ? new Date(asStr(r.updated_at)) : new Date(),
     salaryCurrency: 'INR', salaryPredicted: false,
     isRemoteIndia: inferWorkMode(location) === 'remote',
     categoryLabel: dept,
@@ -323,9 +411,15 @@ export function normalizeLever(raw: unknown, company: string): NormalizedJob | n
   const r = asRecord(raw);
   const cats = asRecord(r.categories);
   const title = asStr(r.text).trim();
-  const location = asStr(cats.location);
+  // Multi-office postings list every office in allLocations; the primary
+  // location alone drops India roles filed under a US HQ (e.g. Paytm).
+  const location = pickIndiaLocation([
+    asStr(cats.location),
+    ...asArray(cats.allLocations).map(asStr),
+  ]);
   const applyUrl = asStr(r.applyUrl) || asStr(r.hostedUrl);
-  if (!title || !applyUrl || !isIndiaLocation(location)) return null;
+  if (!title || !applyUrl || !location) return null;
+  const salary = asRecord(r.salaryRange);
   return baseJob({
     source: 'lever', externalId: asStr(r.id), title, company, location,
     workMode: inferWorkMode(`${location} ${asStr(r.workplaceType)}`),
@@ -333,7 +427,9 @@ export function normalizeLever(raw: unknown, company: string): NormalizedJob | n
     isSnippet: false, applyUrl, sourceUrl: asStr(r.hostedUrl) || applyUrl,
     sourceBoard: 'Company career page',
     postedAt: r.createdAt ? new Date(Number(r.createdAt)) : new Date(),
-    salaryCurrency: 'INR', salaryPredicted: false,
+    salaryMin: asNum(salary.min), salaryMax: asNum(salary.max),
+    salaryCurrency: asStr(salary.currency) || 'INR', salaryPredicted: false,
+    salaryPeriod: asStr(salary.interval) || undefined,
     isRemoteIndia: inferWorkMode(location) === 'remote',
     categoryLabel: `${asStr(cats.team)} ${asStr(cats.department)}`,
   });
@@ -341,9 +437,13 @@ export function normalizeLever(raw: unknown, company: string): NormalizedJob | n
 export function normalizeAshby(raw: unknown, company: string): NormalizedJob | null {
   const r = asRecord(raw);
   const title = asStr(r.title).trim();
-  const location = asStr(r.location);
+  // India office is often only a secondaryLocation (e.g. OpenAI Delhi/Mumbai).
+  const location = pickIndiaLocation([
+    asStr(r.location),
+    ...asArray(r.secondaryLocations).map((x) => asStr(asRecord(x).location)),
+  ]);
   const applyUrl = asStr(r.applyUrl) || asStr(r.jobUrl);
-  if (!title || !applyUrl || !isIndiaLocation(location)) return null;
+  if (!title || !applyUrl || !location) return null;
   const comp = asRecord(r.compensation);
   return baseJob({
     source: 'ashby', externalId: asStr(r.id), title, company, location,
@@ -356,27 +456,64 @@ export function normalizeAshby(raw: unknown, company: string): NormalizedJob | n
     salaryCurrency: asStr(comp.currencyCode) || 'INR', salaryPredicted: false,
     salaryPeriod: asStr(comp.interval) || undefined,
     isRemoteIndia: Boolean(r.isRemote),
-    categoryLabel: `${asStr(r.departmentName)} ${asStr(r.teamName)}`,
+    categoryLabel: `${asStr(r.department)} ${asStr(r.team)}`,
   });
 }
 
-export async function fetchAtsJobs(fetchFn: FetchFn = fetch): Promise<NormalizedJob[]> {
-  const jobs: NormalizedJob[] = [];
-  await mapWithConcurrency(ATS_COMPANIES, 8, async (c) => {
+export const ATS_CONCURRENCY = 8;
+export interface AtsFetchStats {
+  boards: number;
+  boardsOk: number;
+  boardsFailed: number;
+  /** "provider/slug" for each failed board, for cron logs. */
+  failures: string[];
+}
+
+/**
+ * Fetch every curated board with bounded concurrency, a per-attempt
+ * timeout and one retry on transient (429/5xx/network) failure.
+ * Error isolation: one dead/slow board never blocks or fails the run —
+ * it is counted in stats.failures instead of throwing.
+ */
+export async function fetchAtsJobsWithStats(
+  fetchFn: FetchFn = fetch,
+  companies: AtsCompany[] = ATS_COMPANIES
+): Promise<{ jobs: NormalizedJob[]; stats: AtsFetchStats }> {
+  const perBoard = await mapWithConcurrency(companies, ATS_CONCURRENCY, async (c) => {
     try {
+      const out: NormalizedJob[] = [];
       if (c.provider === 'greenhouse') {
-        const data = asRecord(await getJson(fetchFn, `https://boards-api.greenhouse.io/v1/boards/${c.slug}/jobs?content=true`));
-        for (const raw of asArray(data.jobs)) { const j = normalizeGreenhouse(raw, c.name); if (j) jobs.push(j); }
+        const data = asRecord(await getJson(fetchFn, `https://boards-api.greenhouse.io/v1/boards/${c.slug}/jobs?content=true`, undefined, 1));
+        for (const raw of asArray(data.jobs)) { const j = normalizeGreenhouse(raw, c.name); if (j) out.push(j); }
       } else if (c.provider === 'lever') {
-        const data = await getJson(fetchFn, `https://api.lever.co/v0/postings/${c.slug}?mode=json`);
-        for (const raw of asArray(data)) { const j = normalizeLever(raw, c.name); if (j) jobs.push(j); }
+        const data = await getJson(fetchFn, `https://api.lever.co/v0/postings/${c.slug}?mode=json`, undefined, 1);
+        for (const raw of asArray(data)) { const j = normalizeLever(raw, c.name); if (j) out.push(j); }
       } else {
-        const data = asRecord(await getJson(fetchFn, `https://api.ashbyhq.com/posting-api/job-board/${c.slug}?includeCompensation=true`));
-        for (const raw of asArray(data.jobs)) { const j = normalizeAshby(raw, c.name); if (j) jobs.push(j); }
+        const data = asRecord(await getJson(fetchFn, `https://api.ashbyhq.com/posting-api/job-board/${c.slug}?includeCompensation=true`, undefined, 1));
+        for (const raw of asArray(data.jobs)) { const j = normalizeAshby(raw, c.name); if (j) out.push(j); }
       }
-    } catch { /* one board failing never blocks others */ }
+      return { jobs: out, failure: null as string | null };
+    } catch {
+      return { jobs: [] as NormalizedJob[], failure: `${c.provider}/${c.slug}` };
+    }
   });
-  return dedupeNormalized(jobs);
+  const failures = perBoard.flatMap((r) => (r.failure ? [r.failure] : []));
+  if (failures.length > 0) {
+    console.warn(`[ats] ${failures.length}/${companies.length} boards failed: ${failures.join(', ')}`);
+  }
+  return {
+    jobs: dedupeNormalized(perBoard.flatMap((r) => r.jobs)),
+    stats: {
+      boards: companies.length,
+      boardsOk: companies.length - failures.length,
+      boardsFailed: failures.length,
+      failures,
+    },
+  };
+}
+
+export async function fetchAtsJobs(fetchFn: FetchFn = fetch): Promise<NormalizedJob[]> {
+  return (await fetchAtsJobsWithStats(fetchFn)).jobs;
 }
 
 // ---------------------------------------------------------------- remote feeds

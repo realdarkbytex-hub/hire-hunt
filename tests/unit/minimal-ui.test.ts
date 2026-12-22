@@ -13,11 +13,11 @@ describe('minimal ui', () => {
   it('flat hero, big search, profession chips', () => {
     expect(home).toContain('hh-hero-bg text-[var(--color-ink)]');
     expect(home).toContain('min-h-[54px]');
-    expect(home).toContain('Profession:');
+    expect(home).toContain("tr('profession')"); // en label "Profession:"
   });
   it('job card one-line meta, apply and trust source', () => {
     expect(card).toContain('One-line meta: salary');
-    expect(card).toContain('Verified source');
+    expect(card).toContain("tr('verifiedSource')"); // en label "Verified source"
     expect(card).toContain('<ApplyButton job={job} />');
     expect(card).toContain('JobCardSkeleton');
   });

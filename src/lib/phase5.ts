@@ -340,7 +340,7 @@ export function sitemapEntries(jobs: Job[]): SitemapEntry[] {
   });
   const staticPages = [
     page('', 1), page('/collections', 0.9), page('/industry', 0.9), page('/companies', 0.9),
-    page('/salary', 0.8), page('/interview', 0.8),
+    page('/salary', 0.8), page('/interview', 0.8), page('/scam-checker', 0.8),
     page('/privacy', 0.3, 'weekly'), page('/terms', 0.3, 'weekly'),
   ];
   const professionCounts = new Map<string, number>();

@@ -30,6 +30,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
+import { Tr, usePrefs } from '@/components/providers/AppPrefs';
 
 const COLLECTION_ICONS = {
   region: Globe,
@@ -60,6 +61,7 @@ export function CollectionsPageClient({
   initialCollectionSlug,
 }: CollectionsPageClientProps) {
   const router = useRouter();
+  const { tr } = usePrefs();
   const initialCollection = initialCollectionSlug
     ? initialCollections.find((c) => c.slug === initialCollectionSlug) ?? null
     : null;
@@ -142,7 +144,7 @@ export function CollectionsPageClient({
           <div className="container-hh py-4">
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-3">
-                <Button variant="ghost" size="icon" onClick={handleCloseCollection} aria-label="Back to collections">
+                <Button variant="ghost" size="icon" onClick={handleCloseCollection} aria-label={tr('backToCollections')}>
                   <ChevronRight className="h-5 w-5 rotate-180" />
                 </Button>
                 <div>
@@ -258,13 +260,13 @@ export function CollectionsPageClient({
         <div className="container-hh py-6">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
-              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--color-ink)]">Curated Collections</h1>
-              <p className="text-body text-[var(--color-ink-secondary)] mt-1.5">Browse roles by region, tech stack, or role track</p>
+              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--color-ink)]"><Tr k="curatedCollections" /></h1>
+              <p className="text-body text-[var(--color-ink-secondary)] mt-1.5"><Tr k="collectionsSub" /></p>
             </div>
             <div className="flex items-center gap-2">
               <Badge variant="moss" className="gap-1.5">
                 <Zap className="h-3 w-3" />
-                {initialCollections.length} collections
+                <Tr k="collectionsCount" vars={{ n: initialCollections.length }} />
               </Badge>
             </div>
           </div>
@@ -272,10 +274,10 @@ export function CollectionsPageClient({
           {/* Tab Navigation */}
           <div className="flex flex-wrap gap-2 mt-4" role="tablist">
             {[
-              { id: 'all', label: 'All', icon: <Grid className="h-4 w-4" /> },
-              { id: 'region', label: 'Regions', icon: <Globe className="h-4 w-4" /> },
-              { id: 'tech-stack', label: 'Tech Stacks', icon: <Code className="h-4 w-4" /> },
-              { id: 'role-track', label: 'Role Tracks', icon: <GraduationCap className="h-4 w-4" /> },
+              { id: 'all', label: <Tr k="all" />, icon: <Grid className="h-4 w-4" /> },
+              { id: 'region', label: <Tr k="regions" />, icon: <Globe className="h-4 w-4" /> },
+              { id: 'tech-stack', label: <Tr k="techStacks" />, icon: <Code className="h-4 w-4" /> },
+              { id: 'role-track', label: <Tr k="roleTracks" />, icon: <GraduationCap className="h-4 w-4" /> },
             ].map(tab => (
               <button
                 key={tab.id}
@@ -359,7 +361,7 @@ export function CollectionsPageClient({
 
         {filteredCollections.length === 0 && (
           <div className="text-center py-16">
-            <p className="text-body text-muted-sage">No collections found for this category.</p>
+            <p className="text-body text-muted-sage"><Tr k="noCollections" /></p>
           </div>
         )}
       </main>

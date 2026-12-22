@@ -4,7 +4,9 @@
 
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { formatDistanceToNow, parseISO } from 'date-fns';
+// No date-fns: this module is imported by nearly every client component,
+// and the one relative-time helper below is ~15 lines. Dropping the
+// dependency keeps it out of every page bundle.
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -16,7 +18,7 @@ export function formatRelativeTime(
   opts?: { dateOnly?: boolean }
 ): string {
   try {
-    const date = parseISO(dateString);
+    const date = new Date(dateString);
     if (Number.isNaN(date.getTime())) return 'Unknown';
     // Source timestamps can land a few hours in the future (timezone offsets);
     // never show future tense like "in 4 hours" for a posted job.
@@ -30,7 +32,18 @@ export function formatRelativeTime(
       if (days === 1) return 'yesterday';
       return `${days} days ago`;
     }
-    return formatDistanceToNow(date, { addSuffix: true }).replace(/^(about|almost|over|less than) /, '');
+    const secs = Math.floor((now.getTime() - date.getTime()) / 1000);
+    if (secs < 60) return 'a minute ago';
+    const mins = Math.floor(secs / 60);
+    if (mins < 60) return mins === 1 ? '1 minute ago' : `${mins} minutes ago`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return hours === 1 ? '1 hour ago' : `${hours} hours ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 30) return days === 1 ? '1 day ago' : `${days} days ago`;
+    const months = Math.floor(days / 30);
+    if (months < 12) return months === 1 ? '1 month ago' : `${months} months ago`;
+    const years = Math.floor(months / 12);
+    return years === 1 ? '1 year ago' : `${years} years ago`;
   } catch {
     return 'Unknown';
   }

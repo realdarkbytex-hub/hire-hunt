@@ -244,10 +244,12 @@ export function SignInClient({ oauthEnabled }: SignInClientProps) {
 
             {mode === 'signin' && (
               <p className="text-[13px] text-[var(--color-ink-secondary)]">
-                Forgot your password? Email reset is not available yet
+                <Link href="/forgot-password" className="font-medium text-[var(--color-primary)] hover:underline">
+                  Forgot your password?
+                </Link>
                 {hasAnyOAuth
-                  ? ' — if you signed up with Google or GitHub, use that button below.'
-                  : '.'}
+                  ? ' If you signed up with Google or GitHub, use that button below.'
+                  : ''}
               </p>
             )}
 

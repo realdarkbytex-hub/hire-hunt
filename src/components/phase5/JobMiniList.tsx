@@ -29,7 +29,7 @@ export function JobMiniList({ jobs, empty = 'No open roles right now.' }: { jobs
   );
 }
 
-export function PageShell({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
+export function PageShell({ title, sub, children }: { title: React.ReactNode; sub?: React.ReactNode; children: React.ReactNode }) {
   return (
     <main className="container-hh py-8 sm:py-12 w-full">
       <h1 className="font-display text-3xl sm:text-4xl font-bold text-[var(--color-heading)]">{title}</h1>

@@ -228,6 +228,7 @@ export async function fetchPublicJobs(): Promise<PublicJobsFetchResult> {
       const res = await fetch('https://remotive.com/api/remote-jobs?category=software-dev&limit=15', {
         headers: { 'User-Agent': 'HireHunt/1.0' },
         signal: AbortSignal.timeout(5000),
+        next: { revalidate: 900 },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
@@ -266,6 +267,7 @@ export async function fetchPublicJobs(): Promise<PublicJobsFetchResult> {
       const res = await fetch('https://www.arbeitnow.com/api/job-board-api', {
         headers: { 'User-Agent': 'HireHunt/1.0' },
         signal: AbortSignal.timeout(5000),
+        next: { revalidate: 900 },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
@@ -305,6 +307,7 @@ export async function fetchPublicJobs(): Promise<PublicJobsFetchResult> {
       const res = await fetch('https://remoteok.com/api', {
         headers: { 'User-Agent': 'HireHunt/1.0' },
         signal: AbortSignal.timeout(5000),
+        next: { revalidate: 900 },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
@@ -359,6 +362,7 @@ export async function fetchIndustryPulse(): Promise<IndustryArticle[]> {
       const res = await fetch(`https://dev.to/api/articles?tag=${encodeURIComponent(tag)}&per_page=${perPage}`, {
         headers: { 'User-Agent': 'HireHunt/1.0' },
         signal: AbortSignal.timeout(4500),
+        next: { revalidate: 1800 },
       });
       if (!res.ok) return [];
       const rows = await res.json();
@@ -389,7 +393,7 @@ export async function fetchIndustryPulse(): Promise<IndustryArticle[]> {
     try {
       const res = await fetch(
         'https://hn.algolia.com/api/v1/search?query=software+engineering+hiring+career&tags=story&hitsPerPage=8',
-        { signal: AbortSignal.timeout(4500) }
+        { signal: AbortSignal.timeout(4500), next: { revalidate: 1800 } }
       );
       if (!res.ok) return [];
       const data = await res.json();

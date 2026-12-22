@@ -12,6 +12,15 @@ import {
 import { cn } from '@/lib/utils';
 import { X, ChevronDown, SlidersHorizontal, Search, GraduationCap } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { usePrefs } from '@/components/providers/AppPrefs';
+import type { LabelKey } from '@/lib/prefs';
+
+/** Filter option values whose label is UI copy (specialization/location/skill names are data). */
+const OPTION_LABEL_KEYS: Record<string, LabelKey> = {
+  internship: 'internship', fresher: 'fresherYears', junior: 'juniorYears',
+  remote: 'remote', hybrid: 'hybrid', onsite: 'onsite',
+  '24h': 'last24h', '3d': 'last3d', '7d': 'last7d', '30d': 'last30d',
+};
 
 interface FilterPanelProps {
   filters: JobFilters;
@@ -64,7 +73,7 @@ function CheckboxList({
   selected,
   onToggle,
   searchable = false,
-  searchPlaceholder = 'Filter options...',
+  searchPlaceholder,
 }: {
   options: Array<{ value: string; label: string }>;
   selected: string[];
@@ -72,6 +81,7 @@ function CheckboxList({
   searchable?: boolean;
   searchPlaceholder?: string;
 }) {
+  const { tr } = usePrefs();
   const [query, setQuery] = useState('');
   const filtered = searchable
     ? options.filter((o) => o.label.toLowerCase().includes(query.toLowerCase()))
@@ -89,7 +99,7 @@ function CheckboxList({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={searchPlaceholder}
+            placeholder={searchPlaceholder ?? tr('filterOptions')}
             className="w-full min-h-[44px] rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] pl-8 pr-3 py-1.5 text-[13px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-emerald-mid)]/40"
           />
         </div>
@@ -114,13 +124,13 @@ function CheckboxList({
                   checked ? 'font-semibold text-[var(--color-ink)]' : 'text-[var(--color-ink-secondary)]'
                 )}
               >
-                {option.label}
+                {OPTION_LABEL_KEYS[option.value] ? tr(OPTION_LABEL_KEYS[option.value]) : option.label}
               </span>
             </label>
           );
         })}
         {filtered.length === 0 && (
-          <p className="text-[12px] text-[var(--color-ink-secondary)] px-2 py-2">No matches</p>
+          <p className="text-[12px] text-[var(--color-ink-secondary)] px-2 py-2">{tr('noMatches')}</p>
         )}
       </div>
     </div>
@@ -137,6 +147,7 @@ export function FilterPanel({
   isOpen = true,
   mode = 'desktop',
 }: FilterPanelProps) {
+  const { tr, trf } = usePrefs();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({
     experience: true,
     workMode: true,
@@ -240,7 +251,7 @@ export function FilterPanel({
       >
         <span className="inline-flex items-center gap-2">
           <GraduationCap className="h-4 w-4 shrink-0" aria-hidden="true" />
-          Fresher-friendly (0–1 yrs)
+          {tr('fresherFriendlyYears')}
         </span>
         <span
           className={cn(
@@ -255,7 +266,7 @@ export function FilterPanel({
 
       {/* Experience */}
       <FilterSection
-        title="Experience"
+        title={tr('experience')}
         expanded={expanded.experience}
         onToggle={() => toggleSection('experience')}
       >
@@ -268,7 +279,7 @@ export function FilterPanel({
 
       {/* Work Mode */}
       <FilterSection
-        title="Work mode"
+        title={tr('workMode')}
         expanded={expanded.workMode}
         onToggle={() => toggleSection('workMode')}
       >
@@ -281,7 +292,7 @@ export function FilterPanel({
 
       {/* Category / Specialization */}
       <FilterSection
-        title="Category"
+        title={tr('category')}
         expanded={expanded.specialization}
         onToggle={() => toggleSection('specialization')}
       >
@@ -294,7 +305,7 @@ export function FilterPanel({
 
       {/* Posted Date */}
       <FilterSection
-        title="Date posted"
+        title={tr('datePosted')}
         expanded={expanded.posted}
         onToggle={() => toggleSection('posted')}
       >
@@ -307,7 +318,7 @@ export function FilterPanel({
               onChange={() => onFiltersChange({ ...filters, postedWithin: undefined })}
               className="h-4 w-4 accent-[var(--color-primary)] cursor-pointer"
             />
-            <span className="text-[13px] text-[var(--color-ink)]">Any time</span>
+            <span className="text-[13px] text-[var(--color-ink)]">{tr('anyTime')}</span>
           </label>
           {FRESHNESS_OPTIONS.map((opt) => (
             <label
@@ -321,7 +332,7 @@ export function FilterPanel({
                 onChange={() => onFiltersChange({ ...filters, postedWithin: opt.value })}
                 className="h-4 w-4 accent-[var(--color-primary)] cursor-pointer"
               />
-              <span className="text-[13px] text-[var(--color-ink)]">{opt.label}</span>
+              <span className="text-[13px] text-[var(--color-ink)]">{OPTION_LABEL_KEYS[opt.value] ? tr(OPTION_LABEL_KEYS[opt.value]) : opt.label}</span>
             </label>
           ))}
         </div>
@@ -330,7 +341,7 @@ export function FilterPanel({
       {/* Location */}
       {locationOptions.length > 0 && (
         <FilterSection
-          title="Location"
+          title={tr('location')}
           expanded={expanded.location}
           onToggle={() => toggleSection('location')}
         >
@@ -339,14 +350,14 @@ export function FilterPanel({
             selected={filters.location || []}
             onToggle={(v) => toggleArrayFilter('location', v)}
             searchable={locationOptions.length > 6}
-            searchPlaceholder="Search city..."
+            searchPlaceholder={tr('searchCity')}
           />
         </FilterSection>
       )}
 
       {/* Tech Stack */}
       <FilterSection
-        title="Skills"
+        title={tr('skills')}
         expanded={expanded.techStack}
         onToggle={() => toggleSection('techStack')}
       >
@@ -355,7 +366,7 @@ export function FilterPanel({
           selected={filters.techStack || []}
           onToggle={(v) => toggleArrayFilter('techStack', v)}
           searchable
-          searchPlaceholder="Search skill..."
+          searchPlaceholder={tr('searchSkill')}
         />
       </FilterSection>
     </div>
@@ -365,7 +376,7 @@ export function FilterPanel({
   if (mode === 'mobile') {
     if (!isOpen) return null;
     return (
-      <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filter jobs">
+      <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={tr('filterJobs')}>
         <div
           className="fixed inset-0 hh-glass-overlay animate-fade-in"
           onClick={onClose}
@@ -377,13 +388,13 @@ export function FilterPanel({
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
               <h2 className="font-display text-[16px] font-semibold text-[var(--color-ink)]">
-                Filters {activeCount > 0 ? `(${activeCount})` : ''}
+                {tr('filters')} {activeCount > 0 ? `(${activeCount})` : ''}
               </h2>
             </div>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close filters"
+              aria-label={tr('closeFilters')}
               className="inline-flex items-center justify-center w-11 h-11 rounded-[8px] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] cursor-pointer"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -395,11 +406,11 @@ export function FilterPanel({
           <div className="p-4 border-t border-[var(--color-border)] bg-[var(--color-surface)] flex items-center gap-3">
             {activeCount > 0 && (
               <Button variant="secondary" onClick={clearAll} className="shrink-0">
-                Clear
+                {tr('clear')}
               </Button>
             )}
             <Button variant="primary" fullWidth onClick={onClose}>
-              Show {jobCount} {jobCount === 1 ? 'role' : 'roles'}
+              {trf(jobCount === 1 ? 'showRole' : 'showRoles', { n: jobCount })}
             </Button>
           </div>
         </aside>
@@ -410,14 +421,14 @@ export function FilterPanel({
   // Desktop Sidebar
   return (
     <aside
-      aria-label="Job filters"
+      aria-label={tr('jobFilters')}
       className="rounded-[14px] hh-glass-card p-5 sticky top-20"
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
           <h2 className="font-display text-[15px] font-semibold text-[var(--color-ink)]">
-            Filters
+            {tr('filters')}
           </h2>
           {activeCount > 0 && (
             <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] text-[11px] font-semibold tabular-nums">
@@ -431,7 +442,7 @@ export function FilterPanel({
             onClick={clearAll}
             className="text-[12px] font-semibold text-[var(--color-primary)] hover:underline cursor-pointer"
           >
-            Clear all
+            {tr('clearAll')}
           </button>
         )}
       </div>

@@ -3,10 +3,20 @@ import { Plus_Jakarta_Sans, Inter } from 'next/font/google';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
-import { InstallPrompt } from '@/components/phase5/InstallPrompt';
+import nextDynamic from 'next/dynamic';
+
+// Install prompt renders nothing until beforeinstallprompt fires; keep it
+// out of the shared layout chunk every page downloads first.
+const InstallPrompt = nextDynamic(
+  () => import('@/components/phase5/InstallPrompt').then((m) => m.InstallPrompt),
+  { loading: () => null }
+);
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { AppPrefsProvider, PREFS_INIT_SCRIPT } from '@/components/providers/AppPrefs';
 import { MotionConfig } from 'motion/react';
+import { bingSiteVerification } from '@/lib/seo-bing';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -86,6 +96,11 @@ export const metadata: Metadata = {
     images: ['/opengraph-image'],
   },
   metadataBase: new URL('https://gethirehunt.dev'),
+  // Bing Webmaster Tools ownership meta; omitted until the env var is set
+  // (see docs/seo-bing-indexnow.md). Canonical host stays gethirehunt.dev.
+  ...(bingSiteVerification()
+    ? { verification: { other: { 'msvalidate.01': bingSiteVerification() as string } } }
+    : {}),
   alternates: { languages: { 'en-IN': 'https://gethirehunt.dev', 'x-default': 'https://gethirehunt.dev' } },
   manifest: '/manifest.json',
   appleWebApp: { capable: true, title: 'HireHunt', statusBarStyle: 'black-translucent' },
@@ -157,6 +172,10 @@ export default function RootLayout({
             <InstallPrompt />
           </MotionConfig>
         </AppPrefsProvider></AuthProvider>
+        {/* Vercel Web Analytics + Speed Insights: aggregate, cookieless;
+            collect only on Vercel once enabled in the project dashboard. */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
