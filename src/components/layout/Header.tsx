@@ -53,7 +53,7 @@ export function Header() {
             <Logo size="md" showText tone="dark" />
           </Link>
 
-          <nav className="hidden xl:flex items-center gap-0.5 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Main navigation">
+          <nav className="hh-liquid-nav hidden xl:flex items-center gap-0.5 min-w-0 overflow-x-auto rounded-full p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Main navigation">
             {NAV_ITEMS.map((item) => {
               const active = isRouteActive(item.href);
               return (
@@ -62,13 +62,19 @@ export function Header() {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'inline-flex items-center min-h-[44px] px-2.5 rounded-[8px] text-[14px] font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)]',
-                    active
-                      ? 'bg-[var(--color-emerald-mint)]/18 text-[var(--color-emerald-pale)] border border-[var(--color-emerald-mint)]/35'
-                      : 'text-[var(--color-dark-muted)] hover:text-white hover:bg-white/10'
+                    'relative inline-flex items-center min-h-[44px] px-3 rounded-full text-[14px] font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)]',
+                    active ? 'text-white' : 'text-[var(--color-emerald-pale)]/85 hover:text-white'
                   )}
                 >
-                  {tr(item.label)}
+                  {active && (
+                    <motion.span
+                      layoutId="hh-desktop-active"
+                      aria-hidden="true"
+                      className="hh-liquid-indicator absolute inset-0 rounded-full"
+                      transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 480, damping: 34, mass: 0.85 }}
+                    />
+                  )}
+                  <span className="relative z-10">{tr(item.label)}</span>
                 </Link>
               );
             })}
