@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/Button';
 import { stripHtmlText } from '@/lib/jobs/enrich';
 import { useUserSkills } from '@/lib/user-skills';
 import { computeKeywordFitScore } from '@/lib/ai-fallback';
-import { FitRing } from './AiPanel';
+import { FitRing } from './FitRing';
 import { ApplyButton, ShareButton } from './JobActions';
 import { useSession } from 'next-auth/react';
 import { useRequireAuth } from '@/components/auth/useRequireAuth';

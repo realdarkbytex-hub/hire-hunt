@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -24,7 +24,7 @@ import {
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { useUserSkills } from '@/lib/user-skills';
 import { computeKeywordFitScore } from '@/lib/ai-fallback';
-import { FitRing } from './AiPanel';
+import { FitRing } from './FitRing';
 import { companySlug } from '@/lib/phase5';
 import { fresherBadge } from '@/lib/prefs';
 import { usePrefs } from '@/components/providers/AppPrefs';
@@ -64,7 +64,7 @@ function renderWorkModeIcon(mode: WorkMode) {
   return <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />;
 }
 
-export function JobCard({
+export const JobCard = memo(function JobCard({
   job,
   onSave,
   onViewDetails,
@@ -291,7 +291,7 @@ export function JobCard({
       </div>
     </article>
   );
-}
+});
 
 export function JobCardSkeleton({ compact = false }: { compact?: boolean }) {
   return (

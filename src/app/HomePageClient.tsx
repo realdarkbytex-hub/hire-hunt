@@ -3,6 +3,7 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   Search,
@@ -26,8 +27,35 @@ import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { getExperienceLabel, getSpecializationLabel, getWorkModeLabel, cn } from '@/lib/utils';
 import { JobList, JobListHeader } from '@/components/jobs/JobList';
 import { FilterPanel } from '@/components/jobs/FilterPanel';
-import { JobDetailDrawer } from '@/components/jobs/JobDetailDrawer';
-import { AiPanel } from '@/components/jobs/AiPanel';
+// Below-fold / on-demand only: keep AiPanel (+AiJobAssistant) and the job
+// drawer out of the initial homepage bundle. ssr:false — AiPanel is
+// personalised from local skills, the drawer only opens on click.
+const AiPanel = dynamic(
+  () => import('@/components/jobs/AiPanel').then((m) => m.AiPanel),
+  {
+    ssr: false,
+    loading: () => (
+      <section className="container-hh py-8" role="status" aria-busy="true" aria-label="Loading AI panel">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" aria-hidden="true">
+          <div className="skeleton min-h-[320px] rounded-[18px]" />
+          <div className="skeleton min-h-[320px] rounded-[18px]" />
+        </div>
+        <div className="skeleton mt-5 min-h-[220px] rounded-[18px]" aria-hidden="true" />
+      </section>
+    ),
+  }
+);
+const JobDetailDrawer = dynamic(
+  () => import('@/components/jobs/JobDetailDrawer').then((m) => m.JobDetailDrawer),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="fixed inset-0 z-50 flex items-center justify-center" role="status" aria-busy="true" aria-label="Loading job details">
+        <div className="skeleton h-[60vh] w-[min(92vw,560px)] rounded-[18px]" aria-hidden="true" />
+      </div>
+    ),
+  }
+);
 import { readSavedJobIds, toggleSavedJobInStore } from '@/lib/jobs/saved-store';
 import { Button } from '@/components/ui/Button';
 import { usePrefs } from '@/components/providers/AppPrefs';
@@ -92,6 +120,14 @@ export function HomePageClient({
     normalizedInitialQ.toLowerCase() === 'remote' ? '' : normalizedInitialQ
   );
   const [whereInput, setWhereInput] = useState(normalizedInitialLoc);
+  // Location filters live as you type — debounce so each keystroke doesn't
+  // re-filter/re-render the whole catalog. Submit/clear apply immediately.
+  const [debouncedWhere, setDebouncedWhere] = useState(normalizedInitialLoc);
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedWhere(whereInput), 250);
+    return () => clearTimeout(id);
+  }, [whereInput]);
+
   const [jobType, setJobType] = useState<'all' | 'full-time' | 'internship' | 'contract'>(
     initialJobType === 'full-time' || initialJobType === 'internship' || initialJobType === 'contract'
       ? initialJobType
@@ -125,6 +161,10 @@ export function HomePageClient({
   const [syncError, setSyncError] = useState<string | null>(null);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [showAllProfessions, setShowAllProfessions] = useState(false);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [debouncedWhere]);
 
   useEffect(() => {
     setSavedJobIds(readSavedJobIds());
@@ -174,7 +214,7 @@ export function HomePageClient({
 
   const filteredJobs = useMemo(() => {
     let result = filterJobs(openJobs, filters);
-    const whereTerm = whereInput.trim().toLowerCase();
+    const whereTerm = debouncedWhere.trim().toLowerCase();
     if (whereTerm && whereTerm !== 'remote') {
       result = result.filter(
         (j) =>
@@ -195,7 +235,7 @@ export function HomePageClient({
       result = result.filter((j) => savedJobIds.has(j.id));
     }
     return sortJobs(result, sortBy);
-  }, [openJobs, filters, whereInput, jobType, savedOnly, savedJobIds, sortBy]);
+  }, [openJobs, filters, debouncedWhere, jobType, savedOnly, savedJobIds, sortBy]);
 
   const visibleJobs = useMemo(
     () => filteredJobs.slice(0, visibleCount),
@@ -219,6 +259,7 @@ export function HomePageClient({
       search: whatInput.trim() || undefined,
     };
     if (whereTerm === 'remote') nextFilters.workMode = ['remote'];
+    setDebouncedWhere(whereInput);
     setFilters(nextFilters);
     resultsRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   };
@@ -298,6 +339,7 @@ export function HomePageClient({
     setFilters({});
     setWhatInput('');
     setWhereInput('');
+    setDebouncedWhere('');
     setSavedOnly(false);
     setJobType('all');
     setVisibleCount(PAGE_SIZE);
@@ -322,6 +364,7 @@ export function HomePageClient({
         label: whereInput.trim(),
         onRemove: () => {
           setWhereInput('');
+          setDebouncedWhere('');
           if (whereInput.trim().toLowerCase() === 'remote') {
             setFilters((f) => ({
               ...f,
