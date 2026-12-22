@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { isFounder, signupsByDay } from '@/lib/founder';
+import { founderEmails, isFounder, normalizeEmail, signupsByDay } from '@/lib/founder';
 
 describe('founder guard (/admin)', () => {
   it('allows only the exact FOUNDER_EMAIL, case/space-insensitive', () => {
@@ -26,6 +26,31 @@ describe('founder guard (/admin)', () => {
     // No client-side gate / leaked founder email.
     expect(page).not.toContain("'use client'");
     expect(page).not.toContain('NEXT_PUBLIC');
+  });
+  it('tolerates quoted/whitespace env values and allowlists', () => {
+    expect(normalizeEmail(' "Boss@Example.com"\n')).toBe('boss@example.com');
+    expect(isFounder('boss@example.com', '"boss@example.com"')).toBe(true);
+    expect(isFounder('boss@example.com', "'boss@example.com'")).toBe(true);
+    expect(founderEmails({ FOUNDER_EMAILS: 'a@x.com, b@y.com;c@z.com' })).toEqual([
+      'a@x.com',
+      'b@y.com',
+      'c@z.com',
+    ]);
+    expect(founderEmails({ FOUNDER_EMAIL: 'a@x.com', FOUNDER_EMAILS: 'a@x.com,b@y.com' })).toEqual([
+      'a@x.com',
+      'b@y.com',
+    ]);
+    expect(founderEmails({})).toEqual([]);
+    expect(founderEmails({ FOUNDER_EMAIL: 'not-an-email' })).toEqual([]);
+  });
+  it('/admin falls back to DB email lookup by session user id', () => {
+    const page = readFileSync('src/app/admin/page.tsx', 'utf8');
+    expect(page).toContain('session?.user?.id');
+    expect(page).toContain('prisma.user.findUnique');
+    expect(page).toContain('isFounder(account?.email)');
+    const authConfig = readFileSync('src/auth.config.ts', 'utf8');
+    expect(authConfig).toContain('token.email = user.email');
+    expect(authConfig).toContain('session.user.email = token.email');
   });
   it('buckets signups by UTC day over the window', () => {
     const now = new Date('2026-12-22T10:00:00Z');
