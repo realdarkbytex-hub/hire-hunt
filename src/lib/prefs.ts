@@ -5,10 +5,9 @@ export type Lang = 'en' | 'hi';
 export const THEME_KEY = 'hirehunt_theme';
 export const LANG_KEY = 'hirehunt_lang';
 
-/** Stored choice wins; otherwise follow the OS. */
-export function resolveTheme(stored: string | null, systemDark: boolean): Theme {
-  if (stored === 'dark' || stored === 'light') return stored;
-  return systemDark ? 'dark' : 'light';
+/** Stored choice wins; new visitors get Design 1 dark (Midnight Emerald). */
+export function resolveTheme(stored: string | null): Theme {
+  return stored === 'light' ? 'light' : 'dark';
 }
 export function resolveLang(stored: string | null): Lang {
   return stored === 'hi' ? 'hi' : 'en';

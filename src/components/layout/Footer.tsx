@@ -62,12 +62,6 @@ export function FooterView({ realJobs, lastUpdated }: { realJobs: number; lastUp
     : null;
   return (
     <footer className="hh-footer-premium relative overflow-hidden bg-[var(--color-emerald-base)] text-white border-t border-[var(--color-dark-border)]">
-      {/* Single soft blurred mint orb */}
-      <div
-        className="hh-orb hh-orb-mint w-72 h-72 -bottom-24 -right-16"
-        aria-hidden="true"
-      />
-
       <div className="container-hh py-12 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
           <div className="sm:col-span-2">

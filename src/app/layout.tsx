@@ -107,6 +107,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
+      data-theme="dark"
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${inter.variable}`}
     >

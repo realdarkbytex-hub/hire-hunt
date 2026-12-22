@@ -6,6 +6,7 @@ import { JobCard, JobCardSkeleton, type CardFitInfo } from './JobCard';
 import { cn } from '@/lib/utils';
 import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { EASE_PREMIUM, staggerDelayMs } from '@/lib/motion';
 
 interface JobListProps {
   jobs: Job[];
@@ -54,7 +55,7 @@ export function JobList({
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+        transition={{ duration: 0.3, ease: EASE_PREMIUM }}
         className={cn('rounded-[14px] hh-glass-card px-6 py-14 text-center', className)}
         role="status"
       >
@@ -86,13 +87,13 @@ export function JobList({
             key={job.id}
             role="listitem"
             layout={!reduceMotion}
-            initial={reduceMotion ? false : { opacity: 0, y: 14, filter: 'blur(4px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0, scale: 0.985, transition: { duration: 0.16 } }}
             transition={{
-              duration: reduceMotion ? 0 : 0.65,
-              ease: [0.23, 1, 0.32, 1],
-              delay: reduceMotion ? 0 : Math.min(index * 0.04, 0.28),
+              duration: reduceMotion ? 0 : 0.4,
+              ease: EASE_PREMIUM,
+              delay: reduceMotion ? 0 : staggerDelayMs(index, 80, 320) / 1000,
             }}
           >
             <JobCard

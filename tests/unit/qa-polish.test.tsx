@@ -70,8 +70,17 @@ describe('AppPrefs theme init (no flash)', () => {
     expect(localStorage.getItem('hirehunt_theme')).toBe('light');
   });
 
-  it('no stored choice follows OS light', () => {
+  it('no stored choice defaults to Design 1 dark', () => {
+    render(<AppPrefsProvider><ThemeProbe /></AppPrefsProvider>);
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(screen.getByRole('button')).toHaveTextContent('dark');
+  });
+
+  it('stored light survives mount (preference respected over dark default)', () => {
+    localStorage.setItem('hirehunt_theme', 'light');
+    document.documentElement.dataset.theme = 'light'; // pre-paint script result
     render(<AppPrefsProvider><ThemeProbe /></AppPrefsProvider>);
     expect(document.documentElement.dataset.theme).toBe('light');
+    expect(screen.getByRole('button')).toHaveTextContent('light');
   });
 });

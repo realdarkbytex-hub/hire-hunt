@@ -40,7 +40,7 @@ export function Header() {
       className="sticky top-0 z-40 w-full relative hh-glass-header"
       initial={reduceMotion ? false : { y: -14, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="container-hh relative z-10">
         <div className="flex items-center justify-between h-16 gap-4">
@@ -111,7 +111,7 @@ export function Header() {
               initial={reduceMotion ? false : { opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
-              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
               className="xl:hidden py-3 border-t border-[var(--color-dark-border)]"
             >
               <div className="flex flex-col gap-1">

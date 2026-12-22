@@ -31,6 +31,7 @@ import { AiPanel } from '@/components/jobs/AiPanel';
 import { readSavedJobIds, toggleSavedJobInStore } from '@/lib/jobs/saved-store';
 import { Button } from '@/components/ui/Button';
 import { usePrefs } from '@/components/providers/AppPrefs';
+import { EASE_PREMIUM, staggerDelayMs, useCountUp } from '@/lib/motion';
 
 interface HomePageClientProps {
   initialJobs: Job[];
@@ -51,17 +52,19 @@ const SAVED_STORAGE_KEY = 'hirehunt_saved_job_ids';
 const PAGE_SIZE = 24;
 
 function StatCountUp({ target, label }: { target: number; label: string }) {
+  const shown = useCountUp(target);
   return (
     <motion.div
       initial={{ opacity: 0.9, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+      transition={{ duration: 0.35, ease: EASE_PREMIUM }}
       className="hh-glass-stat rounded-[12px] px-3.5 py-2.5 min-w-[104px]"
+      aria-label={`${target} ${label}`}
     >
-      <p className="font-display text-[20px] sm:text-[22px] font-bold text-white leading-none tabular-nums">
-        {target}
+      <p aria-hidden="true" className="font-display text-[20px] sm:text-[22px] font-bold text-white leading-none tabular-nums">
+        {shown}
       </p>
-      <p className="text-[12px] font-medium text-[var(--color-emerald-pale)] mt-1">{label}</p>
+      <p aria-hidden="true" className="text-[12px] font-medium text-[var(--color-emerald-pale)] mt-1">{label}</p>
     </motion.div>
   );
 }
@@ -384,35 +387,41 @@ export function HomePageClient({
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
-      {/* Midnight Emerald Gradient Hero (#071D16 -> #0E3B2E) + 3 Blurred Mint/Emerald Orbs */}
+      {/* Design 1 Midnight Emerald hero: near-black emerald, mint accents */}
       <section className="relative overflow-hidden hh-hero-bg text-white border-b border-[var(--color-dark-border)]">
-        <div className="hh-orb hh-orb-mint w-72 h-72 -top-16 right-[8%]" aria-hidden="true" />
-        <div className="hh-orb hh-orb-mid w-80 h-80 -bottom-24 left-[2%]" aria-hidden="true" />
-        <div className="hh-orb hh-orb-pale w-56 h-56 top-[20%] right-[32%]" aria-hidden="true" />
-
         <div className="container-hh py-6 sm:py-8 relative z-10">
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-            <motion.div
-              className="max-w-3xl"
-              initial={reduceMotion ? false : { opacity: 0, y: 14, filter: 'blur(6px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              transition={{ duration: 0.65, ease: [0.23, 1, 0.32, 1] }}
-            >
-
-              <h1 className="font-display text-[26px] sm:text-[32px] lg:text-[36px] font-bold tracking-tight leading-[1.1] text-white">
-                {tr('heroTitle')}
+            <div className="max-w-3xl">
+              <h1 aria-label={tr('heroTitle')} className="font-display text-[30px] sm:text-[38px] lg:text-[44px] font-bold tracking-tight leading-[1.08] text-white">
+                {(() => {
+                  // Words stagger blur-to-sharp (60ms apart, ~600ms total);
+                  // words after the first sentence take the mint accent.
+                  const words = tr('heroTitle').split(' ');
+                  const accentFrom = words.findIndex((w) => w.endsWith('.')) + 1;
+                  return words.map((word, i) => (
+                    <span key={i} aria-hidden="true">
+                      <span
+                        className={`hh-hero-word${accentFrom > 0 && i >= accentFrom ? ' text-[var(--color-emerald-mint)]' : ''}`}
+                        style={{ animationDelay: `${staggerDelayMs(i, 60, 300)}ms` }}
+                      >
+                        {word}
+                      </span>
+                      {i < words.length - 1 ? ' ' : ''}
+                    </span>
+                  ));
+                })()}
               </h1>
-              <p className="mt-2 text-[14px] sm:text-[15px] text-[var(--color-emerald-pale)] leading-relaxed max-w-2xl">
+              <p className="hh-slide-in mt-2 text-[14px] sm:text-[15px] text-[var(--color-emerald-pale)] leading-relaxed max-w-2xl" style={{ animationDelay: '240ms' }}>
                 {tr('heroSub')}
               </p>
-            </motion.div>
+            </div>
 
             {/* Real Hero Stat Cards */}
             <motion.div
               className="flex flex-wrap sm:flex-nowrap gap-3 shrink-0"
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.16, ease: [0.23, 1, 0.32, 1] }}
+              transition={{ duration: 0.5, delay: 0.16, ease: EASE_PREMIUM }}
             >
               <StatCountUp target={openJobs.length} label="Roles in catalog" />
               <StatCountUp target={uniqueCompaniesCount} label="Companies" />
@@ -425,10 +434,10 @@ export function HomePageClient({
             onSubmit={handleSearchSubmit}
             role="search"
             aria-label="Search jobs"
-            initial={reduceMotion ? false : { opacity: 0, y: 16, filter: 'blur(5px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 0.65, delay: 0.1, ease: [0.23, 1, 0.32, 1] }}
-            className="mt-5 max-w-4xl relative rounded-[14px] hh-glass-search hh-liquid-refract p-2 grid grid-cols-1 md:grid-cols-[1fr_240px_auto] gap-2"
+            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.12, ease: EASE_PREMIUM }}
+            className="mt-5 max-w-4xl relative rounded-[16px] hh-glass-search p-2 grid grid-cols-1 md:grid-cols-[1fr_240px_auto] gap-2"
           >
             <div className="relative z-10 flex items-center">
               <label htmlFor="search-what" className="sr-only">
@@ -469,7 +478,7 @@ export function HomePageClient({
 
             <button
               type="submit"
-              className="relative z-10 min-h-[46px] px-6 rounded-[10px] bg-[var(--color-primary-action)] hover:bg-[var(--color-primary-action-hover)] motion-safe:hover:scale-[1.03] active:scale-[0.97] text-[var(--color-on-primary-action)] font-semibold text-[15px] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
+              className="relative z-10 min-h-[46px] px-6 rounded-[10px] bg-[var(--color-primary-action)] hover:bg-[var(--color-primary-action-hover)] motion-safe:hover:-translate-y-px motion-safe:hover:scale-[1.02] active:scale-[0.97] text-[var(--color-on-primary-action)] font-semibold text-[15px] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
             >
               {tr('searchJobs')}
             </button>
@@ -485,12 +494,10 @@ export function HomePageClient({
               {popularChips.map((chip, idx) => {
                 const active = filters.category?.includes(chip.value);
                 return (
-                  <motion.button
+                  <button
                     key={chip.value}
                     type="button"
-                    initial={reduceMotion ? false : { opacity: 0, scale: 0.92 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.35, delay: 0.18 + idx * 0.04, ease: [0.23, 1, 0.32, 1] }}
+                    style={{ animationDelay: `${180 + staggerDelayMs(idx, 50, 250)}ms` }}
                     onClick={() => {
                       setFilters((prev) => {
                         const curr = prev.category || [];
@@ -501,7 +508,7 @@ export function HomePageClient({
                       });
                     }}
                     className={cn(
-                      'hh-glass-chip inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 min-h-[44px] px-3 rounded-full text-[13px] font-medium cursor-pointer',
+                      'hh-glass-chip hh-chip-pop inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 min-h-[44px] px-3 rounded-full text-[13px] font-medium cursor-pointer',
                       active ? 'hh-glass-chip-active font-semibold' : 'text-white'
                     )}
                   >
@@ -509,7 +516,7 @@ export function HomePageClient({
                     <span className={cn('text-[12px] tabular-nums', active ? 'text-[var(--color-emerald-base)]/80' : 'text-[var(--color-emerald-pale)]')}>
                       {chip.count}
                     </span>
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>
@@ -522,18 +529,19 @@ export function HomePageClient({
           {professionChips.length > 0 && (
             <div className="mt-2 flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Profession filter">
               <span className="text-[13px] font-medium text-[var(--color-emerald-pale)] mr-1">Profession:</span>
-              {professionChips.map((chip) => {
+              {professionChips.map((chip, idx) => {
                 const active = filters.category?.includes(chip.label);
                 return (
                   <button
                     key={chip.label}
                     type="button"
+                    style={{ animationDelay: `${staggerDelayMs(idx, 50, 300)}ms` }}
                     onClick={() => setFilters((prev) => {
                       const curr = prev.category || [];
                       const next = curr.includes(chip.label) ? curr.filter((v) => v !== chip.label) : [...curr, chip.label];
                       return { ...prev, category: next.length > 0 ? next : undefined };
                     })}
-                    className={cn('hh-glass-chip inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 min-h-[44px] px-3 rounded-full text-[13px] font-medium cursor-pointer', active ? 'hh-glass-chip-active font-semibold' : 'text-white')}
+                    className={cn('hh-glass-chip hh-chip-pop inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 min-h-[44px] px-3 rounded-full text-[13px] font-medium cursor-pointer', active ? 'hh-glass-chip-active font-semibold' : 'text-white')}
                   >
                     <span>{chip.label}</span>
                     <span className={cn('text-[12px] tabular-nums', active ? 'text-[var(--color-emerald-base)]/80' : 'text-[var(--color-emerald-pale)]')}>{chip.count}</span>
@@ -556,10 +564,7 @@ export function HomePageClient({
       </section>
 
 
-      {/* Results with Soft Mint Ambient Glow */}
       <section ref={resultsRef} className="relative overflow-x-clip">
-        <div className="hh-results-glow" aria-hidden="true" />
-
         <div className="container-hh py-5 sm:py-7 scroll-mt-16 relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div className="flex flex-wrap items-center gap-2">
@@ -634,7 +639,7 @@ export function HomePageClient({
           </div>
 
           {syncNotice && (
-            <div role="status" className="mb-4 rounded-[10px] border border-[var(--color-primary-border)] bg-[var(--color-emerald-pale)] px-4 py-2.5 text-[13px] font-medium text-[var(--color-emerald-base)] flex items-center justify-between gap-3 animate-fade-in">
+            <div role="status" className="mb-4 rounded-[10px] border border-[var(--color-primary-border)] bg-[var(--color-emerald-pale)] px-4 py-2.5 text-[13px] font-medium text-[var(--color-emerald-base)] flex items-center justify-between gap-3 hh-slide-in">
               <span>{syncNotice}</span>
               <button type="button" onClick={() => setSyncNotice(null)} aria-label="Dismiss notice" className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -my-2 -mr-2 hover:opacity-75 cursor-pointer">
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -642,7 +647,7 @@ export function HomePageClient({
             </div>
           )}
           {syncError && (
-            <div role="alert" className="mb-4 rounded-[10px] border border-[var(--color-danger-border)] bg-[var(--color-danger-soft)] px-4 py-2.5 text-[13px] font-medium text-[var(--color-danger)] flex flex-wrap items-center justify-between gap-3 animate-fade-in">
+            <div role="alert" className="mb-4 rounded-[10px] border border-[var(--color-danger-border)] bg-[var(--color-danger-soft)] px-4 py-2.5 text-[13px] font-medium text-[var(--color-danger)] flex flex-wrap items-center justify-between gap-3 hh-slide-in">
               <span className="inline-flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {syncError}
@@ -655,12 +660,13 @@ export function HomePageClient({
 
           {activeChips.length > 0 && (
             <div className="mb-5 flex flex-wrap items-center gap-2" aria-label="Active filters">
-              {activeChips.map((chip) => (
+              {activeChips.map((chip, idx) => (
                 <button
                   key={chip.key}
                   type="button"
                   onClick={chip.onRemove}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] pl-3 pr-2 rounded-full bg-[var(--color-emerald-pale)] border border-[var(--color-primary-border)] text-[12px] font-semibold text-[var(--color-emerald-base)] hover:bg-[var(--color-emerald-mint)] transition-colors cursor-pointer"
+                  style={{ animationDelay: `${staggerDelayMs(idx, 50, 250)}ms` }}
+                  className="hh-chip-pop inline-flex items-center gap-1.5 min-h-[44px] pl-3 pr-2 rounded-full bg-[var(--color-primary-soft)] border border-[var(--color-primary-border)] text-[12px] font-semibold text-[var(--color-primary-soft-ink)] hover:bg-[var(--color-emerald-mint)] hover:text-[var(--color-on-mint)] transition-colors cursor-pointer"
                 >
                   <span>{chip.label}</span>
                   <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -729,15 +735,15 @@ export function HomePageClient({
       {/* Collections + industry news, compact strip below AI */}
       <section className="container-hh pb-10 -mt-2" aria-label="Explore more">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Link href="/collections" className="rounded-[14px] hh-glass-card p-4 flex items-center justify-between gap-3 hover:border-[var(--color-emerald-mid)] transition-colors">
+          <Link href="/collections" className="rounded-[14px] hh-glass-card hh-collection-card p-4 flex items-center justify-between gap-3">
             <span><span className="block font-display text-[15px] font-semibold text-[var(--color-ink)]">Job collections</span>
             <span className="block text-[13px] text-[var(--color-ink-secondary)] mt-0.5">Curated lists by skill, city and profession</span></span>
-            <span aria-hidden="true" className="text-[var(--color-emerald-primary)] font-semibold">→</span>
+            <span aria-hidden="true" className="text-[var(--color-primary)] font-semibold">→</span>
           </Link>
-          <Link href="/industry" className="rounded-[14px] hh-glass-card p-4 flex items-center justify-between gap-3 hover:border-[var(--color-emerald-mid)] transition-colors">
+          <Link href="/industry" className="rounded-[14px] hh-glass-card hh-collection-card p-4 flex items-center justify-between gap-3">
             <span><span className="block font-display text-[15px] font-semibold text-[var(--color-ink)]">Industry &amp; career news</span>
             <span className="block text-[13px] text-[var(--color-ink-secondary)] mt-0.5">Hiring trends and career growth updates</span></span>
-            <span aria-hidden="true" className="text-[var(--color-emerald-primary)] font-semibold">→</span>
+            <span aria-hidden="true" className="text-[var(--color-primary)] font-semibold">→</span>
           </Link>
         </div>
       </section>

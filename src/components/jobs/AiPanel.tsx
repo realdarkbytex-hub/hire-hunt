@@ -7,26 +7,29 @@ import { useUserSkills } from '@/lib/user-skills';
 import { buildSkillRoadmap, computeKeywordFitScore } from '@/lib/ai-fallback';
 import { professionCounts } from '@/lib/jobs/enrich';
 import { AiJobAssistant } from './AiJobAssistant';
+import { useCountUp } from '@/lib/motion';
 
 export function FitRing({ score, size = 44 }: { score: number; size?: number }) {
   const stroke = size >= 120 ? 10 : 4;
   const r = (size - stroke * 2) / 2, c = 2 * Math.PI * r;
-  const clamped = Math.max(0, Math.min(100, score));
+  // Count-up (~800ms easeOutQuart, tabular-nums); aria-label keeps the true
+  // score, and the displayed value always lands exactly on it.
+  const shown = useCountUp(Math.max(0, Math.min(100, score)));
+  const clamped = shown;
   return (
     <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}
       role="img" aria-label={`AI fit score ${score} percent`}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-emerald-pale)" strokeWidth={stroke} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-emerald-mid)" strokeWidth={stroke}
-          strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c - (clamped / 100) * c}
-          className="transition-[stroke-dashoffset] duration-500 motion-reduce:transition-none" />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-primary-soft)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-primary)" strokeWidth={stroke}
+          strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c - (clamped / 100) * c} />
       </svg>
-      <span className={`absolute font-display font-bold text-[var(--color-emerald-deep)] tabular-nums ${size >= 120 ? 'text-[34px]' : 'text-[11px]'}`}>{score}%</span>
+      <span className={`absolute font-display font-bold text-[var(--color-ink)] tabular-nums ${size >= 120 ? 'text-[34px]' : 'text-[11px]'}`}>{shown}%</span>
     </span>
   );
 }
 
-const cardCls = 'rounded-[18px] border border-[var(--color-border)] bg-white/90 shadow-[0_2px_10px_rgba(7,29,22,0.05)]';
+const cardCls = 'rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)]';
 
 export function AiPanel({ jobs, onSelectJob }: { jobs: Job[]; onSelectJob?: (j: Job) => void }) {
   const { skills, save } = useUserSkills();
