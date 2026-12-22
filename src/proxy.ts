@@ -15,13 +15,7 @@ function buildOriginUrl(req: Request, path: string): URL {
 
 export const proxy = auth((req) => {
   const isLoggedIn = Boolean(req.auth);
-  const { pathname, search } = req.nextUrl;
-
-  if (pathname.startsWith('/profile') && !isLoggedIn) {
-    const signInUrl = buildOriginUrl(req, '/sign-in');
-    signInUrl.searchParams.set('callbackUrl', `${pathname}${search}`);
-    return NextResponse.redirect(signInUrl);
-  }
+  const { pathname } = req.nextUrl;
 
   if (pathname === '/sign-in' && isLoggedIn) {
     const callbackUrl = req.nextUrl.searchParams.get('callbackUrl');
@@ -36,5 +30,5 @@ export const proxy = auth((req) => {
 });
 
 export const config = {
-  matcher: ['/profile/:path*', '/sign-in'],
+  matcher: ['/sign-in'],
 };

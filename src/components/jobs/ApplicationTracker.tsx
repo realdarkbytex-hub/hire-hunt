@@ -337,7 +337,7 @@ export function ApplicationTracker({
               <>
                 {' '}—{' '}
                 <Link href="/sign-in?callbackUrl=/tracker" className="text-accent-moss underline hover:opacity-80">
-                  sign in to sync to PostgreSQL
+                  optional: sign in to sync across devices
                 </Link>
               </>
             )}
