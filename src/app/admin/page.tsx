@@ -71,7 +71,22 @@ async function loadStats(): Promise<Stats> {
 export default async function AdminPage() {
   const session = await auth();
   // 404 (not redirect) for guests and non-founders: don't confirm /admin exists.
-  if (!isFounder(session?.user?.email)) notFound();
+  let allowed = isFounder(session?.user?.email);
+  if (!allowed && session?.user?.id) {
+    // Fallback: JWT sessions can carry a missing/stale email while the user
+    // id is reliable. Resolve the account's real email from the DB by id and
+    // check that against the same fail-closed allowlist.
+    try {
+      const account = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { email: true },
+      });
+      allowed = isFounder(account?.email);
+    } catch {
+      allowed = false;
+    }
+  }
+  if (!allowed) notFound();
 
   let stats: Awaited<ReturnType<typeof loadStats>> | null = null;
   let dbError = false;

@@ -1,16 +1,53 @@
 /**
- * Founder-only gate for /admin. Fail-closed: if FOUNDER_EMAIL is unset or
- * empty, nobody is the founder (the page 404s for everyone, including a
+ * Founder-only gate for /admin. Fail-closed: if no founder allowlist is
+ * configured, nobody is the founder (the page 404s for everyone, including a
  * signed-in user) rather than accidentally opening stats to all accounts.
- * Server-side only — FOUNDER_EMAIL must never be NEXT_PUBLIC_*.
+ * Server-side only — FOUNDER_EMAIL(S) must never be NEXT_PUBLIC_*.
+ *
+ * Allowlist sources (either or both):
+ *   FOUNDER_EMAIL   single address
+ *   FOUNDER_EMAILS  comma/semicolon/space separated addresses
+ * Values are normalised defensively: surrounding quotes (a common result of
+ * `vercel env add` via shell piping), whitespace and case are ignored.
  */
+export function normalizeEmail(value: string | null | undefined): string {
+  if (!value) return '';
+  return value
+    .trim()
+    .replace(/^["']+|["']+$/g, '')
+    .trim()
+    .toLowerCase();
+}
+
+export function founderEmails(
+  env: Record<string, string | undefined> = process.env,
+): string[] {
+  const raw = [env.FOUNDER_EMAIL, env.FOUNDER_EMAILS]
+    .filter(Boolean)
+    .join(',');
+  return [
+    ...new Set(
+      raw
+        .split(/[,;\s]+/)
+        .map(normalizeEmail)
+        .filter((e) => e.includes('@')),
+    ),
+  ];
+}
+
 export function isFounder(
   email: string | null | undefined,
-  founderEmail: string | undefined = process.env.FOUNDER_EMAIL,
+  founderEmail?: string,
 ): boolean {
-  const founder = founderEmail?.trim().toLowerCase();
-  if (!founder || !email) return false;
-  return email.trim().toLowerCase() === founder;
+  const candidate = normalizeEmail(email);
+  if (!candidate) return false;
+  // Explicit argument (tests / callers) wins; otherwise read the env allowlist.
+  const allowlist =
+    founderEmail !== undefined
+      ? founderEmails({ FOUNDER_EMAIL: founderEmail })
+      : founderEmails();
+  if (allowlist.length === 0) return false;
+  return allowlist.includes(candidate);
 }
 
 /** Bucket signup timestamps into the last `days` UTC calendar days, oldest first. */
