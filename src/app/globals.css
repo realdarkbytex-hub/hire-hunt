@@ -898,10 +898,10 @@ html[data-theme="dark"]:not(:has(.hh-design-variant)) [class~="bg-[var(--color-p
   .btn:hover:not(:disabled) { transform: none; }
 }
 .hh-job-card::before, .hh-job-card::after, .hh-liquid-nav::before, .hh-liquid-nav::after { display: none !important; }
-.hh-company-tile, .hh-collection-icon { background: var(--color-surface-muted) !important; border: 1px solid var(--color-border) !important; color: var(--color-emerald-primary) !important; transition: none; }
+.hh-company-tile, .hh-collection-icon { background: var(--color-emerald-pale, #D6F7E8) !important; border: 1px solid var(--color-border) !important; color: var(--color-emerald-deep, #0E3B2E) !important; transition: none; }
 .hh-salary-pill { background: transparent; border: 0; color: var(--color-ink); padding: 0 !important; }
 html[data-theme="dark"]:not(:has(.hh-design-variant)) .hh-salary-pill { background: transparent; color: var(--color-ink); border: 0; }
-.hh-source-chip { background: transparent; border: 1px solid var(--color-border); color: var(--color-ink-secondary); }
+.hh-source-chip { background: transparent; border: 0; padding: 0; color: var(--color-ink-secondary); }
 .hh-apply-cta { background: var(--color-primary-action); color: var(--color-on-primary-action); }
 .hh-glass-overlay { background: rgba(12, 18, 16, 0.55); }
 .hh-drawer, html[data-theme="dark"]:not(:has(.hh-design-variant)) .hh-drawer { background: var(--color-surface); }
@@ -998,52 +998,4 @@ html[data-theme="dark"]:not(:has(.hh-design-variant)) .hh-liquid-nav a[aria-curr
 @keyframes hh-sketch-draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .hh-sketch path, .hh-sketch line, .hh-sketch polyline { animation: none; stroke-dashoffset: 0; }
-}
-
-/* ============================================================================
-   RenderLoop Meter-inspired Dashboard accents (soft 152deg gradient ONLY on
-   hero focus timer & summary header; all other surfaces stay flat minimal).
-   ============================================================================ */
-.hh-meter-hero {
-  background: linear-gradient(152deg, #174D38 0%, #2E7D5B 62%, #1C5A41 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #F7F4EC;
-}
-html[data-theme="dark"]:not(:has(.hh-design-variant)) .hh-meter-hero {
-  background: linear-gradient(152deg, #2E7D5B 0%, #174D38 56%, #10231A 100%);
-  border: 1px solid rgba(94, 190, 151, 0.24);
-  color: #F3EDE2;
-}
-.hh-meter-summary-card {
-  background: #FFFDF8;
-  border: 1px solid var(--color-border);
-  color: #10231A;
-}
-html[data-theme="dark"]:not(:has(.hh-design-variant)) .hh-meter-summary-card {
-  background: #171B15;
-  border: 1px solid var(--color-border);
-  color: #F3EDE2;
-}
-.hh-meter-summary-accent {
-  background: linear-gradient(152deg, #174D38 0%, #2E7D5B 100%);
-  height: 4px;
-}
-html[data-theme="dark"]:not(:has(.hh-design-variant)) .hh-meter-summary-accent {
-  background: linear-gradient(152deg, #5EBE97 0%, #2E7D5B 100%);
-  height: 4px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .hh-meter-lift {
-    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
-  }
-  .hh-meter-lift:hover {
-    transform: translateY(-2px);
-    border-color: var(--color-border-strong);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hh-meter-lift, .hh-meter-lift:hover {
-    transition: none;
-    transform: none;
-  }
 }

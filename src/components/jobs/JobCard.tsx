@@ -28,6 +28,7 @@ import { usePrefs } from '@/components/providers/AppPrefs';
 import { ApplyButton, ShareButton } from './JobActions';
 import { CompanyLogo } from './CompanyLogo';
 import { useRequireAuth } from '@/components/auth/useRequireAuth';
+import { cleanJobTitle, formatLocationWorkMode } from '@/lib/jobs/display-title';
 
 export interface CardFitInfo {
   fitScore: number;
@@ -71,6 +72,7 @@ export const JobCard = memo(function JobCard({
   const fit = userSkills.length ? computeKeywordFitScore(job, { education: '', skills: userSkills }) : null;
   const { tr, trf } = usePrefs();
   const badge = fresherBadge(job);
+  const displayTitle = cleanJobTitle(job.title);
 
   const requireAuth = useRequireAuth();
   const handleSave = (e: React.MouseEvent) => {
@@ -120,7 +122,7 @@ export const JobCard = memo(function JobCard({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-display text-[16px] sm:text-[17px] font-semibold text-[var(--color-ink)] leading-snug group-hover:text-[var(--color-primary)] transition-colors">
+                <h3 title={displayTitle !== job.title ? `Listed as: ${job.title}` : undefined} className="font-display text-[16px] sm:text-[17px] font-semibold text-[var(--color-ink)] leading-snug group-hover:text-[var(--color-primary)] transition-colors">
                   <Link
                     href={`/jobs/${job.slug}`}
                     onClick={(e) => {
@@ -134,7 +136,7 @@ export const JobCard = memo(function JobCard({
                     }}
                     className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] rounded"
                   >
-                    {job.title}
+                    {displayTitle}
                   </Link>
                 </h3>
                 {fulfilled && (
@@ -180,7 +182,7 @@ export const JobCard = memo(function JobCard({
           <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-[var(--color-ink-secondary)]">
             <span className="font-semibold text-[var(--color-ink)] tabular-nums">{salary.label}</span>
             <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1">{renderWorkModeIcon(job.workMode)}{job.location}{job.workMode ? ` (${tr(job.workMode === 'remote' ? 'remote' : job.workMode === 'hybrid' ? 'hybrid' : 'onsite')})` : ''}</span>
+            <span className="inline-flex items-center gap-1">{renderWorkModeIcon(job.workMode)}{formatLocationWorkMode(job.location, job.workMode ? tr(job.workMode === 'remote' ? 'remote' : job.workMode === 'hybrid' ? 'hybrid' : 'onsite') : '')}</span>
             <span aria-hidden="true">·</span>
             <span>{job.experienceLevel === 'internship' ? tr('internship') : job.experienceLevel === 'fresher' ? tr('fresherYr') : job.experienceLevel === 'junior' ? tr('juniorYrs') : getExperienceLabel(job.experienceLevel)}</span>
             {badge && <span className="text-[var(--color-emerald-primary)] font-medium">· {tr(badge)}</span>}
@@ -205,7 +207,7 @@ export const JobCard = memo(function JobCard({
           {/* Footer Row: Source + Posted + Single Clear Apply Action */}
           <div className="mt-3 pt-2.5 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--color-ink-secondary)]">
-              <span className="hh-source-chip inline-flex items-center gap-1 font-medium text-[var(--color-ink)]">
+              <span className="inline-flex items-center gap-1 font-normal text-[var(--color-ink-secondary)]">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-emerald-mid)] shrink-0" aria-hidden="true" />
                 {job.isSample ? tr('sampleCatalog') : `${tr('verifiedSource')}${job.sourceBoard ? ` · ${job.sourceBoard}` : ''}`}
               </span>

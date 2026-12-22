@@ -19,6 +19,7 @@ import { getExperienceLabel, getWorkModeLabel } from '@/lib/utils';
 import { formatSalary } from '@/lib/jobs/salary';
 import { useRequireAuth } from '@/components/auth/useRequireAuth';
 import { ApplyButton } from './JobActions';
+import { cleanJobTitle } from '@/lib/jobs/display-title';
 
 export interface AssistantChatTurn {
   id: string;
@@ -38,7 +39,7 @@ interface AiJobAssistantProps {
 }
 
 const SAMPLE_PROMPTS = [
-  'Remote sales jobs for fresher',
+  'Remote sales jobs for freshers',
   'Healthcare jobs in Bengaluru',
   'Finance internships in Delhi',
 ];
@@ -85,7 +86,7 @@ function AssistantJobCard({ job, reason, onSelectJob }: { job: Job; reason?: str
           {companyInitials(job.company)}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-[14px] font-semibold leading-snug text-[var(--color-ink)]">{job.title}</p>
+          <p className="font-display text-[14px] font-semibold leading-snug text-[var(--color-ink)]" title={cleanJobTitle(job.title) !== job.title ? `Listed as: ${job.title}` : undefined}>{cleanJobTitle(job.title)}</p>
           <p className="mt-0.5 truncate text-[13px] text-[var(--color-ink-secondary)]">{job.company}</p>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--color-ink-secondary)]">
             <span className="inline-flex items-center gap-1">
@@ -252,16 +253,6 @@ export function AiJobAssistant({
                   <div className="min-w-0 flex-1">
                     {turn.source && <div className="mb-1.5"><SourceBadge source={turn.source} /></div>}
                     <p className="text-[14px] leading-relaxed text-[var(--color-ink)]">{turn.content}</p>
-                    {turn.id === 'welcome-turn' && turns.length === 1 && (
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {SAMPLE_PROMPTS.map(prompt => (
-                          <button key={prompt} type="button" onClick={() => void runAssistantQuery(prompt)} disabled={isLoading}
-                            className="inline-flex min-h-[40px] cursor-pointer items-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 text-[12.5px] font-medium text-[var(--color-emerald-deep)] transition-colors hover:bg-[var(--color-emerald-pale)]/60 disabled:opacity-50">
-                            {prompt}
-                          </button>
-                        ))}
-                      </div>
-                    )}
                     {turn.jobs && turn.jobs.length > 0 && (
                       <div className="mt-3 space-y-2.5">
                         {turn.jobs.map(job => (

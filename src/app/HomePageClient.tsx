@@ -10,12 +10,9 @@ import {
   MapPin,
   SlidersHorizontal,
   X,
-  RefreshCw,
   Bookmark,
-  GraduationCap,
   AlertCircle,
   CheckCircle2,
-  TrendingUp,
 } from 'lucide-react';
 import {
   Job,
@@ -87,6 +84,7 @@ function StatCountUp({ target, label }: { target: number; label: string }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: EASE_PREMIUM }}
       className="hh-glass-stat rounded-[12px] px-3.5 py-2.5 min-w-[104px]"
+      role="group"
       aria-label={`${target} ${label}`}
     >
       <p aria-hidden="true" className="font-display text-[20px] sm:text-[22px] font-bold text-[var(--color-ink)] leading-none tabular-nums">
@@ -201,14 +199,6 @@ export function HomePageClient({
     return [...uniqueLive, ...initialJobs];
   }, [liveJobs, initialJobs]);
 
-  // Trending = top professions by real catalog count (all fields, not tech-only).
-  const popularChips = useMemo(
-    () => professionCounts(combinedJobs.filter((j) => !isJobFulfilled(j)), Infinity)
-      .filter((c) => c.label !== 'Other')
-      .slice(0, 6)
-      .map((c) => ({ value: c.label, label: c.label, count: c.count })),
-    [combinedJobs]
-  );
 
   const openJobs = useMemo(
     () => combinedJobs.filter((j) => !isJobFulfilled(j)),
@@ -324,22 +314,6 @@ export function HomePageClient({
     },
     [router]
   );
-
-  const isFresherActive =
-    filters.experienceLevel?.includes('fresher') ||
-    filters.experienceLevel?.includes('internship') ||
-    false;
-
-  const toggleFresherQuick = () => {
-    if (isFresherActive) {
-      const rest = (filters.experienceLevel || []).filter(
-        (v) => v !== 'fresher' && v !== 'internship'
-      );
-      setFilters({ ...filters, experienceLevel: rest.length > 0 ? rest : undefined });
-    } else {
-      setFilters({ ...filters, experienceLevel: ['fresher', 'internship'] });
-    }
-  };
 
   // Internship type chip and sidebar experience checkbox are one state, shown twice.
   const handleJobTypeChange = (t: typeof jobType) => {
@@ -554,43 +528,6 @@ export function HomePageClient({
             </button>
           </motion.form>
 
-          {/* Popular Glass Chips (hover/active fills #5EBE97 with #071D16 text) */}
-          {popularChips.length > 0 && (
-            <div className="mt-3.5 flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--color-ink-secondary)] mr-1">
-                <TrendingUp className="h-3.5 w-3.5 text-[var(--color-emerald-primary)]" aria-hidden="true" />
-                {tr('trending')}
-              </span>
-              {popularChips.map((chip, idx) => {
-                const active = filters.category?.includes(chip.value);
-                return (
-                  <button
-                    key={chip.value}
-                    type="button"
-                    style={{ animationDelay: `${180 + staggerDelayMs(idx, 50, 250)}ms` }}
-                    onClick={() => {
-                      setFilters((prev) => {
-                        const curr = prev.category || [];
-                        const next = curr.includes(chip.value)
-                          ? curr.filter((v) => v !== chip.value)
-                          : [...curr, chip.value];
-                        return { ...prev, category: next.length > 0 ? next : undefined };
-                      });
-                    }}
-                    className={cn(
-                      'hh-glass-chip hh-chip-pop inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 min-h-[44px] px-3 rounded-full text-[13px] font-medium cursor-pointer',
-                      active ? 'hh-glass-chip-active font-semibold' : 'text-[var(--color-ink)]'
-                    )}
-                  >
-                    <span>{chip.label}</span>
-                    <span className={cn('text-[12px] tabular-nums', active ? 'opacity-70' : 'text-[var(--color-ink-secondary)]')}>
-                      {chip.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
           <p className="mt-3 text-[12px] text-[var(--color-ink-secondary)]">
             {hasRealJobs && hasSampleJobs ? trf('realJobsFirst', { n: realJobsCount }) : hasRealJobs ? tr('realJobsDaily') : tr('sampleCatalogSoon')}
             {lastUpdated ? ` · ${trf('lastUpdated', { date: new Date(lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) })}` : ''}
@@ -654,21 +591,6 @@ export function HomePageClient({
 
               <button
                 type="button"
-                onClick={toggleFresherQuick}
-                aria-pressed={isFresherActive}
-                className={cn(
-                  'inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-[10px] border text-[13px] font-semibold transition-colors cursor-pointer',
-                  isFresherActive
-                    ? 'bg-[var(--color-primary-soft)] border-[var(--color-primary)] text-[var(--color-primary-soft-ink)]'
-                    : 'bg-[var(--color-surface-glass)] border-[var(--color-border-strong)] text-[var(--color-ink)] hover:border-[var(--color-emerald-mid)]'
-                )}
-              >
-                <GraduationCap className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{tr('fresherFriendly')}</span>
-              </button>
-
-              <button
-                type="button"
                 onClick={() => setSavedOnly((s) => !s)}
                 aria-pressed={savedOnly}
                 className={cn(
@@ -703,9 +625,6 @@ export function HomePageClient({
               </div>
             </div>
 
-            <Button variant="secondary" size="sm" onClick={handleSyncLive} loading={isSyncing} leftIcon={<RefreshCw className="h-3.5 w-3.5" />}>
-              {tr('syncRoles')}
-            </Button>
           </div>
 
           {syncNotice && (

@@ -1,5 +1,6 @@
 'use client';
 
+import { cleanJobTitle } from '@/lib/jobs/display-title';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -115,8 +116,11 @@ export function JobDetailPageClient({ job, relatedJobs }: JobDetailPageClientPro
                     </span>
                   </div>
                   <h1 className="font-display text-[24px] sm:text-[28px] font-bold text-[var(--color-ink)] leading-tight">
-                    {job.title}
+                    {cleanJobTitle(job.title)}
                   </h1>
+                  {cleanJobTitle(job.title) !== job.title && (
+                    <p className="mt-1 text-[12px] text-[var(--color-ink-secondary)]">Listed as: {job.title}</p>
+                  )}
                   <p className="mt-1 text-[16px] font-medium text-[var(--color-ink-secondary)]">
                     {job.company}
                   </p>

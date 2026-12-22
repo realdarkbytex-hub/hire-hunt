@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Job } from '@/types/job';
 import { companySlug, formatLPA, annualSalary } from '@/lib/phase5';
 import { ApplyButton } from '@/components/jobs/JobActions';
+import { cleanJobTitle, formatLocationWorkMode } from '@/lib/jobs/display-title';
 
 export function JobMiniList({ jobs, empty = 'No open roles right now.' }: { jobs: Job[]; empty?: string }) {
   if (!jobs.length) return <p className="text-sm text-[var(--color-ink-secondary)] py-8 text-center">{empty}</p>;
@@ -11,10 +12,10 @@ export function JobMiniList({ jobs, empty = 'No open roles right now.' }: { jobs
         const sal = annualSalary(j);
         return (
           <li key={j.id} className="rounded-[14px] border border-[var(--color-border)] bg-white p-4 shadow-sm hover:shadow-md transition-shadow">
-            <Link href={`/jobs/${j.slug}`} className="font-display font-semibold text-[15px] text-[var(--color-ink)] hover:text-[var(--color-primary)] leading-snug block">{j.title}</Link>
+            <Link href={`/jobs/${j.slug}`} className="font-display font-semibold text-[15px] text-[var(--color-ink)] hover:text-[var(--color-primary)] leading-snug block" title={cleanJobTitle(j.title) !== j.title ? `Listed as: ${j.title}` : undefined}>{cleanJobTitle(j.title)}</Link>
             <p className="text-[13px] mt-1">
               <Link href={`/companies/${companySlug(j.company)}`} className="font-medium text-[var(--color-primary)] hover:underline">{j.company}</Link>
-              <span className="text-[var(--color-ink-secondary)]"> · {j.location} · {j.workMode} · {j.experienceLevel}</span>
+              <span className="text-[var(--color-ink-secondary)]"> · {formatLocationWorkMode(j.location, j.workMode)} · {j.experienceLevel}</span>
             </p>
             <p className="text-[13px] mt-2 font-medium text-[var(--color-ink)]">
               {sal ? `${formatLPA(sal.min)}–${formatLPA(sal.max)}/yr${sal.predicted ? ' (estimated)' : ''}` : 'Salary not disclosed'}
