@@ -292,7 +292,7 @@ export function CollectionsPageClient({
                 <span className={cn(
                   'tabular-nums text-[12px] font-semibold px-2 py-0.5 rounded-full',
                   activeTab === tab.id
-                    ? 'bg-white/20 text-white'
+                    ? 'bg-[var(--color-on-primary-action)]/20 text-[var(--color-on-primary-action)]'
                     : 'bg-[var(--color-surface-muted)] text-[var(--color-ink)]'
                 )}>
                   {tab.id === 'all' ? initialCollections.length : initialCollections.filter(c => c.type === tab.id).length}
@@ -333,7 +333,7 @@ export function CollectionsPageClient({
                     <div className={cn(
                       'hh-collection-icon w-12 h-12 rounded-xl flex items-center justify-center shrink-0',
                       collection.type === 'region' && 'bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[#C8E2DC]',
-                      collection.type === 'tech-stack' && 'bg-[var(--color-accent-soft)] text-[var(--color-accent-ink)] border border-[#F2D9A6]',
+                      collection.type === 'tech-stack' && 'bg-[var(--color-accent-soft)] text-[var(--color-primary)] border border-[#F2D9A6]',
                       collection.type === 'role-track' && 'bg-[var(--color-surface-muted)] text-[var(--color-ink)] border border-[var(--color-border-strong)]',
                     )}>
                       <CollectionIcon type={collection.type} />

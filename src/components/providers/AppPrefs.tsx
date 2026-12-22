@@ -3,38 +3,37 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { LANG_KEY, THEME_KEY, resolveLang, resolveTheme, t, type LabelKey, type Lang, type Theme } from '@/lib/prefs';
 
 interface Prefs { theme: Theme; lang: Lang; toggleTheme: () => void; toggleLang: () => void; tr: (k: LabelKey) => string; }
-const Ctx = createContext<Prefs>({ theme: 'light', lang: 'en', toggleTheme: () => {}, toggleLang: () => {}, tr: (k) => t('en', k) });
+const Ctx = createContext<Prefs>({ theme: 'dark', lang: 'en', toggleTheme: () => {}, toggleLang: () => {}, tr: (k) => t('en', k) });
 export const usePrefs = () => useContext(Ctx);
 
-/** Inline pre-paint script: stored/OS theme + lang before first paint, no flash. */
-export const PREFS_INIT_SCRIPT = `(function(){try{var th=localStorage.getItem('${THEME_KEY}');var dark=th==='dark'||(th!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.lang=localStorage.getItem('${LANG_KEY}')==='hi'?'hi':'en-IN';}catch(e){}})();`;
+/** Inline pre-paint script: stored theme (dark default) + lang before first paint, no flash. */
+export const PREFS_INIT_SCRIPT = `(function(){try{document.documentElement.dataset.theme=localStorage.getItem('${THEME_KEY}')==='light'?'light':'dark';document.documentElement.lang=localStorage.getItem('${LANG_KEY}')==='hi'?'hi':'en-IN';}catch(e){}})();`;
 
 export function AppPrefsProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('light');
+  const [theme, setTheme] = useState<Theme>('dark');
   const [lang, setLang] = useState<Lang>('en');
+  // Until storage is read, state holds the dark default. Applying it would
+  // overwrite a stored light theme from the pre-paint script for a frame.
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const sync = () => {
-      setTheme(resolveTheme(localStorage.getItem(THEME_KEY), matchMedia('(prefers-color-scheme: dark)').matches));
-      setLang(resolveLang(localStorage.getItem(LANG_KEY)));
-    };
-    sync();
-    const mq = matchMedia('(prefers-color-scheme: dark)');
-    const onOs = () => { if (!localStorage.getItem(THEME_KEY)) sync(); };
-    mq.addEventListener('change', onOs);
-    return () => mq.removeEventListener('change', onOs);
+    setTheme(resolveTheme(localStorage.getItem(THEME_KEY)));
+    setLang(resolveLang(localStorage.getItem(LANG_KEY)));
+    setReady(true);
   }, []);
 
-  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
-  useEffect(() => { document.documentElement.lang = lang === 'hi' ? 'hi' : 'en-IN'; }, [lang]);
+  useEffect(() => { if (ready) document.documentElement.dataset.theme = theme; }, [theme, ready]);
+  useEffect(() => { if (ready) document.documentElement.lang = lang === 'hi' ? 'hi' : 'en-IN'; }, [lang, ready]);
 
   const toggleTheme = useCallback(() => setTheme((cur) => {
-    const next = cur === 'dark' ? 'light' : 'dark';
+    const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : document.documentElement.dataset.theme === 'light' ? 'light' : cur;
+    const next = current === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem(THEME_KEY, next); } catch { /* ignore */ }
     return next;
   }), []);
   const toggleLang = useCallback(() => setLang((cur) => {
-    const next = cur === 'hi' ? 'en' : 'hi';
+    const current = document.documentElement.lang === 'hi' ? 'hi' : document.documentElement.lang ? 'en' : cur;
+    const next = current === 'hi' ? 'en' : 'hi';
     try { localStorage.setItem(LANG_KEY, next); } catch { /* ignore */ }
     return next;
   }), []);

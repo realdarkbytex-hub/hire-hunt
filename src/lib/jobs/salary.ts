@@ -12,8 +12,15 @@ export interface SalaryLabel {
  * carry annual figures, which used to render as "₹1200k–₹3120k / mo".
  * Only a small figure with no period (sample stipend bands) reads monthly.
  */
-export function salaryPeriod(job: Pick<Job, 'salaryRange' | 'experienceLevel' | 'title'>): 'month' | 'year' {
+export type SalaryPeriod = 'hour' | 'day' | 'week' | 'month' | 'year';
+
+export function salaryPeriod(job: Pick<Job, 'salaryRange' | 'experienceLevel' | 'title'>): SalaryPeriod {
   const period = (job.salaryRange?.period ?? '').toLowerCase();
+  // Explicit source period wins, including hourly/daily gig pay — those
+  // must never be relabelled (or annualised) as yearly salary.
+  if (/hour|hourly|\/hr|per hr/.test(period)) return 'hour';
+  if (/day|daily|per diem/.test(period)) return 'day';
+  if (/week|weekly/.test(period)) return 'week';
   if (/month|monthly/.test(period)) return 'month';
   if (/year|annual|annum/.test(period)) return 'year';
   const max = job.salaryRange?.max ?? job.salaryRange?.min ?? 0;
@@ -37,9 +44,9 @@ export function formatSalary(job: Job): SalaryLabel {
   if (!range || (!min && !max)) {
     return { label: 'Salary not disclosed', isDisclosed: false, isEstimate: false };
   }
-  const currency = range.currency || 'INR';
+  const currency = (range.currency || 'INR').toUpperCase();
   const isEstimate = Boolean(job.isSample) || Boolean(range.predicted) || /^job-\d+$/.test(job.id);
-  const unit = salaryPeriod(job) === 'month' ? '/ mo' : '/ yr';
+  const unit = { hour: '/ hr', day: '/ day', week: '/ wk', month: '/ mo', year: '/ yr' }[salaryPeriod(job)];
   const prefix = range.predicted ? 'Estimated (Adzuna) ' : isEstimate ? 'Level-based est. ' : '';
 
   if (currency === 'INR') {

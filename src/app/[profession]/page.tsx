@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { professionCounts } from '@/lib/jobs/enrich';
-import { professionFromSlug, seoMetadata, jobListJsonLd } from '@/lib/phase5';
+import { professionFromSlug, professionSlug, seoMetadata, jobListJsonLd } from '@/lib/phase5';
 import { JobMiniList, PageShell } from '@/components/phase5/JobMiniList';
 import { escapeJsonLd } from '@/lib/security';
 
@@ -18,10 +18,15 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ profession: string }> }): Promise<Metadata> {
   const { profession: slug } = await params;
   const { profession, jobs } = await load(slug);
-  if (!profession) return { title: 'Jobs by profession' };
-  return seoMetadata(`${profession} Jobs in India for Freshers`,
-    `${jobs.length} open ${profession} roles across India, fresher first, direct apply links, refreshed daily.`,
-    `/${slug}`);
+  if (!profession) return { title: 'Jobs by profession', robots: { index: false, follow: true } };
+  const realCount = jobs.filter((j) => !j.isSample).length;
+  return {
+    ...seoMetadata(`${profession} Jobs in India for Freshers`,
+      `${realCount} open ${profession} roles across India, fresher first, direct apply links, refreshed daily.`,
+      `/${professionSlug(profession)}`),
+    // Thin/sample-only profession pages: reachable, not indexable (sitemap needs 3+ real).
+    ...(realCount < 3 ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 export default async function ProfessionJobsPage({ params }: { params: Promise<{ profession: string }> }) {
   const { profession: slug } = await params;

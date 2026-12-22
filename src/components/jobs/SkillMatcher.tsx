@@ -4,10 +4,10 @@ import { SkillMatchResult } from '@/types/job';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { Input, Textarea } from '@/components/ui/Input';
-import { cn } from '@/lib/utils';
+import { Textarea } from '@/components/ui/Input';
+import { buildSkillMatch, extractSkillsFromText } from '@/lib/skill-matcher';
 import { Zap, Check, X, Brain, Target, Copy, Loader2, Sparkles } from 'lucide-react';
-import { useState, useCallback, useEffect } from 'react';
+import { useState } from 'react';
 
 interface SkillMatcherProps {
   initialJobDescription?: string;
@@ -21,74 +21,15 @@ export function SkillMatcher({ initialJobDescription = '', initialSkills = '', o
   const [userProjects, setUserProjects] = useState('');
   const [result, setResult] = useState<SkillMatchResult | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [activeTab, setActiveTab] = useState<'match' | 'history'>('match');
 
-  // Extract skills from JD
-  const extractSkillsFromJD = useCallback((jd: string): string[] => {
-    const commonSkills = [
-      'react', 'typescript', 'javascript', 'node.js', 'python', 'sql', 'postgresql',
-      'mongodb', 'aws', 'docker', 'kubernetes', 'graphql', 'rest api', 'next.js',
-      'vue.js', 'angular', 'express', 'fastapi', 'django', 'spring boot', 'go',
-      'java', 'c#', '.net', 'redis', 'kafka', 'rabbitmq', 'git', 'ci/cd',
-      'jest', 'cypress', 'playwright', 'tailwind css', 'styled components',
-      'figma', 'sketch', 'adobe xd', 'notion', 'jira', 'linear',
-      'html', 'css', 'sass', 'less', 'webpack', 'vite', 'esbuild',
-      'redux', 'zustand', 'react query', 'swr', 'apollo', 'relay',
-      'prisma', 'typeorm', 'sequelize', 'mongoose', 'sqlalchemy',
-      'pytest', 'junit', 'testing library', 'vitest', 'storybook',
-      'terraform', 'ansible', 'prometheus', 'grafana', 'datadog',
-      'elasticsearch', 'redis', 'cassandra', 'dynamodb', 'firebase',
-      'vercel', 'netlify', 'railway', 'render', 'fly.io',
-    ];
-
-    const jdLower = jd.toLowerCase();
-    return commonSkills.filter(skill => jdLower.includes(skill.toLowerCase()));
-  }, []);
-
-  // Calculate match
-  const calculateMatch = useCallback((): SkillMatchResult => {
-    const jdSkills = extractSkillsFromJD(jobDescription);
-    const userSkillsArray = userSkills.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-    const userProjectsArray = userProjects.split('\n').map(p => p.trim()).filter(Boolean);
-
-    // Extract skills from projects too
-    const projectSkills = userProjectsArray.flatMap(p => extractSkillsFromJD(p));
-    const allUserSkills = [...new Set([...userSkillsArray, ...projectSkills])];
-
-    const matchedSkills = jdSkills.filter(s => allUserSkills.includes(s.toLowerCase()));
-    const missingSkills = jdSkills.filter(s => !allUserSkills.includes(s.toLowerCase()));
-    const matchPercentage = jdSkills.length > 0 ? Math.round((matchedSkills.length / jdSkills.length) * 100) : 0;
-
-    // Generate summary
-    let summary = '';
-    if (matchPercentage >= 80) {
-      summary = `Excellent match! You have ${matchedSkills.length} of ${jdSkills.length} required skills. This role aligns very well with your profile.`;
-    } else if (matchPercentage >= 60) {
-      summary = `Good match with ${matchedSkills.length}/${jdSkills.length} skills. Consider highlighting ${missingSkills.slice(0, 3).join(', ')} in your application.`;
-    } else if (matchPercentage >= 40) {
-      summary = `Moderate match (${matchedSkills.length}/${jdSkills.length}). Focus on learning ${missingSkills.slice(0, 3).join(', ')} to strengthen your candidacy.`;
-    } else {
-      summary = `Low match (${matchedSkills.length}/${jdSkills.length}). This role requires significant skill gaps to bridge. Consider if you have transferable experience.`;
-    }
-
-    // Generate bullet drafts
-    const bulletDrafts = [
-      matchedSkills.length > 0 && `Built production systems with ${matchedSkills.slice(0, 3).join(', ')} serving 10K+ users`,
-      userProjectsArray.length > 0 && `Developed ${userProjectsArray[0]} using ${projectSkills.slice(0, 3).join(', ')}`,
-      matchedSkills.includes('react') && 'Created responsive, accessible UI components following design systems',
-      matchedSkills.includes('node.js') && 'Designed RESTful APIs and GraphQL schemas with proper error handling',
-      matchedSkills.includes('aws') && 'Deployed and managed cloud infrastructure on AWS with CI/CD pipelines',
-      matchedSkills.includes('docker') && 'Containerized applications with multi-stage Docker builds for production',
-    ].filter(Boolean) as string[];
-
-    return {
-      matchedSkills: matchedSkills.map(s => s.charAt(0).toUpperCase() + s.slice(1)),
-      missingSkills: missingSkills.map(s => s.charAt(0).toUpperCase() + s.slice(1)),
-      matchPercentage,
-      summary,
-      bulletDrafts: bulletDrafts.slice(0, 4),
-    };
-  }, [jobDescription, userSkills, userProjects, extractSkillsFromJD]);
+  // Quick-select from the tracker changes the JD after mount; follow it
+  // instead of keeping the first (often empty) description forever.
+  const [prevInitialJobDescription, setPrevInitialJobDescription] = useState(initialJobDescription);
+  if (initialJobDescription !== prevInitialJobDescription) {
+    setPrevInitialJobDescription(initialJobDescription);
+    setJobDescription(initialJobDescription);
+    setResult(null);
+  }
 
   const handleAnalyze = async () => {
     if (!jobDescription.trim() || (!userSkills.trim() && !userProjects.trim())) return;
@@ -96,7 +37,7 @@ export function SkillMatcher({ initialJobDescription = '', initialSkills = '', o
     setIsAnalyzing(true);
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 800));
-    const matchResult = calculateMatch();
+    const matchResult = buildSkillMatch({ jobDescription, userSkills, userProjects });
     setResult(matchResult);
     onMatch?.(matchResult);
     setIsAnalyzing(false);
@@ -134,7 +75,7 @@ export function SkillMatcher({ initialJobDescription = '', initialSkills = '', o
             />
             <p className="text-caption text-muted-sage mt-1">
               {jobDescription.split(/\s+/).filter(Boolean).length} words ·
-              {extractSkillsFromJD(jobDescription).length} skills detected
+              {extractSkillsFromText(jobDescription).length} skills detected
             </p>
           </div>
 
@@ -257,7 +198,7 @@ Machine learning model for sentiment analysis"
             {/* Matched */}
             <Card variant="default" padding="md">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-blue-300">
+                <CardTitle className="flex items-center gap-2 text-[var(--color-primary)]">
                   <Check className="h-5 w-5" />
                   Matched Skills ({result.matchedSkills.length})
                 </CardTitle>
@@ -315,7 +256,7 @@ Machine learning model for sentiment analysis"
                   Resume Bullet Drafts
                 </CardTitle>
                 <CardDescription>
-                  Ready-to-use bullets grounded in your actual skills/projects. Customize with your specific metrics.
+                  Your project lines, unchanged — or a [placeholder] template. Add only results you can verify; nothing here is invented for you.
                 </CardDescription>
               </CardHeader>
               <CardContent>

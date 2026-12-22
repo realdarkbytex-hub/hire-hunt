@@ -18,11 +18,11 @@ const app = (over: Partial<Application>): Application => ({
 });
 
 describe('theme/lang prefs', () => {
-  it('stored theme wins over OS, OS is default', () => {
-    expect(resolveTheme('dark', false)).toBe('dark');
-    expect(resolveTheme('light', true)).toBe('light');
-    expect(resolveTheme(null, true)).toBe('dark');
-    expect(resolveTheme('junk', false)).toBe('light');
+  it('stored theme wins; new visitors default to Design 1 dark', () => {
+    expect(resolveTheme('dark')).toBe('dark');
+    expect(resolveTheme('light')).toBe('light');
+    expect(resolveTheme(null)).toBe('dark');
+    expect(resolveTheme('junk')).toBe('dark');
   });
   it('lang defaults en, hi labels exist', () => {
     expect(resolveLang('hi')).toBe('hi');

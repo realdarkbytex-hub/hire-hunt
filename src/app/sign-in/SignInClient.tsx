@@ -8,6 +8,7 @@ import { Eye, EyeOff, ShieldCheck, AlertCircle, CheckCircle2 } from 'lucide-reac
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Logo } from '@/components/ui/Logo';
+import { oauthErrorMessage, safeCallbackUrl } from '@/lib/auth-errors';
 
 interface SignInClientProps {
   oauthEnabled: {
@@ -19,16 +20,12 @@ interface SignInClientProps {
 export function SignInClient({ oauthEnabled }: SignInClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const rawCallback = searchParams.get('callbackUrl');
-  const callbackUrl =
-    rawCallback && rawCallback.startsWith('/') && !rawCallback.startsWith('//')
-      ? rawCallback
-      : '/tracker';
+  const callbackUrl = safeCallbackUrl(searchParams.get('callbackUrl'));
 
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(() => oauthErrorMessage(searchParams.get('error')));
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -64,7 +61,12 @@ export function SignInClient({ oauthEnabled }: SignInClientProps) {
       });
 
       if (result?.error) {
-        setErrorMessage('Invalid email or password. Please try again.');
+        if (mode === 'signup') {
+          setMode('signin');
+          setInfoMessage('Account created. Sign in with your email and password to continue.');
+        } else {
+          setErrorMessage('Invalid email or password. Please try again.');
+        }
         return;
       }
 
@@ -81,7 +83,24 @@ export function SignInClient({ oauthEnabled }: SignInClientProps) {
     setErrorMessage(null);
     setInfoMessage(null);
     setIsSubmitting(true);
-    await signIn(provider, { callbackUrl });
+    try {
+      const result = await signIn(provider, { callbackUrl, redirect: false });
+      if (result?.error) {
+        setErrorMessage(oauthErrorMessage(result.error));
+        setIsSubmitting(false);
+        return;
+      }
+      // redirect:false returns the provider URL; navigate to it ourselves.
+      if (result?.url) {
+        window.location.href = result.url;
+        return;
+      }
+      setErrorMessage('Sign-in did not complete. Please try again.');
+      setIsSubmitting(false);
+    } catch {
+      setErrorMessage('Sign-in request failed. Please try again.');
+      setIsSubmitting(false);
+    }
   };
 
   const hasAnyOAuth = oauthEnabled.google || oauthEnabled.github;
@@ -103,10 +122,10 @@ export function SignInClient({ oauthEnabled }: SignInClientProps) {
           </p>
         </div>
 
-        <div className="rounded-[14px] hh-glass-card p-6 space-y-5">
+        <div className="rounded-[var(--radius-lg)] hh-glass-card p-6 space-y-5">
           {/* Mode Toggle */}
           <div
-            className="grid grid-cols-2 rounded-[8px] bg-[var(--color-surface-muted)] p-1 border border-[var(--color-border)]"
+            className="grid grid-cols-2 rounded-[10px] bg-[var(--color-surface-muted)] p-1 border border-[var(--color-border)]"
             role="tablist"
             aria-label="Authentication mode"
           >
@@ -119,7 +138,7 @@ export function SignInClient({ oauthEnabled }: SignInClientProps) {
                 setErrorMessage(null);
                 setInfoMessage(null);
               }}
-              className={`min-h-[40px] rounded-[6px] text-[14px] font-medium transition-colors cursor-pointer ${
+              className={`min-h-[44px] rounded-[8px] text-[14px] font-medium transition-colors cursor-pointer ${
                 mode === 'signin'
                   ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-[var(--shadow-sm)]'
                   : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
@@ -136,7 +155,7 @@ export function SignInClient({ oauthEnabled }: SignInClientProps) {
                 setErrorMessage(null);
                 setInfoMessage(null);
               }}
-              className={`min-h-[40px] rounded-[6px] text-[14px] font-medium transition-colors cursor-pointer ${
+              className={`min-h-[44px] rounded-[8px] text-[14px] font-medium transition-colors cursor-pointer ${
                 mode === 'signup'
                   ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-[var(--shadow-sm)]'
                   : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
@@ -203,7 +222,7 @@ export function SignInClient({ oauthEnabled }: SignInClientProps) {
                   required
                   minLength={mode === 'signup' ? 8 : 1}
                   placeholder={mode === 'signup' ? 'At least 8 characters' : 'Enter your password'}
-                  className="w-full min-h-[44px] bg-[var(--color-surface)] border border-[var(--color-border-strong)] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] rounded-[8px] pl-3.5 pr-11 py-2.5 text-[14px] focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-soft)]"
+                  className="w-full min-h-[44px] bg-[var(--color-surface)] border border-[var(--color-border-strong)] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] rounded-[10px] pl-3.5 pr-11 py-2.5 text-[16px] sm:text-[14px] focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-emerald-mid)]/40"
                 />
                 <button
                   type="button"
@@ -219,6 +238,15 @@ export function SignInClient({ oauthEnabled }: SignInClientProps) {
                 </button>
               </div>
             </div>
+
+            {mode === 'signin' && (
+              <p className="text-[13px] text-[var(--color-ink-secondary)]">
+                Forgot your password? Email reset is not available yet
+                {hasAnyOAuth
+                  ? ' — if you signed up with Google or GitHub, use that button below.'
+                  : '.'}
+              </p>
+            )}
 
             <Button type="submit" variant="primary" fullWidth loading={isSubmitting}>
               {mode === 'signin' ? 'Sign in' : 'Create account'}

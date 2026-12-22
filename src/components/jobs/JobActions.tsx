@@ -57,12 +57,12 @@ export function ApplyButton({ job, className, label }: { job: Job; className?: s
   return (
     <>
       <a href={job.applyUrl} target="_blank" rel="noopener noreferrer" onClick={onApply}
-        className={className ?? 'hh-apply-cta inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-[10px] text-[13.5px] font-semibold text-white motion-safe:hover:scale-[1.03] active:scale-[0.97] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2'}>
+        className={className ?? 'hh-apply-cta inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-[10px] text-[13.5px] font-semibold text-[var(--color-on-primary-action)] motion-safe:hover:-translate-y-px motion-safe:hover:scale-[1.02] active:scale-[0.97] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2'}>
         <span>{label ?? tr('apply')}</span>
         <ArrowRight className="hh-apply-arrow h-4 w-4 shrink-0" aria-hidden="true" />
       </a>
       {toast && (
-        <span role="status" className="fixed left-1/2 bottom-20 md:bottom-6 z-50 -translate-x-1/2 flex items-center gap-3 rounded-[10px] bg-[var(--color-emerald-base)] text-white pl-4 pr-2 py-2 text-[13px] font-medium shadow-lg border border-[var(--color-emerald-mint)]/40 max-w-[92vw]">
+        <span role="status" className="hh-toast-in fixed left-1/2 bottom-20 md:bottom-6 z-50 -translate-x-1/2 flex items-center gap-3 rounded-[10px] bg-[var(--color-emerald-base)] text-white pl-4 pr-2 py-2 text-[13px] font-medium shadow-lg border border-[var(--color-emerald-mint)]/40 max-w-[92vw]">
           <Check className="h-4 w-4 text-[var(--color-emerald-mint)] shrink-0" aria-hidden="true" />
           Tracker mein Applied add ho gaya
           <button type="button" onClick={undo} className="min-h-[44px] px-3 rounded-[8px] font-semibold text-[var(--color-emerald-mint)] hover:bg-white/10 cursor-pointer">Undo</button>

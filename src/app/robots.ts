@@ -1,43 +1,19 @@
 import { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/phase5';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = 'https://hire-hunt-app.vercel.app';
-
   return {
     rules: [
       {
         userAgent: '*',
         allow: '/',
-        disallow: [
-          '/api/',
-          '/_next/',
-          '/static/',
-          '/*.json$',
-          '/*?search=',
-          '/*?filter=',
-          '/*?sort=',
-        ],
-      },
-      {
-        userAgent: 'Googlebot',
-        allow: '/',
-        disallow: [
-          '/api/',
-          '/_next/',
-          '/static/',
-        ],
-      },
-      {
-        userAgent: 'Bingbot',
-        allow: '/',
-        disallow: [
-          '/api/',
-          '/_next/',
-          '/static/',
-        ],
+        // Only the API is off-limits. /_next assets must stay crawlable for
+        // rendering, and private pages carry noindex meta — which crawlers
+        // can only see if the page itself is not blocked here.
+        disallow: ['/api/'],
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
-    host: baseUrl,
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

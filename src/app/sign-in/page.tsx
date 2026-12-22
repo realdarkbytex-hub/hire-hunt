@@ -1,14 +1,19 @@
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
+import { safeCallbackUrl } from '@/lib/auth-errors';
 import { SignInClient } from './SignInClient';
 
 export const dynamic = 'force-dynamic';
 
-export default async function SignInRoutePage() {
-  const session = await auth();
+export default async function SignInRoutePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ callbackUrl?: string }>;
+}) {
+  const [{ callbackUrl }, session] = await Promise.all([searchParams, auth()]);
   if (session?.user) {
-    redirect('/tracker');
+    redirect(safeCallbackUrl(callbackUrl));
   }
 
   const oauthEnabled = {

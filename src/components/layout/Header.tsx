@@ -40,7 +40,7 @@ export function Header() {
       className="sticky top-0 z-40 w-full relative hh-glass-header"
       initial={reduceMotion ? false : { y: -14, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="container-hh relative z-10">
         <div className="flex items-center justify-between h-16 gap-4">
@@ -53,7 +53,7 @@ export function Header() {
             <Logo size="md" showText tone="dark" />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+          <nav className="hidden xl:flex items-center gap-0.5 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Main navigation">
             {NAV_ITEMS.map((item) => {
               const active = isRouteActive(item.href);
               return (
@@ -62,7 +62,7 @@ export function Header() {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'inline-flex items-center min-h-[40px] px-3.5 rounded-[8px] text-[14px] font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)]',
+                    'inline-flex items-center min-h-[44px] px-2.5 rounded-[8px] text-[14px] font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)]',
                     active
                       ? 'bg-[var(--color-emerald-mint)]/18 text-[var(--color-emerald-pale)] border border-[var(--color-emerald-mint)]/35'
                       : 'text-[var(--color-dark-muted)] hover:text-white hover:bg-white/10'
@@ -74,7 +74,7 @@ export function Header() {
             })}
           </nav>
 
-          <div className="hidden md:flex items-center gap-2 shrink-0">
+          <div className="hidden md:flex items-center gap-1 shrink-0">
             <button type="button" onClick={toggleLang} aria-label="Hindi / English"
               className="min-h-[44px] px-3 rounded-[8px] text-[13px] font-semibold text-[var(--color-emerald-pale)] hover:bg-white/10 cursor-pointer">
               {lang === 'hi' ? 'EN' : 'हिं'}
@@ -89,7 +89,7 @@ export function Header() {
 
           <button
             type="button"
-            className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[8px] text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)]"
+            className="xl:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[8px] text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)]"
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-nav-menu"
@@ -111,8 +111,8 @@ export function Header() {
               initial={reduceMotion ? false : { opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
-              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-              className="md:hidden py-3 border-t border-[var(--color-dark-border)]"
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="xl:hidden py-3 border-t border-[var(--color-dark-border)]"
             >
               <div className="flex flex-col gap-1">
                 {NAV_ITEMS.map((item) => {

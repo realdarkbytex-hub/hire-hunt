@@ -7,10 +7,14 @@ import { PageShell } from '@/components/phase5/JobMiniList';
 import { AlertsClient } from '@/components/phase5/AlertsClient';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = seoMetadata('Job Alerts', 'Create in-app job alerts by profession, city and level. New matching real jobs, refreshed daily.', '/alerts');
+export const metadata: Metadata = {
+  ...seoMetadata('Job Alerts', 'Create in-app job alerts by profession, city and level. New matching real jobs, refreshed daily.', '/alerts'),
+  robots: { index: false, follow: true },
+};
 
 export default async function AlertsPage() {
-  const jobs = (await getJobsFromDbOrMock()).filter((j) => !isJobFulfilled(j));
+  // Real roles only — an alert must never 'match' an invented sample job.
+  const jobs = (await getJobsFromDbOrMock()).filter((j) => !isJobFulfilled(j) && !j.isSample);
   const professions = professionCounts(jobs, Infinity).map((p) => p.label).filter((p) => p !== 'Other');
   const cities = [...new Set(jobs.map((j) => primaryCity(j.location)))]
     .filter((c) => c && !/remote|india/i.test(c)).sort().slice(0, 40);

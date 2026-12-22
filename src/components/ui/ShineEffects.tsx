@@ -84,7 +84,7 @@ export const NavPill = forwardRef<
   <span
     ref={ref}
     className={cn(
-      'inline-flex items-center gap-2 min-h-[40px] px-3 py-2 rounded-[8px] text-[14px] font-medium whitespace-nowrap transition-colors duration-150',
+      'inline-flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-[10px] text-[14px] font-medium whitespace-nowrap transition-colors duration-150',
       isActive
         ? 'bg-white/14 text-white'
         : 'text-[var(--color-dark-muted)] hover:text-white hover:bg-white/10',
@@ -108,7 +108,7 @@ export const ShimmerButton = forwardRef<
   }
 >(({ children, size = 'md', loading = false, leftIcon, rightIcon, className, disabled, ...props }, ref) => {
   const sizes = {
-    sm: 'min-h-[38px] px-3.5 py-2 text-[13px]',
+    sm: 'min-h-[44px] px-3.5 py-2 text-[13px]',
     md: 'min-h-[44px] px-4 py-2.5 text-[14px]',
     lg: 'min-h-[48px] px-6 py-3 text-[15px]',
   };
@@ -117,7 +117,7 @@ export const ShimmerButton = forwardRef<
       ref={ref}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-[8px] font-medium bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer',
+        'inline-flex items-center justify-center gap-2 rounded-[10px] font-medium bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] hover:bg-[var(--color-primary-action-hover)] transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer',
         sizes[size],
         className
       )}
@@ -141,9 +141,9 @@ export const Chip = forwardRef<
       ref={ref}
       type="button"
       className={cn(
-        'inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-full text-[13px] font-medium border transition-colors cursor-pointer',
+        'inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-[13px] font-medium border transition-colors cursor-pointer',
         selected
-          ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white'
+          ? 'bg-[var(--color-primary-action)] border-[var(--color-primary-action)] text-[var(--color-on-primary-action)]'
           : 'bg-[var(--color-surface)] border-[var(--color-border-strong)] text-[var(--color-ink)] hover:border-[var(--color-primary)]',
         className
       )}
@@ -166,7 +166,7 @@ export const MotionBadge = forwardRef<
   const variants = {
     primary: 'bg-[var(--color-primary-soft)] text-[var(--color-primary)] border-[#C8E2DC]',
     success: 'bg-[var(--color-primary-soft)] text-[var(--color-primary)] border-[#C8E2DC]',
-    warning: 'bg-[var(--color-accent-soft)] text-[var(--color-accent-ink)] border-[#F2D9A6]',
+    warning: 'bg-[var(--color-accent-soft)] text-[var(--color-primary)] border-[#F2D9A6]',
     danger: 'bg-[var(--color-danger-soft)] text-[var(--color-danger)] border-[var(--color-danger-border)]',
     info: 'bg-[var(--color-surface-muted)] text-[var(--color-ink)] border-[var(--color-border-strong)]',
   };

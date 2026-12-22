@@ -40,7 +40,7 @@ export function InterviewClient({ professions }: { professions: string[] }) {
         {professions.map((p) => (
           <button key={p} onClick={() => pick(p)} aria-pressed={p === profession}
             className={`min-h-[44px] px-4 rounded-full text-sm font-semibold border ${p === profession
-              ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
+              ? 'bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] border-[var(--color-primary-action)]'
               : 'bg-white border-[var(--color-border-strong)] hover:bg-[var(--color-surface-muted)]'}`}>{p}</button>
         ))}
       </div>
@@ -52,7 +52,7 @@ export function InterviewClient({ professions }: { professions: string[] }) {
           </span>
           <span className="text-[13px] text-[var(--color-ink-secondary)]">{doneCount}/{questions.length} practised</span>
           <button onClick={generate} disabled={loading}
-            className="ml-auto min-h-[44px] px-4 rounded-[10px] bg-[var(--color-primary)] text-white font-semibold inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[var(--color-primary-hover)]">
+            className="ml-auto min-h-[44px] px-4 rounded-[10px] bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] font-semibold inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[var(--color-primary-action-hover)]">
             <Sparkles className="h-4 w-4" /> {loading ? 'Generating…' : 'Generate with AI'}
           </button>
         </div>
@@ -64,7 +64,7 @@ export function InterviewClient({ professions }: { professions: string[] }) {
             <li key={q}>
               <button onClick={() => toggle(q)} aria-pressed={Boolean(done[q])}
                 className="w-full min-h-[44px] text-left flex items-start gap-3 rounded-[10px] border border-[var(--color-border)] px-4 py-3 hover:bg-[var(--color-surface-muted)]">
-                <span className={`mt-0.5 shrink-0 w-5 h-5 rounded-md border inline-flex items-center justify-center ${done[q] ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'border-[var(--color-border-strong)]'}`}>
+                <span className={`mt-0.5 shrink-0 w-5 h-5 rounded-md border inline-flex items-center justify-center ${done[q] ? 'bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] border-[var(--color-primary-action)]' : 'border-[var(--color-border-strong)]'}`}>
                   {done[q] && <Check className="h-3.5 w-3.5" />}
                 </span>
                 <span className={`text-[15px] ${done[q] ? 'line-through text-[var(--color-ink-secondary)]' : ''}`}>{q}</span>

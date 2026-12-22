@@ -56,17 +56,21 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+  // No canonical / og:url here: layout metadata is inherited, so a homepage
+  // value would claim every page is the homepage. Each page sets its own
+  // canonical + og:url (see seoMetadata in lib/phase5).
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://hire-hunt-app.vercel.app',
     siteName: 'HireHunt',
     title: 'HireHunt — Every Profession, Fresher First',
     description:
       'Built for Indian freshers first (0–5 years). Real jobs refreshed daily; estimated salaries clearly labeled.',
+    // PNG share card (app/opengraph-image.tsx) — SVG OG images do not
+    // render in WhatsApp/LinkedIn previews.
     images: [
       {
-        url: '/og-image.svg',
+        url: '/opengraph-image',
         width: 1200,
         height: 630,
         alt: 'HireHunt — Every Profession, Fresher First',
@@ -78,14 +82,11 @@ export const metadata: Metadata = {
     title: 'HireHunt — Every Profession, Fresher First',
     description:
       'Built for Indian freshers first (0–5 years). Real jobs refreshed daily; estimated salaries clearly labeled.',
-    images: ['/og-image.svg'],
+    images: ['/opengraph-image'],
   },
   metadataBase: new URL('https://hire-hunt-app.vercel.app'),
   manifest: '/manifest.json',
   appleWebApp: { capable: true, title: 'HireHunt', statusBarStyle: 'black-translucent' },
-  alternates: {
-    canonical: 'https://hire-hunt-app.vercel.app',
-  },
 };
 
 // Footer copy reflects live catalog state (real vs sample), so render per request.
@@ -106,6 +107,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
+      data-theme="dark"
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${inter.variable}`}
     >

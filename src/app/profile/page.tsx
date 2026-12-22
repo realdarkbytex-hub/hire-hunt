@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { User, Briefcase, ArrowRight, ShieldCheck } from 'lucide-react';
@@ -6,6 +7,12 @@ import { prisma } from '@/lib/db';
 import { SignOutButton } from './SignOutButton';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Your Profile',
+  description: 'Manage your HireHunt account and synced job applications.',
+  robots: { index: false, follow: false },
+};
 
 export default async function ProfilePage() {
   const session = await auth();
@@ -77,7 +84,7 @@ export default async function ProfilePage() {
             </div>
             <Link
               href="/tracker"
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-[8px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-[14px] font-semibold transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-[10px] bg-[var(--color-primary-action)] hover:bg-[var(--color-primary-action-hover)] text-[var(--color-on-primary-action)] text-[14px] font-semibold transition-colors"
             >
               <span>Open tracker</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

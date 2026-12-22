@@ -34,10 +34,20 @@ export interface CompanyGroup {
   professions: string[]; salaryMin: number | null; salaryMax: number | null;
   disclosedCount: number; predictedCount: number;
 }
+/**
+ * Annualised INR salary for stats, or null when the figure must not enter
+ * INR medians/ranges: non-INR currency (USD treated as rupees polluted
+ * medians), hourly/daily/weekly pay, or a one-sided range (min-only or
+ * max-only halved the midpoint and dragged min to ₹0).
+ */
 export function annualSalary(job: Job): { min: number; max: number; predicted: boolean } | null {
   const s = job.salaryRange;
-  if (!s || !Number.isFinite(s.min) || !Number.isFinite(s.max) || s.max <= 0) return null;
-  const mult = salaryPeriod(job) === 'month' ? 12 : 1;
+  if (!s || !Number.isFinite(s.min) || !Number.isFinite(s.max) || s.min <= 0 || s.max <= 0) return null;
+  const currency = (s.currency || 'INR').trim().toUpperCase();
+  if (currency !== 'INR' && currency !== '₹' && currency !== 'RS') return null;
+  const period = salaryPeriod(job);
+  if (period !== 'month' && period !== 'year') return null;
+  const mult = period === 'month' ? 12 : 1;
   return { min: s.min * mult, max: s.max * mult, predicted: Boolean(s.predicted) };
 }
 export function groupCompanies(jobs: Job[]): CompanyGroup[] {
@@ -97,6 +107,8 @@ export function formatLPA(value: number | null): string {
 /* ---------- job alerts (in-app) ---------- */
 export interface JobAlert {
   id: string; profession: string; city: string; level: string; createdAt: string;
+  /** SavedSearch row id when signed in; DELETE needs it so alerts stay deleted. */
+  serverId?: string;
 }
 export const ALERTS_KEY = 'hirehunt_job_alerts_v1';
 export function alertMatchesJob(alert: Pick<JobAlert, 'profession' | 'city' | 'level'>, job: Job): boolean {
@@ -115,11 +127,70 @@ export function newJobsForAlert(alert: JobAlert, jobs: Job[]): Job[] {
   const since = new Date(alert.createdAt).getTime();
   return jobs.filter((j) => alertMatchesJob(alert, j) && new Date(j.postedAt).getTime() > since);
 }
+/** Identity of an alert: profession + city + level (city/level used to be ignored). */
+export function alertKey(alert: Pick<JobAlert, 'profession' | 'city' | 'level'>): string {
+  const norm = (v: string | undefined, fallback: string) =>
+    normalizeLocation((v ?? '').trim() || fallback).toLowerCase();
+  return [
+    norm(alert.profession, 'All'),
+    norm(alert.city, 'All India'),
+    (alert.level ?? 'all').trim().toLowerCase() || 'all',
+  ].join('|');
+}
+export function dedupeAlerts(alerts: JobAlert[]): JobAlert[] {
+  const seen = new Set<string>();
+  return alerts.filter((a) => {
+    const key = alertKey(a);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 export function parseAlerts(raw: string | null): JobAlert[] {
   try {
     const v = JSON.parse(raw ?? '[]');
-    return Array.isArray(v) ? v.filter((a) => a && typeof a.id === 'string') : [];
+    if (!Array.isArray(v)) return [];
+    return dedupeAlerts(v
+      .filter((a) => a && typeof a.id === 'string')
+      .map((a) => ({
+        id: a.id,
+        profession: typeof a.profession === 'string' && a.profession ? a.profession : 'All',
+        city: typeof a.city === 'string' && a.city ? a.city : 'All India',
+        level: typeof a.level === 'string' && a.level ? a.level : 'all',
+        createdAt: typeof a.createdAt === 'string' ? a.createdAt : new Date(0).toISOString(),
+        ...(typeof a.serverId === 'string' ? { serverId: a.serverId } : {}),
+      })));
   } catch { return []; }
+}
+
+export interface ServerSavedSearch {
+  id: string; category?: string | null; location?: string | null;
+  level?: string | null; createdAt: string;
+}
+/**
+ * Merge server saved-searches into local alerts without duplicates:
+ * a row matching a local alert by profession+city+level just attaches its
+ * serverId (so delete can reach the API) instead of adding a second copy.
+ */
+export function mergeServerAlerts(local: JobAlert[], rows: ServerSavedSearch[]): JobAlert[] {
+  const merged = dedupeAlerts([...local]);
+  for (const row of rows) {
+    const candidate: JobAlert = {
+      id: `srv-${row.id}`,
+      profession: row.category || 'All',
+      city: row.location || 'All India',
+      level: row.level || 'all',
+      createdAt: row.createdAt,
+      serverId: row.id,
+    };
+    const existing = merged.find((a) => a.serverId === row.id || alertKey(a) === alertKey(candidate));
+    if (existing) {
+      existing.serverId = row.id;
+    } else {
+      merged.push(candidate);
+    }
+  }
+  return merged;
 }
 
 /* ---------- interview prep fallback ---------- */
@@ -150,20 +221,138 @@ export function interviewQuestions(profession: string): string[] {
 
 /* ---------- SEO ---------- */
 export const SITE_URL = 'https://hire-hunt-app.vercel.app';
+/** Generated PNG share card (src/app/opengraph-image.tsx); SVG OG images do not render on WhatsApp/LinkedIn. */
+export const OG_IMAGE_URL = `${SITE_URL}/opengraph-image`;
 export function seoMetadata(title: string, description: string, path: string) {
+  const url = `${SITE_URL}${path}`;
   return {
     title, description,
-    alternates: { canonical: `${SITE_URL}${path}` },
-    openGraph: { title: `${title} | HireHunt`, description, url: `${SITE_URL}${path}`, type: 'website' as const },
+    alternates: { canonical: url },
+    openGraph: {
+      title: `${title} | HireHunt`, description, url, type: 'website' as const,
+      siteName: 'HireHunt', locale: 'en_IN',
+      images: [{ url: OG_IMAGE_URL, width: 1200, height: 630, alt: 'HireHunt — Every Profession, Fresher First' }],
+    },
+    twitter: {
+      card: 'summary_large_image' as const,
+      title: `${title} | HireHunt`, description, images: [OG_IMAGE_URL],
+    },
   };
 }
 export function jobListJsonLd(jobs: Job[], name: string) {
+  // Sample-catalog roles are never presented to crawlers as real listings.
+  const real = jobs.filter((j) => !j.isSample);
   return {
     '@context': 'https://schema.org', '@type': 'ItemList', name,
-    numberOfItems: jobs.length,
-    itemListElement: jobs.slice(0, 20).map((j, i) => ({
+    numberOfItems: real.length,
+    itemListElement: real.slice(0, 20).map((j, i) => ({
       '@type': 'ListItem', position: i + 1, name: `${j.title} at ${j.company}`,
       url: `${SITE_URL}/jobs/${j.slug}`,
     })),
   };
+}
+
+/**
+ * schema.org JobPosting for a real, open listing; null for sample roles
+ * (invented listings must never be submitted to Google Jobs). Salary is
+ * included only when disclosed (not predicted) INR month/year — the same
+ * exclusion rule as salary stats. No validThrough is invented.
+ */
+export function jobPostingJsonLd(job: Job) {
+  if (job.isSample) return null;
+  const url = `${SITE_URL}/jobs/${job.slug}`;
+  const annual = annualSalary(job);
+  const period = salaryPeriod(job);
+  const baseSalary = annual && !annual.predicted && (period === 'month' || period === 'year')
+    ? {
+        '@type': 'MonetaryAmount', currency: 'INR',
+        value: {
+          '@type': 'QuantitativeValue',
+          minValue: period === 'month' ? Math.round(annual.min / 12) : annual.min,
+          maxValue: period === 'month' ? Math.round(annual.max / 12) : annual.max,
+          unitText: period === 'month' ? 'MONTH' : 'YEAR',
+        },
+      }
+    : undefined;
+  const remote = job.workMode === 'remote';
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'JobPosting',
+    title: job.title,
+    description: (job.description || job.title).slice(0, 5000),
+    datePosted: job.postedAt,
+    url,
+    identifier: { '@type': 'PropertyValue', name: 'HireHunt', value: job.slug },
+    hiringOrganization: { '@type': 'Organization', name: job.company },
+    ...(job.experienceLevel === 'internship' ? { employmentType: 'INTERN' } : {}),
+    ...(remote
+      ? {
+          jobLocationType: 'TELECOMMUTE',
+          applicantLocationRequirements: { '@type': 'Country', name: 'India' },
+        }
+      : {
+          jobLocation: {
+            '@type': 'Place',
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: primaryCity(job.location),
+              addressCountry: 'IN',
+            },
+          },
+        }),
+    ...(baseSalary ? { baseSalary } : {}),
+    directApply: false,
+  };
+}
+
+export interface SitemapEntry {
+  url: string;
+  lastModified?: Date;
+  changeFrequency: 'daily' | 'weekly';
+  priority: number;
+}
+
+/**
+ * Sitemap entries from the catalog. Only real, open jobs contribute —
+ * sample roles, sample-only companies/cities/professions, private tool
+ * pages (tracker/alerts/resume/pipeline/dashboard/profile/sign-in) and
+ * the non-existent /collections/<slug> routes are all excluded.
+ * Static pages carry no lastModified (no freshness theatre).
+ */
+export function sitemapEntries(jobs: Job[]): SitemapEntry[] {
+  const real = jobs.filter((j) => !j.isSample);
+  const page = (path: string, priority: number, freq: 'daily' | 'weekly' = 'daily'): SitemapEntry => ({
+    url: `${SITE_URL}${path}`, changeFrequency: freq, priority,
+  });
+  const staticPages = [
+    page('', 1), page('/collections', 0.9), page('/industry', 0.9), page('/companies', 0.9),
+    page('/salary', 0.8), page('/interview', 0.8),
+    page('/privacy', 0.3, 'weekly'), page('/terms', 0.3, 'weekly'),
+  ];
+  const professionCounts = new Map<string, number>();
+  const cityCounts = new Map<string, number>();
+  for (const j of real) {
+    const profession = j.category?.trim() || 'Other';
+    professionCounts.set(profession, (professionCounts.get(profession) ?? 0) + 1);
+    const city = primaryCity(j.location);
+    cityCounts.set(city, (cityCounts.get(city) ?? 0) + 1);
+  }
+  const professions = [...professionCounts.entries()]
+    .filter(([label, n]) => label !== 'Other' && n >= 3)
+    .map(([label]) => page(`/${professionSlug(label)}`, 0.85));
+  const cities = [...cityCounts.entries()]
+    .filter(([city, n]) => n >= 5 && !/^(india|remote.*|worldwide|anywhere)$/i.test(city.trim()))
+    .map(([city]) => page(`/jobs-in/${citySlug(city)}`, 0.85));
+  const companies = groupCompanies(real)
+    .slice(0, 300)
+    .map((c) => page(`/companies/${c.slug}`, 0.7, 'weekly'));
+  const jobPages = real.slice(0, 1000).map((job) => {
+    const modified = new Date(job.lastSeenAt ?? job.postedAt);
+    return {
+      url: `${SITE_URL}/jobs/${job.slug}`,
+      ...(Number.isFinite(modified.getTime()) ? { lastModified: modified } : {}),
+      changeFrequency: 'weekly' as const, priority: 0.7,
+    };
+  });
+  return [...staticPages, ...professions, ...cities, ...companies, ...jobPages];
 }

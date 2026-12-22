@@ -64,7 +64,7 @@ export function TabsTrigger({
       onClick={() => !disabled && context.onValueChange(value)}
       disabled={disabled}
       className={cn(
-        'inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-[8px] text-[14px] font-medium transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] cursor-pointer',
+        'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-[10px] text-[14px] font-medium transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] cursor-pointer',
         isActive
           ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-[var(--shadow-sm)] border border-[var(--color-border)]'
           : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]',

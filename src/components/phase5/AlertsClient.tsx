@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Bell, Plus, Trash2 } from 'lucide-react';
 import type { Job } from '@/types/job';
-import { ALERTS_KEY, parseAlerts, newJobsForAlert, alertMatchesJob, type JobAlert } from '@/lib/phase5';
+import { ALERTS_KEY, parseAlerts, newJobsForAlert, alertMatchesJob, alertKey, dedupeAlerts, mergeServerAlerts, type JobAlert } from '@/lib/phase5';
 import { JobMiniList } from './JobMiniList';
 
 export function loadAlerts(): JobAlert[] {
@@ -19,38 +19,92 @@ export function AlertsClient({ jobs, professions, cities }: { jobs: Job[]; profe
   const [profession, setProfession] = useState(professions[0] ?? 'All');
   const [city, setCity] = useState('All India');
   const [level, setLevel] = useState('all');
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const persist = (next: JobAlert[]) => { setAlerts(next); saveAlerts(next); };
 
   useEffect(() => {
-    setAlerts(loadAlerts());
-    // Signed-in: merge server saved-searches as alerts (best effort).
+    const local = loadAlerts();
+    setAlerts(local);
+    // Signed-in: merge server saved-searches as alerts (best effort),
+    // deduped by profession+city+level so copies never pile up.
     fetch('/api/saved-searches').then((r) => (r.ok ? r.json() : null)).then((d) => {
       const rows = d?.savedSearches ?? [];
       if (!rows.length) return;
       setAlerts((prev) => {
-        const merged = [...prev];
-        for (const row of rows) {
-          const id = `srv-${row.id}`;
-          if (!merged.some((a) => a.id === id)) {
-            merged.push({ id, profession: row.category || 'All', city: row.location || 'All India', level: 'all', createdAt: row.createdAt });
-          }
-        }
+        const merged = mergeServerAlerts(prev, rows);
         saveAlerts(merged);
         return merged;
       });
     }).catch(() => {});
   }, []);
 
-  const create = () => {
-    const alert: JobAlert = { id: `a-${Date.now()}`, profession, city, level, createdAt: new Date().toISOString() };
-    const next = [alert, ...alerts];
-    setAlerts(next); saveAlerts(next);
-    // DB save when signed in (saved-searches); guest stays local.
-    fetch('/api/saved-searches', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ category: profession === 'All' ? undefined : profession, location: city === 'All India' ? undefined : city }),
-    }).catch(() => {});
+  const create = async () => {
+    const candidate = { profession, city, level };
+    if (alerts.some((a) => alertKey(a) === alertKey(candidate))) {
+      setFeedback('That alert already exists — same profession, city and level.');
+      return;
+    }
+    const alert: JobAlert = { id: `a-${Date.now()}`, ...candidate, createdAt: new Date().toISOString() };
+    const next = dedupeAlerts([alert, ...alerts]);
+    persist(next);
+    setBusy(true);
+    try {
+      const res = await fetch('/api/saved-searches', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          category: profession === 'All' ? undefined : profession,
+          location: city === 'All India' ? undefined : city,
+          level,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        const serverId = data?.savedSearch?.id;
+        if (serverId) {
+          persist(next.map((a) => (a.id === alert.id ? { ...a, serverId } : a)));
+        }
+        setFeedback(data?.duplicate
+          ? 'Alert saved — it already existed on your account, so no duplicate was created.'
+          : 'Alert created and saved to your account.');
+      } else if (res.status === 401) {
+        setFeedback('Alert created on this device. Sign in to sync it to your account.');
+      } else {
+        setFeedback('Alert created on this device, but saving to your account failed.');
+      }
+    } catch {
+      setFeedback('Alert created on this device. Account sync is unavailable right now.');
+    } finally {
+      setBusy(false);
+    }
   };
-  const remove = (id: string) => { const next = alerts.filter((a) => a.id !== id); setAlerts(next); saveAlerts(next); };
+
+  const remove = async (alert: JobAlert) => {
+    const previous = alerts;
+    persist(alerts.filter((a) => a.id !== alert.id));
+    const serverId = alert.serverId ?? (alert.id.startsWith('srv-') ? alert.id.slice(4) : undefined);
+    if (!serverId) {
+      setFeedback('Alert deleted.');
+      return;
+    }
+    try {
+      const res = await fetch('/api/saved-searches', {
+        method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: serverId }),
+      });
+      if (res.ok || res.status === 404) {
+        setFeedback('Alert deleted.');
+      } else {
+        // Keep it rather than let it resurrect on next load with no explanation.
+        persist(previous);
+        setFeedback('Could not delete that alert from your account — it was kept. Try again.');
+      }
+    } catch {
+      persist(previous);
+      setFeedback('Could not delete that alert — check your connection and try again.');
+    }
+  };
   const selectCls = 'min-h-[44px] rounded-[10px] border border-[var(--color-border-strong)] bg-white px-3 text-sm w-full';
 
   return (
@@ -72,9 +126,14 @@ export function AlertsClient({ jobs, professions, cities }: { jobs: Job[]; profe
               <option value="all">Any level</option><option value="internship">Internship</option>
               <option value="fresher">Fresher</option><option value="junior">Junior (1–2 yrs)</option>
             </select></label>
-          <button onClick={create} className="min-h-[44px] rounded-[10px] bg-[var(--color-primary)] text-white font-semibold inline-flex items-center justify-center gap-2 hover:bg-[var(--color-primary-hover)]">
-            <Plus className="h-4 w-4" /> Create alert
+          <button onClick={create} disabled={busy} className="min-h-[44px] rounded-[10px] bg-[var(--color-primary)] text-white font-semibold inline-flex items-center justify-center gap-2 hover:bg-[var(--color-primary-hover)] disabled:opacity-60">
+            <Plus className="h-4 w-4" /> {busy ? 'Creating…' : 'Create alert'}
           </button>
+          {feedback && (
+            <p role="status" aria-live="polite" className="rounded-[10px] bg-[var(--color-primary-soft)] px-3 py-2 text-[13px] font-medium text-[var(--color-ink)]">
+              {feedback}
+            </p>
+          )}
           <p className="text-[12px] text-[var(--color-ink-secondary)]">
             {jobs.filter((j) => alertMatchesJob({ profession, city, level }, j)).length} roles match right now.
           </p>
@@ -97,7 +156,7 @@ export function AlertsClient({ jobs, professions, cities }: { jobs: Job[]; profe
                 <span className="rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)] text-[12px] font-bold px-2.5 py-1">
                   {fresh.length} new since {new Date(alert.createdAt).toLocaleDateString('en-IN')}
                 </span>
-                <button onClick={() => remove(alert.id)} aria-label="Delete alert" className="ml-auto min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[8px] hover:bg-[var(--color-surface-muted)]">
+                <button onClick={() => remove(alert)} aria-label="Delete alert" className="ml-auto min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[8px] hover:bg-[var(--color-surface-muted)]">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>

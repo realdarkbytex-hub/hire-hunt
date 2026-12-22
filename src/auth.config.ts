@@ -25,6 +25,7 @@ if (process.env.AUTH_GITHUB_ID && process.env.AUTH_GITHUB_SECRET) {
 export const authConfig: NextAuthConfig = {
   pages: {
     signIn: '/sign-in',
+    error: '/sign-in',
   },
   session: {
     strategy: 'jwt',

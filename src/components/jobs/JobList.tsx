@@ -6,6 +6,7 @@ import { JobCard, JobCardSkeleton, type CardFitInfo } from './JobCard';
 import { cn } from '@/lib/utils';
 import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { EASE_PREMIUM, staggerDelayMs } from '@/lib/motion';
 
 interface JobListProps {
   jobs: Job[];
@@ -54,7 +55,7 @@ export function JobList({
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+        transition={{ duration: 0.3, ease: EASE_PREMIUM }}
         className={cn('rounded-[14px] hh-glass-card px-6 py-14 text-center', className)}
         role="status"
       >
@@ -86,13 +87,13 @@ export function JobList({
             key={job.id}
             role="listitem"
             layout={!reduceMotion}
-            initial={reduceMotion ? false : { opacity: 0, y: 14, filter: 'blur(4px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0, scale: 0.985, transition: { duration: 0.16 } }}
             transition={{
-              duration: reduceMotion ? 0 : 0.65,
-              ease: [0.23, 1, 0.32, 1],
-              delay: reduceMotion ? 0 : Math.min(index * 0.04, 0.28),
+              duration: reduceMotion ? 0 : 0.4,
+              ease: EASE_PREMIUM,
+              delay: reduceMotion ? 0 : staggerDelayMs(index, 80, 320) / 1000,
             }}
           >
             <JobCard
@@ -128,7 +129,7 @@ export function JobListHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--color-border)] mb-4">
       <p className="text-[14px] text-[var(--color-ink-secondary)]" aria-live="polite">
-        <span className="font-display font-bold text-[var(--color-emerald-deep)] tabular-nums text-[16px]">
+        <span className="font-display font-bold text-[var(--color-heading)] tabular-nums text-[16px]">
           {count}
         </span>{' '}
         {count === 1 ? 'role found' : 'roles found'}
@@ -142,7 +143,7 @@ export function JobListHeader({
           id="sort-select"
           value={sortBy}
           onChange={(e) => onSortChange(e.target.value as 'freshness' | 'relevance' | 'company' | 'title')}
-          className="min-h-[40px] rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface-glass)] px-3 py-1.5 text-[13px] font-medium text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-emerald-mid)]/30 focus:border-[var(--color-emerald-mid)] cursor-pointer"
+          className="min-h-[44px] rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface-glass)] px-3 py-1.5 text-[13px] font-medium text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-emerald-mid)]/30 focus:border-[var(--color-emerald-mid)] cursor-pointer"
         >
           <option value="freshness">Newest first</option>
           <option value="relevance">Best match</option>
@@ -155,8 +156,8 @@ export function JobListHeader({
             type="button"
             onClick={() => onViewModeChange('list')}
             className={cn(
-              'min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-[7px] transition-colors cursor-pointer',
-              viewMode === 'list' ? 'bg-[var(--color-emerald-pale)] text-[var(--color-emerald-primary)]' : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
+              'min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[8px] transition-colors cursor-pointer',
+              viewMode === 'list' ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]' : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
             )}
             aria-pressed={viewMode === 'list'}
             aria-label="List view"
@@ -169,8 +170,8 @@ export function JobListHeader({
             type="button"
             onClick={() => onViewModeChange('grid')}
             className={cn(
-              'min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-[7px] transition-colors cursor-pointer',
-              viewMode === 'grid' ? 'bg-[var(--color-emerald-pale)] text-[var(--color-emerald-primary)]' : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
+              'min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[8px] transition-colors cursor-pointer',
+              viewMode === 'grid' ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]' : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
             )}
             aria-pressed={viewMode === 'grid'}
             aria-label="Grid view"

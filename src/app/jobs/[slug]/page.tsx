@@ -1,5 +1,7 @@
 import { Metadata } from 'next';
 import { resolveJobDetailBySlug } from '@/lib/jobs/repository';
+import { SITE_URL, jobPostingJsonLd } from '@/lib/phase5';
+import { escapeJsonLd } from '@/lib/security';
 import { JobDetailPageClient } from './JobDetailPageClient';
 import { JobFulfilled } from '@/components/jobs/JobFulfilled';
 
@@ -10,40 +12,61 @@ interface JobDetailPageProps {
 }
 
 export async function generateMetadata({ params }: JobDetailPageProps): Promise<Metadata> {
-  const resolvedParams = await params;
-  const resolved = await resolveJobDetailBySlug(resolvedParams.slug);
+  const { slug } = await params;
+  const resolved = await resolveJobDetailBySlug(slug);
+  const canonical = `${SITE_URL}/jobs/${slug}`;
 
   if (resolved.status !== 'open' || !resolved.job) {
     const title = resolved.job?.title ?? resolved.inferredMeta?.title ?? 'Role';
     const company = resolved.job?.company ?? resolved.inferredMeta?.company;
+    const label = resolved.status === 'not_found' ? 'No longer listed' : 'Filled';
     return {
-      title: company ? `${title} at ${company} — Filled` : `${title} — Filled`,
-      description: 'This role has been filled — explore similar roles in the catalog on HireHunt.',
+      title: company ? `${title} at ${company} — ${label}` : `${title} — ${label}`,
+      description: 'This role is no longer open — explore similar roles in the catalog on HireHunt.',
+      alternates: { canonical },
+      // Soft-404 / expired posting: keep it out of the index, keep the
+      // similar-jobs links crawlable. (The page stays 200 by design so
+      // users land on similar roles instead of a dead end.)
+      robots: { index: false, follow: true },
+      openGraph: {
+        title: company ? `${title} at ${company} — ${label}` : `${title} — ${label}`,
+        description: 'This role is no longer open — explore similar roles on HireHunt.',
+        url: canonical, type: 'website', siteName: 'HireHunt', locale: 'en_IN',
+      },
     };
   }
 
+  const job = resolved.job;
+  const description = (job.description || `${job.title} at ${job.company}, ${job.location}.`)
+    .replace(/\s+/g, ' ').slice(0, 160);
+  const ogImage = `${canonical}/opengraph-image`;
   return {
-    title: `${resolved.job.title} at ${resolved.job.company}`,
-    description: resolved.job.description.slice(0, 160),
+    title: `${job.title} at ${job.company}`,
+    description,
+    alternates: { canonical },
+    // Sample-catalog roles are invented listings — never indexable.
+    ...(job.isSample ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
-      title: `${resolved.job.title} at ${resolved.job.company}`,
-      description: resolved.job.description.slice(0, 160),
+      title: `${job.title} at ${job.company} | HireHunt`,
+      description,
+      url: canonical,
       type: 'website',
+      siteName: 'HireHunt',
+      locale: 'en_IN',
+      images: [{ url: ogImage, width: 1200, height: 630, alt: `${job.title} at ${job.company}` }],
     },
     twitter: {
-      card: 'summary',
-      title: `${resolved.job.title} at ${resolved.job.company}`,
-      description: resolved.job.description.slice(0, 160),
-    },
-    other: {
-      'job-posting': 'true',
+      card: 'summary_large_image',
+      title: `${job.title} at ${job.company} | HireHunt`,
+      description,
+      images: [ogImage],
     },
   };
 }
 
 export default async function JobDetailPage({ params }: JobDetailPageProps) {
-  const resolvedParams = await params;
-  const resolved = await resolveJobDetailBySlug(resolvedParams.slug);
+  const { slug } = await params;
+  const resolved = await resolveJobDetailBySlug(slug);
 
   if (resolved.status !== 'open' || !resolved.job) {
     return (
@@ -52,15 +75,24 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
         job={resolved.job}
         inferredMeta={resolved.inferredMeta}
         similarJobs={resolved.similarJobs}
-        slug={resolvedParams.slug}
+        slug={slug}
       />
     );
   }
 
+  const jobPosting = jobPostingJsonLd(resolved.job);
   return (
-    <JobDetailPageClient
-      job={resolved.job}
-      relatedJobs={resolved.similarJobs.slice(0, 3)}
-    />
+    <>
+      {jobPosting && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: escapeJsonLd(jobPosting) }}
+        />
+      )}
+      <JobDetailPageClient
+        job={resolved.job}
+        relatedJobs={resolved.similarJobs.slice(0, 3)}
+      />
+    </>
   );
 }

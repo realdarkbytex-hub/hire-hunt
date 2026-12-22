@@ -21,7 +21,7 @@ export function InstallPrompt() {
   }, []);
   if (!deferred || dismissed) return null;
   return (
-    <div className="fixed bottom-20 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 rounded-[14px] bg-[var(--color-emerald-deep)] text-white p-4 shadow-xl flex items-center gap-3 max-w-sm ml-auto">
+    <div className="fixed bottom-[calc(140px+env(safe-area-inset-bottom))] md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 rounded-[14px] bg-[var(--color-emerald-deep)] text-white p-4 shadow-xl flex items-center gap-3 max-w-sm ml-auto">
       <div className="flex-1 min-w-0">
         <p className="font-display font-bold text-sm">Install HireHunt</p>
         <p className="text-[12px] text-[var(--color-emerald-pale)]">Jobs, alerts and tracker on your home screen.</p>

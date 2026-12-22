@@ -15,10 +15,15 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const company = await load(slug);
-  if (!company) return { title: 'Company not found' };
-  return seoMetadata(`${company.name} Jobs in India`,
-    `${company.jobs.length} open roles at ${company.name} in ${company.locations.slice(0, 3).join(', ')}. Fresher-friendly, direct apply links.`,
-    `/companies/${slug}`);
+  if (!company) return { title: 'Company not found', robots: { index: false, follow: true } };
+  const realCount = company.jobs.filter((j) => !j.isSample).length;
+  return {
+    ...seoMetadata(`${company.name} Jobs in India`,
+      `${realCount} open roles at ${company.name} in ${company.locations.slice(0, 3).join(', ')}. Fresher-friendly, direct apply links.`,
+      `/companies/${company.slug}`),
+    // Sample-only company pages stay reachable for users, out of the index.
+    ...(realCount === 0 ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 export default async function CompanyPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
