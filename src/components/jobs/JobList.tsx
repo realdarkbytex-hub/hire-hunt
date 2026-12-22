@@ -42,7 +42,7 @@ export function JobList({
 
   if (isLoading) {
     return (
-      <div className={cn(compact ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-3', className)} role="status" aria-label="Loading jobs">
+      <div className={cn(compact ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'grid grid-cols-1 xl:grid-cols-2 gap-4 items-start', className)} role="status" aria-label="Loading jobs">
         {Array.from({ length: skeletonCount }).map((_, i) => (
           <JobCardSkeleton key={i} compact={compact} />
         ))}
@@ -80,7 +80,7 @@ export function JobList({
   }
 
   return (
-    <div className={cn(compact ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-3', className)} role="list" aria-label="Job listings">
+    <div className={cn(compact ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'grid grid-cols-1 xl:grid-cols-2 gap-4 items-start', className)} role="list" aria-label="Job listings">
       <AnimatePresence mode="popLayout" initial={false}>
         {jobs.map((job, index) => (
           <motion.div

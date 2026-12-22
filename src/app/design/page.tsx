@@ -39,7 +39,7 @@ export default function DesignIndexPage() {
   return (
     <div className="hh-design-variant min-h-screen bg-[#F4FBF7] text-[#071D16]">
       <style>{`body:has(.hh-design-variant) .hh-glass-header,body:has(.hh-design-variant) .hh-footer-premium,body:has(.hh-design-variant) .hh-mobile-nav{display:none!important}`}</style>
-      <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <main className="mx-auto max-w-[1536px] px-4 py-12 sm:px-6">
         <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#0B7A55]">HireHunt homepage concepts</p>
         <h1 className="mt-2 font-display text-[34px] font-bold leading-tight sm:text-[44px]">
           Teen design, teeno working.

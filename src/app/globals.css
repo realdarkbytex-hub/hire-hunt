@@ -167,12 +167,13 @@
   margin-left: auto;
   margin-right: auto;
   width: 100%;
-  max-width: 80rem;
+  max-width: 96rem; /* 1536px: fills 1920 screens, ~192px gutters */
   padding-left: 1rem;
   padding-right: 1rem;
 }
 @media (min-width: 640px) { .container-hh { padding-left: 1.5rem; padding-right: 1.5rem; } }
 @media (min-width: 1024px) { .container-hh { padding-left: 2rem; padding-right: 2rem; } }
+@media (min-width: 1536px) { .container-hh { padding-left: 2.5rem; padding-right: 2.5rem; } }
 
 /* Typography */
 .font-display { font-family: var(--font-display); }

@@ -325,7 +325,7 @@ export function ResumePageClient({ catalogJobs }: { catalogJobs: CatalogJobOptio
   const statusIsError = saveKind === 'error' || saveKind === 'invalid' || saveKind === 'conflict';
 
   return (
-    <div id="resume-root" className="mx-auto max-w-[1400px] px-4 py-6 bg-[var(--color-bg)] print:p-0">
+    <div id="resume-root" className="mx-auto max-w-[1536px] px-4 sm:px-6 lg:px-8 2xl:px-10 py-6 bg-[var(--color-bg)] print:p-0">
       <style>{PRINT_CSS}</style>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5 print:hidden">
         <div>

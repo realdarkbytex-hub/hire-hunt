@@ -391,7 +391,7 @@ export function DesignHome({ variant, jobs }: { variant: DesignVariant; jobs: De
       </div>
 
       <header className={`sticky top-0 z-40 ${t.nav}`}>
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-[1536px] items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2 font-display text-[19px] font-bold" aria-label="HireHunt home">
             <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0B3D33] text-[15px] font-bold text-[#8EF0C6]">H</span>
             HireHunt
@@ -415,7 +415,7 @@ export function DesignHome({ variant, jobs }: { variant: DesignVariant; jobs: De
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 sm:px-6 pb-16">
+      <main className="mx-auto max-w-[1536px] px-4 sm:px-6 pb-16">
         <section className={`pt-10 sm:pt-14 ${variant === 2 ? 'text-center' : ''}`}>
           <div className={variant === 1 ? 'grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]' : variant === 3 ? 'grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]' : ''}>
             <div>

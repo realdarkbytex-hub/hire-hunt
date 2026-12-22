@@ -391,7 +391,7 @@ export function HomePageClient({
       <section className="relative overflow-hidden hh-hero-bg text-white border-b border-[var(--color-dark-border)]">
         <div className="container-hh py-6 sm:py-8 relative z-10">
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-            <div className="max-w-3xl">
+            <div className="max-w-4xl">
               <h1 aria-label={tr('heroTitle')} className="font-display text-[30px] sm:text-[38px] lg:text-[44px] font-bold tracking-tight leading-[1.08] text-white">
                 {(() => {
                   // Words stagger blur-to-sharp (60ms apart, ~600ms total);
@@ -411,7 +411,7 @@ export function HomePageClient({
                   ));
                 })()}
               </h1>
-              <p className="hh-slide-in mt-2 text-[14px] sm:text-[15px] text-[var(--color-emerald-pale)] leading-relaxed max-w-2xl" style={{ animationDelay: '240ms' }}>
+              <p className="hh-slide-in mt-2 text-[14px] sm:text-[15px] text-[var(--color-emerald-pale)] leading-relaxed max-w-3xl" style={{ animationDelay: '240ms' }}>
                 {tr('heroSub')}
               </p>
             </div>
@@ -437,7 +437,7 @@ export function HomePageClient({
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.12, ease: EASE_PREMIUM }}
-            className="mt-5 max-w-4xl relative rounded-[16px] hh-glass-search p-2 grid grid-cols-1 md:grid-cols-[1fr_240px_auto] gap-2"
+            className="mt-5 relative rounded-[16px] hh-glass-search p-2 grid grid-cols-1 md:grid-cols-[1fr_300px_auto] gap-2"
           >
             <div className="relative z-10 flex items-center">
               <label htmlFor="search-what" className="sr-only">
@@ -678,7 +678,7 @@ export function HomePageClient({
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-[272px_1fr] gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-[288px_1fr] xl:grid-cols-[304px_1fr] gap-6 xl:gap-8 items-start">
             <div className="hidden lg:block">
               <FilterPanel
                 filters={filters}
