@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { resolveJobDetailBySlug } from '@/lib/jobs/repository';
-import { SITE_URL, jobPostingJsonLd } from '@/lib/phase5';
+import { SITE_URL, jobPostingJsonLd, breadcrumbJsonLd } from '@/lib/phase5';
 import { escapeJsonLd } from '@/lib/security';
 import { JobDetailPageClient } from './JobDetailPageClient';
 import { JobFulfilled } from '@/components/jobs/JobFulfilled';
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: JobDetailPageProps): Promise<
     return {
       title: company ? `${title} at ${company} — ${label}` : `${title} — ${label}`,
       description: 'This role is no longer open — explore similar roles in the catalog on HireHunt.',
-      alternates: { canonical },
+      alternates: { canonical, languages: { 'en-IN': canonical, 'x-default': canonical } },
       // Soft-404 / expired posting: keep it out of the index, keep the
       // similar-jobs links crawlable. (The page stays 200 by design so
       // users land on similar roles instead of a dead end.)
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: JobDetailPageProps): Promise<
   return {
     title: `${job.title} at ${job.company}`,
     description,
-    alternates: { canonical },
+    alternates: { canonical, languages: { 'en-IN': canonical, 'x-default': canonical } },
     // Sample-catalog roles are invented listings — never indexable.
     ...(job.isSample ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
@@ -83,6 +83,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
   const jobPosting = jobPostingJsonLd(resolved.job);
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeJsonLd(breadcrumbJsonLd([{name:'Home',path:''},{name:'Jobs',path:'/'},{name:`${resolved.job.title} at ${resolved.job.company}`,path:`/jobs/${slug}`}])) }} />
       {jobPosting && (
         <script
           type="application/ld+json"

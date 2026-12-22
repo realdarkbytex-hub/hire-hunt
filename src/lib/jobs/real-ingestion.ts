@@ -41,7 +41,7 @@ export interface NormalizedJob {
 }
 
 type FetchFn = typeof fetch;
-const UA = { 'User-Agent': 'HireHunt/1.0 (+https://hire-hunt-app.vercel.app)' };
+const UA = { 'User-Agent': 'HireHunt/1.0 (+https://gethirehunt.dev)' };
 
 // ---------------------------------------------------------------- helpers
 export const stripHtml = stripHtmlText;

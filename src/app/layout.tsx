@@ -27,19 +27,20 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: 'HireHunt — Every Profession, Fresher First',
+    default: 'Fresher Jobs in India — Every Profession | HireHunt',
     template: '%s | HireHunt',
   },
   description:
-    'A clean, honest job aggregator for India, built for freshers and early-career talent (0–5 years). Real roles from company career pages and job APIs, refreshed daily, with estimated salaries clearly labeled.',
+    'Find fresher jobs in India across every profession — sales, software, healthcare, finance, HR and more. Real roles refreshed daily, direct apply links, estimated salaries clearly labeled.',
   keywords: [
     'fresher jobs India',
     'internships India',
     'entry level jobs india',
     'remote jobs India',
     'company career pages',
-    'software engineer jobs',
-    'BCA placement jobs',
+    'sales jobs India', 'healthcare jobs India', 'finance jobs India',
+    'HR jobs India', 'jobs in Bengaluru', 'jobs in Delhi', 'jobs in Mumbai',
+    'software engineer jobs', 'BCA placement jobs', 'jobs near me India',
     'application tracker',
   ],
   authors: [{ name: 'HireHunt' }],
@@ -84,7 +85,8 @@ export const metadata: Metadata = {
       'Built for Indian freshers first (0–5 years). Real jobs refreshed daily; estimated salaries clearly labeled.',
     images: ['/opengraph-image'],
   },
-  metadataBase: new URL('https://hire-hunt-app.vercel.app'),
+  metadataBase: new URL('https://gethirehunt.dev'),
+  alternates: { languages: { 'en-IN': 'https://gethirehunt.dev', 'x-default': 'https://gethirehunt.dev' } },
   manifest: '/manifest.json',
   appleWebApp: { capable: true, title: 'HireHunt', statusBarStyle: 'black-translucent' },
 };
