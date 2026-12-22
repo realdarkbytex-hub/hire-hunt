@@ -65,7 +65,7 @@ export function DashboardClient({ jobs }: { jobs: Job[] }) {
     <div className="container-hh py-8 sm:py-10">
       <h1 className="font-display text-[26px] sm:text-[32px] font-bold text-[var(--color-heading)]">Dashboard</h1>
       <p className="mt-1 text-[14px] text-[var(--color-ink-secondary)]">
-        {status === 'authenticated' ? (hi ? 'Tumhara account data' : 'Your account data') : (hi ? 'Guest data is device par hai — sign in karne se save rahega' : 'Guest data stays on this device — sign in to save it')}
+        {status === 'authenticated' ? (hi ? 'Tumhara account data' : 'Your account data') : (hi ? 'Guest data is device par safe hai — sign in sirf sync ke liye' : 'Guest data stays on this device — sign in only to sync it')}
       </p>
 
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">

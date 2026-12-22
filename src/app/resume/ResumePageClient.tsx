@@ -320,7 +320,7 @@ export function ResumePageClient({ catalogJobs }: { catalogJobs: CatalogJobOptio
     : saveKind === 'saving' ? 'Saving to your account…'
     : saveKind === 'dirty' ? 'Unsaved changes — saving…'
     : saveKind === 'saved-account' ? 'Saved to your account'
-    : saveKind === 'saved-device' ? (auth === 'guest' ? 'Saved on this device · Sign in to save to your account' : 'Saved on this device')
+    : saveKind === 'saved-device' ? (auth === 'guest' ? 'Saved on this device · Sign in only to sync across devices' : 'Saved on this device')
     : saveError || 'Save problem';
   const statusIsError = saveKind === 'error' || saveKind === 'invalid' || saveKind === 'conflict';
 

@@ -29,8 +29,8 @@ export function UserMenu({
           'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-[8px] text-[14px] font-medium whitespace-nowrap',
           mobile && 'w-full',
           variant === 'dark'
-            ? 'bg-[var(--color-emerald-mint)] text-[var(--color-emerald-base)] font-semibold'
-            : 'bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] font-semibold'
+            ? 'text-[var(--color-dark-muted)] hover:text-white hover:bg-white/10'
+            : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
         )}
       >
         <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -87,8 +87,8 @@ export function UserMenu({
         'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-[8px] text-[14px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]',
         mobile && 'w-full',
         variant === 'dark'
-          ? 'bg-[var(--color-emerald-mint)] text-[var(--color-emerald-base)] font-semibold hover:bg-[var(--color-emerald-pale)]'
-          : 'bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] font-semibold hover:bg-[var(--color-primary-action-hover)]'
+          ? 'text-[var(--color-dark-muted)] hover:text-white hover:bg-white/10'
+          : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
       )}
     >
       <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
