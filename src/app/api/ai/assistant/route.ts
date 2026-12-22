@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@/auth';
 import { z } from 'zod';
 import { aiRateLimitOk, clientIp } from '@/lib/security';
 import { ASSISTANT_ROUTE_DEADLINE_MS, askJobAssistantWithAi } from '@/lib/ai';
@@ -16,6 +17,8 @@ const AssistantRequestSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  const session = await auth();
+  if (!session?.user) return NextResponse.json({ error: 'Sign in required' }, { status: 401 });
   if (!aiRateLimitOk(clientIp(request.headers))) return NextResponse.json({ error: 'Too many requests. Please wait a bit.' }, { status: 429 });
   // Hard deadline from route entry: covers body parse + catalog load + AI.
   const deadlineAt = Date.now() + ASSISTANT_ROUTE_DEADLINE_MS;

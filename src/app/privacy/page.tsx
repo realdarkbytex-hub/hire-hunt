@@ -23,7 +23,7 @@ export default function PrivacyPage() {
       <p className={P}>Jobs come from company career pages and job APIs, including Adzuna (Jobs by Adzuna), Jobicy and Himalayas. When you click Apply you leave HireHunt and the employer&apos;s or source site&apos;s privacy policy applies. AI features (fit score, assistant, resume bullet help) send only the text needed for that feature to our AI provider to generate the reply; they do not send your account password or contact details.</p>
 
       <h2 className={H}>Your choices</h2>
-      <p className={P}>You can use most of HireHunt as a guest without an account. Guest data can be cleared anytime from your browser settings. To delete your account and saved data, email us and we will delete it.</p>
+      <p className={P}>You can browse jobs without an account. Applying, saving, AI, resume, tracker and alerts need sign-in so your data stays saved to your account. To delete your account and saved data, email us and we will delete it.</p>
 
       <h2 className={H}>Contact</h2>
       <p className={P}>Questions or deletion requests: <a className="font-semibold text-[var(--color-primary)] hover:underline" href="mailto:naitikkashyap007@gmail.com">naitikkashyap007@gmail.com</a></p>

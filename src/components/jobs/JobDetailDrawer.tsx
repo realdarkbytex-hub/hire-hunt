@@ -27,6 +27,8 @@ import { useUserSkills } from '@/lib/user-skills';
 import { computeKeywordFitScore } from '@/lib/ai-fallback';
 import { FitRing } from './AiPanel';
 import { ApplyButton, ShareButton } from './JobActions';
+import { useSession } from 'next-auth/react';
+import { useRequireAuth } from '@/components/auth/useRequireAuth';
 
 interface JobDetailDrawerProps {
   job: Job | null;
@@ -50,11 +52,13 @@ export function JobDetailDrawer({
   isSaved = false,
 }: JobDetailDrawerProps) {
   const { skills: userSkills } = useUserSkills();
+  const requireAuth = useRequireAuth();
+  const { status: sessionStatus } = useSession();
   const [aiSummary, setAiSummary] = useState<{ summary: string; source: 'ai' | 'fallback' } | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const jobSlug = job?.slug; const skillsKey = userSkills.join(',');
   useEffect(() => {
-    if (!isOpen || !jobSlug) return;
+    if (!isOpen || !jobSlug || sessionStatus !== 'authenticated') return;
     let cancelled = false; setAiSummary(null); setAiLoading(true);
     fetch('/api/ai/summarize', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ slug: jobSlug, ...(skillsKey ? { profile: { skills: skillsKey.split(',') } } : {}) }) })
@@ -63,7 +67,7 @@ export function JobDetailDrawer({
       .catch(() => {})
       .finally(() => { if (!cancelled) setAiLoading(false); });
     return () => { cancelled = true; };
-  }, [isOpen, jobSlug, skillsKey]);
+  }, [isOpen, jobSlug, skillsKey, sessionStatus]);
   useEffect(() => {
     if (!isOpen) return;
     const prev = document.body.style.overflow;
@@ -228,7 +232,7 @@ export function JobDetailDrawer({
           {onSave && (
             <Button
               variant="secondary"
-              onClick={() => onSave(job)}
+              onClick={() => { if (requireAuth('save')) onSave(job); }}
               leftIcon={<Bookmark className={cn('h-4 w-4', isSaved && 'fill-current text-[var(--color-primary)]')} />}
             >
               {isSaved ? 'Saved' : 'Save'}

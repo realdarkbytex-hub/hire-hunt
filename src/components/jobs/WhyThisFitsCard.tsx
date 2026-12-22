@@ -5,6 +5,7 @@ import { Sparkles, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useReducedMotion, motion, AnimatePresence } from 'motion/react';
 import type { Job } from '@/types/job';
 import { summarizeJobFallback, type AiSummaryResult } from '@/lib/ai-fallback';
+import { useRequireAuth } from '@/components/auth/useRequireAuth';
 
 interface WhyThisFitsCardProps {
   job: Job;
@@ -15,8 +16,10 @@ export function WhyThisFitsCard({ job }: WhyThisFitsCardProps) {
   const [result, setResult] = useState<AiSummaryResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [hasRequested, setHasRequested] = useState(false);
+  const requireAuth = useRequireAuth();
 
   const handleExplainFit = async () => {
+    if (!requireAuth('ai')) return;
     setHasRequested(true);
     setIsLoading(true);
     try {

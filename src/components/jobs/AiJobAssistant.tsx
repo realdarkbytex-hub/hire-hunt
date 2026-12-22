@@ -17,6 +17,8 @@ import type { AiAssistantResult } from '@/lib/ai-fallback';
 import { readUserSkills } from '@/lib/user-skills';
 import { getExperienceLabel, getWorkModeLabel } from '@/lib/utils';
 import { formatSalary } from '@/lib/jobs/salary';
+import { useRequireAuth } from '@/components/auth/useRequireAuth';
+import { ApplyButton } from './JobActions';
 
 export interface AssistantChatTurn {
   id: string;
@@ -107,10 +109,7 @@ function AssistantJobCard({ job, reason, onSelectJob }: { job: Job; reason?: str
             </button>
           )}
           {job.applyUrl ? (
-            <a href={job.applyUrl} target="_blank" rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] bg-[var(--color-emerald-primary)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--color-emerald-mid)]">
-              Apply<ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            <ApplyButton job={job} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] bg-[var(--color-emerald-primary)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--color-emerald-mid)]" />
           ) : (
             <Link href={`/jobs/${job.slug}`}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] bg-[var(--color-emerald-primary)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--color-emerald-mid)]">
@@ -131,6 +130,7 @@ export function AiJobAssistant({
   onCloseDrawer,
 }: AiJobAssistantProps) {
   const prefersReducedMotion = useReducedMotion();
+  const requireAuth = useRequireAuth();
   const [internalTurns, setInternalTurns] = useState<AssistantChatTurn[]>([
     INITIAL_WELCOME_TURN,
   ]);
@@ -149,6 +149,7 @@ export function AiJobAssistant({
   const runAssistantQuery = async (rawQuery: string) => {
     const trimmed = rawQuery.trim();
     if (!trimmed || isLoading) return;
+    if (!requireAuth('ai')) return;
 
     setTurns(prev => [...prev, { id: `user-${Date.now()}`, role: 'user', content: trimmed }]);
     setQuery('');
