@@ -61,22 +61,22 @@ export function FooterView({ realJobs, lastUpdated }: { realJobs: number; lastUp
     ? new Date(lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
     : null;
   return (
-    <footer className="hh-footer-premium relative overflow-hidden bg-[var(--color-emerald-base)] text-white border-t border-[var(--color-dark-border)]">
+    <footer className="hh-footer-premium relative overflow-hidden bg-[var(--color-surface)] text-[var(--color-ink)] border-t border-[var(--color-border)]">
       <div className="container-hh py-12 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
           <div className="sm:col-span-2">
             <Link href="/" className="inline-flex items-center mb-4" aria-label="HireHunt Home">
-              <Logo size="md" showText tone="dark" />
+              <Logo size="md" showText tone="light" />
             </Link>
-            <p className="text-[14px] text-[var(--color-dark-muted)] max-w-sm leading-relaxed mb-4">
+            <p className="text-[14px] text-[var(--color-ink-secondary)] max-w-sm leading-relaxed mb-4">
               Built for Indian freshers and early-career talent in every profession (0–5 years).{' '}
               {hasRealJobs
                 ? `${realJobs} real roles from company career pages and job APIs, refreshed daily${updatedLabel ? ` · last updated ${updatedLabel}` : ''}. Estimated salaries are clearly labeled.`
                 : 'Explore a curated sample catalog with level-based salary estimates clearly labeled. Real job ingestion is coming soon.'}
             </p>
-            <div className="inline-flex items-start gap-2.5 rounded-[10px] border border-[var(--color-dark-border)] bg-[var(--color-emerald-deep)]/80 px-3.5 py-2.5 max-w-sm">
+            <div className="inline-flex items-start gap-2.5 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3.5 py-2.5 max-w-sm">
               <ShieldCheck className="h-4 w-4 text-[var(--color-emerald-mint)] shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-[13px] text-white leading-snug">
+              <p className="text-[13px] text-[var(--color-ink)] leading-snug">
                 HireHunt never charges money for a job. Never pay anyone for an offer letter.
               </p>
             </div>
@@ -84,7 +84,7 @@ export function FooterView({ realJobs, lastUpdated }: { realJobs: number; lastUp
 
           {FOOTER_SECTIONS.map((section) => (
             <div key={section.title}>
-              <h3 className="font-display text-[14px] font-semibold text-white mb-3">
+              <h3 className="font-display text-[14px] font-semibold text-[var(--color-ink)] mb-3">
                 {section.title}
               </h3>
               <ul className="space-y-2.5">
@@ -92,7 +92,7 @@ export function FooterView({ realJobs, lastUpdated }: { realJobs: number; lastUp
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-[14px] text-[var(--color-dark-muted)] hover:text-[var(--color-emerald-mint)] transition-colors inline-flex items-center min-h-[28px]"
+                      className="text-[14px] text-[var(--color-ink-secondary)] hover:text-[var(--color-emerald-primary)] transition-colors inline-flex items-center min-h-[28px]"
                     >
                       {link.label}
                     </Link>
@@ -103,11 +103,11 @@ export function FooterView({ realJobs, lastUpdated }: { realJobs: number; lastUp
           ))}
         </div>
 
-        <div className="mt-10 pt-6 border-t border-[var(--color-dark-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[13px] text-[var(--color-dark-muted)]">
+        <div className="mt-10 pt-6 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[13px] text-[var(--color-ink-secondary)]">
           <p>© {new Date().getFullYear()} HireHunt. Built for Indian freshers and early-career talent.</p>
           <p>
             Job sources:{' '}
-            <a href="https://www.adzuna.in" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-emerald-mint)]">Jobs by Adzuna</a>
+            <a href="https://www.adzuna.in" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-emerald-primary)]">Jobs by Adzuna</a>
             {' · '}Company career pages · Jobicy · Himalayas · Jooble.{hasRealJobs ? (updatedLabel ? ` Last updated ${updatedLabel}.` : '') : ' Sample catalog shown until real ingestion runs.'}
           </p>
         </div>

@@ -46,11 +46,11 @@ export function Header() {
         <div className="flex items-center justify-between h-16 gap-4">
           <Link
             href="/"
-            className="inline-flex items-center min-h-[44px] shrink-0 rounded-[8px] transition-transform duration-150 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-emerald-base)]"
+            className="inline-flex items-center min-h-[44px] shrink-0 rounded-[8px] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)]"
             aria-label="HireHunt Home"
             onClick={() => setIsMobileMenuOpen(false)}
           >
-            <Logo size="md" showText tone="dark" />
+            <Logo size="md" showText tone="light" />
           </Link>
 
           <nav className="hh-liquid-nav hidden xl:flex items-center gap-0.5 min-w-0 overflow-x-auto rounded-full p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Main navigation">
@@ -63,7 +63,7 @@ export function Header() {
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'relative inline-flex items-center min-h-[44px] px-3 rounded-full text-[14px] font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)]',
-                    active ? 'text-white' : 'text-[var(--color-emerald-pale)]/85 hover:text-white'
+                    active ? 'text-[#071D16]' : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
                   )}
                 >
                   {active && (
@@ -82,11 +82,11 @@ export function Header() {
 
           <div className="hidden md:flex items-center gap-1 shrink-0">
             <button type="button" onClick={toggleLang} aria-label="Hindi / English"
-              className="min-h-[44px] px-3 rounded-[8px] text-[13px] font-semibold text-[var(--color-emerald-pale)] hover:bg-white/10 cursor-pointer">
+              className="min-h-[44px] px-3 rounded-[8px] text-[13px] font-semibold text-[var(--color-ink-secondary)] hover:bg-[var(--color-surface-muted)] cursor-pointer">
               {lang === 'hi' ? 'EN' : 'हिं'}
             </button>
             <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Light mode' : 'Dark mode'} aria-pressed={theme === 'dark'}
-              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[8px] text-[var(--color-emerald-pale)] hover:bg-white/10 cursor-pointer">
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[8px] text-[var(--color-ink-secondary)] hover:bg-[var(--color-surface-muted)] cursor-pointer">
               {theme === 'dark' ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
             </button>
             <AlertBell />
@@ -95,7 +95,7 @@ export function Header() {
 
           <button
             type="button"
-            className="xl:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[8px] text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)]"
+            className="xl:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[8px] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)]"
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-nav-menu"
@@ -118,7 +118,7 @@ export function Header() {
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="xl:hidden py-3 border-t border-[var(--color-dark-border)]"
+              className="xl:hidden py-3 border-t border-[var(--color-border)]"
             >
               <div className="flex flex-col gap-1">
                 {NAV_ITEMS.map((item) => {
@@ -132,25 +132,25 @@ export function Header() {
                       className={cn(
                         'flex items-center min-h-[44px] px-3 rounded-[8px] text-[15px] font-medium transition-colors',
                         active
-                          ? 'bg-[var(--color-emerald-mint)]/18 text-white'
-                          : 'text-[var(--color-dark-muted)] hover:text-white hover:bg-white/10'
+                          ? 'bg-[var(--color-emerald-pale)] text-[#071D16]'
+                          : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
                       )}
                     >
                       {tr(item.label)}
                     </Link>
                   );
                 })}
-                <div className="flex gap-2 pt-3 mt-2 border-t border-[var(--color-dark-border)]">
+                <div className="flex gap-2 pt-3 mt-2 border-t border-[var(--color-border)]">
                   <button type="button" onClick={toggleTheme} aria-pressed={theme === 'dark'}
-                    className="flex-1 min-h-[44px] rounded-[8px] bg-white/10 text-white text-[14px] font-medium cursor-pointer">
+                    className="flex-1 min-h-[44px] rounded-[8px] bg-[var(--color-surface-muted)] text-[var(--color-ink)] text-[14px] font-medium cursor-pointer">
                     {theme === 'dark' ? 'Light mode' : 'Dark mode'}
                   </button>
                   <button type="button" onClick={toggleLang}
-                    className="flex-1 min-h-[44px] rounded-[8px] bg-white/10 text-white text-[14px] font-medium cursor-pointer">
+                    className="flex-1 min-h-[44px] rounded-[8px] bg-[var(--color-surface-muted)] text-[var(--color-ink)] text-[14px] font-medium cursor-pointer">
                     {lang === 'hi' ? 'English' : 'हिंदी / Hinglish'}
                   </button>
                 </div>
-                <div className="pt-3 mt-2 border-t border-[var(--color-dark-border)]">
+                <div className="pt-3 mt-2 border-t border-[var(--color-border)]">
                   <UserMenu variant="dark" mobile onNavigate={() => setIsMobileMenuOpen(false)} />
                 </div>
               </div>

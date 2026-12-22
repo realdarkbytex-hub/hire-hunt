@@ -63,8 +63,8 @@ export function Logo({ size = 'md', className, showText = false, tone = 'dark' }
             textSizeClasses[size]
           )}
         >
-          <span className={onDark ? 'text-white' : 'text-[var(--color-emerald-deep)]'}>Hire</span>
-          <span className={onDark ? 'text-[var(--color-emerald-mint)]' : 'text-[var(--color-emerald-mid)]'}>
+          <span className="text-[var(--color-ink)]">Hire</span>
+          <span className="text-[var(--color-emerald-mid)]">
             Hunt
           </span>
         </span>
