@@ -16,7 +16,7 @@ export const companySlug = (company: string) => slugify(company);
 export const citySlug = (city: string) => slugify(normalizeLocation(city).split(',')[0]);
 export const professionSlug = (p: string) => `${slugify(p)}-jobs`;
 export function professionFromSlug(slug: string, professions: string[]): string | null {
-  const clean = slug.replace(/-jobs$/, '');
+  const clean = (slug ?? '').replace(/-jobs$/, '');
   return professions.find((p) => slugify(p) === clean) ?? null;
 }
 export function cityFromSlug(slug: string, cities: string[]): string | null {

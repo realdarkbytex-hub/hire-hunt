@@ -75,7 +75,7 @@ export const LABELS = {
     roleTracks: "Role Tracks", noCollections: "No collections found for this category.", backToCollections: "Back to collections",
     industryTitle: "Job Industry & Career Growth", industrySub: "Recent tech market news, career growth roadmaps, skill demand rankings, and open zero-auth job APIs", refreshPulse: "Refresh Pulse",
     exploreJobs: "Explore Jobs", industryPulse: "Industry Pulse", careerGrowth: "Career Growth",
-    publicApis: "Public APIs", poweredBy: "Powered by public-apis", posted: "Posted", viewSimilar: "View similar jobs", fresherYr: "Fresher (0–1 yr)", juniorYrs: "Junior (1–2 yrs)", syncedRoles: "Synced {n} roles from public job APIs.",
+    publicApis: "Public APIs", poweredBy: "Powered by public-apis", posted: "Posted", viewSimilar: "View similar jobs", fresherYr: "Fresher (0–1 yr)", juniorYrs: "Junior (1–2 yrs)", syncedRoles: "Synced {n} roles from public job APIs.", scamChecker: "Job scam checker", shareToday: "Share today’s jobs",
   },
   hi: {
     jobs: "Naukri", collections: "Collections", industry: "Industry",
@@ -137,14 +137,15 @@ export const LABELS = {
     roleTracks: "Role Tracks", noCollections: "Is category mein koi collection nahi mila.", backToCollections: "Collections par wapas",
     industryTitle: "Job Industry aur Career Growth", industrySub: "Tech market ki taza khabar, career growth roadmaps, skill demand rankings, aur open zero-auth job APIs", refreshPulse: "Pulse refresh karo",
     exploreJobs: "Jobs dekho", industryPulse: "Industry Pulse", careerGrowth: "Career Growth",
-    publicApis: "Public APIs", poweredBy: "Public-apis se chalta hai", posted: "Post hua", viewSimilar: "Aisi hi jobs dekho", fresherYr: "Fresher (0–1 saal)", juniorYrs: "Junior (1–2 saal)", syncedRoles: "Public job APIs se {n} roles sync ho gaye.",
+    publicApis: "Public APIs", poweredBy: "Public-apis se chalta hai", posted: "Post hua", viewSimilar: "Aisi hi jobs dekho", fresherYr: "Fresher (0–1 saal)", juniorYrs: "Junior (1–2 saal)", syncedRoles: "Public job APIs se {n} roles sync ho gaye.", scamChecker: "Job scam checker", shareToday: "Aaj ki jobs share karo",
   },
 } as const;
 export type LabelKey = keyof (typeof LABELS)['en'];
-export const t = (lang: Lang, key: LabelKey): string => LABELS[lang][key] ?? LABELS.en[key];
+export const t = (lang: Lang, key: LabelKey): string =>
+  LABELS[lang]?.[key] ?? LABELS.en[key] ?? String(key ?? '');
 /** Fill {name} placeholders; unknown placeholders stay visible, never blank. */
-export function formatLabel(template: string, vars: Record<string, string | number> = {}): string {
-  return template.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m));
+export function formatLabel(template: string | null | undefined, vars: Record<string, string | number> = {}): string {
+  return (template ?? '').replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m));
 }
 export const tf = (lang: Lang, key: LabelKey, vars?: Record<string, string | number>): string =>
   formatLabel(t(lang, key), vars);

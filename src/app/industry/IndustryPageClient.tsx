@@ -450,7 +450,7 @@ export function IndustryPageClient({
                               <p className="text-body-sm text-[var(--color-ink-secondary)] truncate">{job.company} · {job.location}</p>
                             </div>
                             <Badge variant="primary" size="sm" className="shrink-0">
-                              {job.sourceBoard.replace(' (Public API)', '')}
+                              {(job.sourceBoard ?? '').replace(' (Public API)', '')}
                             </Badge>
                           </div>
                           <div className="flex flex-wrap gap-1.5 mt-3">
