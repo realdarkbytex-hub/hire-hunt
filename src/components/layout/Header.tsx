@@ -47,13 +47,13 @@ export function Header() {
           <Link
             href="/"
             className="inline-flex items-center min-h-[44px] shrink-0 rounded-[8px] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)]"
-            aria-label="HireHunt Home"
+            aria-label={tr('home')}
             onClick={() => setIsMobileMenuOpen(false)}
           >
             <Logo size="md" showText tone="light" />
           </Link>
 
-          <nav className="hh-liquid-nav hidden xl:flex items-center gap-0.5 min-w-0 overflow-x-auto rounded-full p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Main navigation">
+          <nav className="hh-liquid-nav hidden xl:flex items-center gap-0.5 min-w-0 overflow-x-auto rounded-full p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label={tr('mainNav')}>
             {NAV_ITEMS.map((item) => {
               const active = isRouteActive(item.href);
               return (
@@ -81,11 +81,11 @@ export function Header() {
           </nav>
 
           <div className="hidden md:flex items-center gap-1 shrink-0">
-            <button type="button" onClick={toggleLang} aria-label="Hindi / English"
+            <button type="button" onClick={toggleLang} aria-label={tr('language')}
               className="min-h-[44px] px-3 rounded-[8px] text-[13px] font-semibold text-[var(--color-ink-secondary)] hover:bg-[var(--color-surface-muted)] cursor-pointer">
               {lang === 'hi' ? 'EN' : 'हिं'}
             </button>
-            <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Light mode' : 'Dark mode'} aria-pressed={theme === 'dark'}
+            <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? tr('lightMode') : tr('darkMode')} aria-pressed={theme === 'dark'}
               className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[8px] text-[var(--color-ink-secondary)] hover:bg-[var(--color-surface-muted)] cursor-pointer">
               {theme === 'dark' ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
             </button>
@@ -99,7 +99,7 @@ export function Header() {
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-nav-menu"
-            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={isMobileMenuOpen ? tr('closeMenu') : tr('openMenu')}
           >
             {isMobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -113,7 +113,7 @@ export function Header() {
           {isMobileMenuOpen && (
             <motion.nav
               id="mobile-nav-menu"
-              aria-label="Mobile navigation"
+              aria-label={tr('mobileNav')}
               initial={reduceMotion ? false : { opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
@@ -143,7 +143,7 @@ export function Header() {
                 <div className="flex gap-2 pt-3 mt-2 border-t border-[var(--color-border)]">
                   <button type="button" onClick={toggleTheme} aria-pressed={theme === 'dark'}
                     className="flex-1 min-h-[44px] rounded-[8px] bg-[var(--color-surface-muted)] text-[var(--color-ink)] text-[14px] font-medium cursor-pointer">
-                    {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+                    {theme === 'dark' ? tr('lightMode') : tr('darkMode')}
                   </button>
                   <button type="button" onClick={toggleLang}
                     className="flex-1 min-h-[44px] rounded-[8px] bg-[var(--color-surface-muted)] text-[var(--color-ink)] text-[14px] font-medium cursor-pointer">

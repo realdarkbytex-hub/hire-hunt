@@ -15,7 +15,6 @@ import { Job, WorkMode } from '@/types/job';
 import { formatSalary } from '@/lib/jobs/salary';
 import {
   formatRelativeTime,
-  getWorkModeLabel,
   getExperienceLabel,
   cn,
 } from '@/lib/utils';
@@ -27,6 +26,7 @@ import { companySlug } from '@/lib/phase5';
 import { fresherBadge } from '@/lib/prefs';
 import { usePrefs } from '@/components/providers/AppPrefs';
 import { ApplyButton, ShareButton } from './JobActions';
+import { CompanyLogo } from './CompanyLogo';
 import { useRequireAuth } from '@/components/auth/useRequireAuth';
 
 export interface CardFitInfo {
@@ -47,14 +47,6 @@ interface JobCardProps {
   className?: string;
   style?: React.CSSProperties;
 }
-
-function getCompanyInitials(company: string): string {
-  const words = company.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return 'CO';
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return (words[0][0] + words[1][0]).toUpperCase();
-}
-
 
 function renderWorkModeIcon(mode: WorkMode) {
   if (mode === 'remote') return <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />;
@@ -77,8 +69,7 @@ export const JobCard = memo(function JobCard({
   const salary = formatSalary(job);
   const { skills: userSkills } = useUserSkills();
   const fit = userSkills.length ? computeKeywordFitScore(job, { education: '', skills: userSkills }) : null;
-  const initials = getCompanyInitials(job.company);
-  const { tr } = usePrefs();
+  const { tr, trf } = usePrefs();
   const badge = fresherBadge(job);
 
   const requireAuth = useRequireAuth();
@@ -115,16 +106,13 @@ export const JobCard = memo(function JobCard({
       )}
     >
       <div className="flex items-start gap-3.5 sm:gap-4">
-        {/* Company Initial Tile (#174D38 -> #2E7D5B on hover) */}
-        <div
-          className={cn(
-            'hh-company-tile shrink-0 rounded-[10px] flex items-center justify-center font-display font-bold select-none',
-            compact ? 'w-10 h-10 text-[13px]' : 'w-11 h-11 sm:w-12 sm:h-12 text-[14px]'
-          )}
-          aria-hidden="true"
-        >
-          {initials}
-        </div>
+        {/* Company logo (favicon) with initials fallback */}
+        <CompanyLogo
+          company={job.company}
+          applyUrl={job.applyUrl}
+          sourceUrl={job.sourceUrl}
+          className={compact ? 'w-10 h-10 text-[13px]' : 'w-11 h-11 sm:w-12 sm:h-12 text-[14px]'}
+        />
 
         {/* Main Content */}
         <div className="flex-1 min-w-0">
@@ -160,13 +148,13 @@ export const JobCard = memo(function JobCard({
               </p>
             </div>
 
-            {fit && <span className="flex flex-col items-center gap-0.5"><FitRing score={fit.fitScore} size={34} /><span className="text-[10px] font-semibold text-[var(--color-ink-secondary)]">AI fit</span></span>}
+            {fit && <span className="flex flex-col items-center gap-0.5"><FitRing score={fit.fitScore} size={34} /><span className="text-[10px] font-semibold text-[var(--color-ink-secondary)]">{tr('aiFit')}</span></span>}
             {/* Save Button (44x44px touch target) */}
             {onSave && (
               <button
                 type="button"
                 onClick={handleSave}
-                aria-label={isSaved ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
+                aria-label={isSaved ? trf('removeSavedJob', { title: job.title }) : trf('saveJob', { title: job.title })}
                 aria-pressed={isSaved}
                 className={cn(
                   'shrink-0 inline-flex items-center justify-center w-11 h-11 -mt-1.5 -mr-1.5 rounded-[8px] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]',
@@ -192,9 +180,9 @@ export const JobCard = memo(function JobCard({
           <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-[var(--color-ink-secondary)]">
             <span className="font-semibold text-[var(--color-ink)] tabular-nums">{salary.label}</span>
             <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1">{renderWorkModeIcon(job.workMode)}{job.location}{job.workMode ? ` (${getWorkModeLabel(job.workMode)})` : ''}</span>
+            <span className="inline-flex items-center gap-1">{renderWorkModeIcon(job.workMode)}{job.location}{job.workMode ? ` (${tr(job.workMode === 'remote' ? 'remote' : job.workMode === 'hybrid' ? 'hybrid' : 'onsite')})` : ''}</span>
             <span aria-hidden="true">·</span>
-            <span>{getExperienceLabel(job.experienceLevel)}</span>
+            <span>{job.experienceLevel === 'internship' ? tr('internship') : job.experienceLevel === 'fresher' ? tr('fresherYr') : job.experienceLevel === 'junior' ? tr('juniorYrs') : getExperienceLabel(job.experienceLevel)}</span>
             {badge && <span className="text-[var(--color-emerald-primary)] font-medium">· {tr(badge)}</span>}
           </p>
 
@@ -219,18 +207,18 @@ export const JobCard = memo(function JobCard({
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--color-ink-secondary)]">
               <span className="hh-source-chip inline-flex items-center gap-1 font-medium text-[var(--color-ink)]">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-emerald-mid)] shrink-0" aria-hidden="true" />
-                {job.isSample ? 'Sample catalog' : `Verified source${job.sourceBoard ? ` · ${job.sourceBoard}` : ''}`}
+                {job.isSample ? tr('sampleCatalog') : `${tr('verifiedSource')}${job.sourceBoard ? ` · ${job.sourceBoard}` : ''}`}
               </span>
               <span className="inline-flex items-center gap-1 tabular-nums">
                 <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Posted {formatRelativeTime(job.postedAt, new Date(), { dateOnly: job.postedDateClamped })}
+                {tr('posted')} {formatRelativeTime(job.postedAt, new Date(), { dateOnly: job.postedDateClamped })}
               </span>
               {job.category && (
                 <span className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-0.5 font-medium">
                   {job.category}
                 </span>
               )}
-              {job.isSnippet && <span>Summary only — full details on apply page</span>}
+              {job.isSnippet && <span>{tr('summaryOnly')}</span>}
             </div>
 
             <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
@@ -239,7 +227,7 @@ export const JobCard = memo(function JobCard({
                   href={`/jobs/${job.slug}`}
                   className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-[8px] text-[13px] font-medium border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:border-[var(--color-emerald-mid)] transition-colors"
                 >
-                  View similar jobs
+                  {tr('viewSimilar')}
                 </Link>
               ) : job.applyUrl ? (
                 <>

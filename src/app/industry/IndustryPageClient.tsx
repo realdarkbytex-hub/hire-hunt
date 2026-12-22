@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useRequireAuth } from '@/components/auth/useRequireAuth';
+import { Tr } from '@/components/providers/AppPrefs';
 
 interface IndustryPageClientProps {
   initialArticles: IndustryArticle[];
@@ -124,13 +125,13 @@ export function IndustryPageClient({
             <div>
               <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-[var(--color-primary)] mb-1.5">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Powered by public-apis
+                <Tr k="poweredBy" />
               </div>
               <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--color-ink)]">
-                Job Industry &amp; Career Growth
+                <Tr k="industryTitle" />
               </h1>
               <p className="text-body text-[var(--color-ink-secondary)] mt-1.5">
-                Recent tech market news, career growth roadmaps, skill demand rankings, and open zero-auth job APIs
+                <Tr k="industrySub" />
               </p>
             </div>
 
@@ -142,11 +143,11 @@ export function IndustryPageClient({
                 loading={isRefreshingPulse}
                 leftIcon={<RefreshCw className="h-4 w-4" />}
               >
-                Refresh Pulse
+                <Tr k="refreshPulse" />
               </Button>
               <Link href="/">
                 <Button variant="primary" size="sm" rightIcon={<ArrowUpRight className="h-4 w-4" />}>
-                  Explore Jobs
+                  <Tr k="exploreJobs" />
                 </Button>
               </Link>
             </div>
@@ -157,15 +158,15 @@ export function IndustryPageClient({
               <TabsList className="grid grid-cols-3 w-full sm:w-auto sm:inline-grid">
                 <TabsTrigger value="pulse" className="gap-2">
                   <Newspaper className="h-4 w-4" />
-                  <span>Industry Pulse</span>
+                  <span><Tr k="industryPulse" /></span>
                 </TabsTrigger>
                 <TabsTrigger value="growth" className="gap-2">
                   <TrendingUp className="h-4 w-4" />
-                  <span>Career Growth</span>
+                  <span><Tr k="careerGrowth" /></span>
                 </TabsTrigger>
                 <TabsTrigger value="apis" className="gap-2">
                   <Globe className="h-4 w-4" />
-                  <span>Public APIs</span>
+                  <span><Tr k="publicApis" /></span>
                 </TabsTrigger>
               </TabsList>
 

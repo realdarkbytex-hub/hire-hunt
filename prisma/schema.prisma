@@ -94,6 +94,7 @@ model User {
   profile       UserProfile?
   applications  Application[]
   savedSearches SavedSearch[]
+  passwordResetTokens PasswordResetToken[]
 
   @@map("users")
 }
@@ -127,6 +128,23 @@ model Session {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("sessions")
+}
+
+// Password reset: only the SHA-256 hash of the emailed token is stored.
+// Single-use (usedAt) + 1h expiry, enforced in /api/auth/reset-password.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
 }
 
 model VerificationToken {

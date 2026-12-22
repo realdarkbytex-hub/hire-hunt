@@ -4,6 +4,7 @@ import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
 import { getLastIngestionAt } from '@/lib/jobs/real-ingestion';
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { HomePageClient } from './HomePageClient';
+import { trimJobDescriptions } from '@/lib/jobs/trim';
 import { seoMetadata, siteJsonLd } from '@/lib/phase5';
 import { escapeJsonLd } from '@/lib/security';
 
@@ -35,7 +36,7 @@ export default async function HomePage({
     <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeJsonLd(siteJsonLd()) }} />
     <HomePageClient
-      initialJobs={openJobs}
+      initialJobs={trimJobDescriptions(openJobs)}
       metrics={metrics}
       allLocations={allLocations}
       allCompanies={allCompanies}

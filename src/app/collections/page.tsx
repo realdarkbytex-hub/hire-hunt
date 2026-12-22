@@ -4,6 +4,7 @@ import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { filterJobs } from '@/lib/jobs/ingestion';
 import { CollectionsPageClient } from './CollectionsPageClient';
+import { trimJobDescriptions } from '@/lib/jobs/trim';
 import { seoMetadata } from '@/lib/phase5';
 
 export const dynamic = 'force-dynamic';
@@ -31,7 +32,7 @@ export default async function CollectionsPage({
   return (
     <CollectionsPageClient
       initialCollections={collections}
-      allJobs={openJobs}
+      allJobs={trimJobDescriptions(openJobs)}
       initialCollectionSlug={collection}
     />
   );

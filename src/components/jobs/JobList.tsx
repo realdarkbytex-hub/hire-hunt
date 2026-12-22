@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { EASE_PREMIUM, staggerDelayMs } from '@/lib/motion';
+import { usePrefs } from '@/components/providers/AppPrefs';
 
 interface JobListProps {
   jobs: Job[];
@@ -34,15 +35,16 @@ export function JobList({
   aiRankings,
   aiLoadingIds,
   compact = false,
-  emptyMessage = 'No jobs matched your current filters.',
+  emptyMessage,
   className,
 }: JobListProps) {
   const reduceMotion = useReducedMotion();
+  const { tr } = usePrefs();
   const skeletonCount = compact ? 6 : 5;
 
   if (isLoading) {
     return (
-      <div className={cn(compact ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'grid grid-cols-1 xl:grid-cols-2 gap-4 items-start', className)} role="status" aria-label="Loading jobs">
+      <div className={cn(compact ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'grid grid-cols-1 xl:grid-cols-2 gap-4 items-start', className)} role="status" aria-label={tr('loadingJobs')}>
         {Array.from({ length: skeletonCount }).map((_, i) => (
           <JobCardSkeleton key={i} compact={compact} />
         ))}
@@ -63,15 +65,15 @@ export function JobList({
           <Search className="h-5 w-5" aria-hidden="true" />
         </div>
         <h3 className="font-display text-[17px] font-semibold text-[var(--color-emerald-deep)] mb-1.5">
-          No matching roles found
+          {tr('noMatchingRoles')}
         </h3>
         <p className="text-[14px] text-[var(--color-ink-secondary)] max-w-md mx-auto">
-          {emptyMessage} Try broadening your location, experience level, or keywords.
+          {emptyMessage ?? tr('noJobsFilters')} {tr('emptyHint')}
         </p>
         {onClearFilters && (
           <div className="mt-5">
             <Button variant="secondary" size="md" onClick={onClearFilters}>
-              Clear all filters
+              {tr('clearAllFilters')}
             </Button>
           </div>
         )}
@@ -80,7 +82,7 @@ export function JobList({
   }
 
   return (
-    <div className={cn(compact ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'grid grid-cols-1 xl:grid-cols-2 gap-4 items-start', className)} role="list" aria-label="Job listings">
+    <div className={cn(compact ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'grid grid-cols-1 xl:grid-cols-2 gap-4 items-start', className)} role="list" aria-label={tr('jobListings')}>
       <AnimatePresence mode="popLayout" initial={false}>
         {jobs.map((job, index) => (
           <motion.div
@@ -126,18 +128,19 @@ export function JobListHeader({
   viewMode: 'list' | 'grid';
   onViewModeChange: (mode: 'list' | 'grid') => void;
 }) {
+  const { tr } = usePrefs();
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--color-border)] mb-4">
       <p className="text-[14px] text-[var(--color-ink-secondary)]" aria-live="polite">
         <span className="font-display font-bold text-[var(--color-heading)] tabular-nums text-[16px]">
           {count}
         </span>{' '}
-        {count === 1 ? 'role found' : 'roles found'}
+        {count === 1 ? tr('roleFound') : tr('rolesFound')}
       </p>
 
       <div className="flex items-center gap-2.5">
         <label htmlFor="sort-select" className="text-[13px] font-medium text-[var(--color-ink-secondary)] sr-only sm:not-sr-only">
-          Sort by
+          {tr('sortBy')}
         </label>
         <select
           id="sort-select"
@@ -145,13 +148,13 @@ export function JobListHeader({
           onChange={(e) => onSortChange(e.target.value as 'freshness' | 'relevance' | 'company' | 'title')}
           className="min-h-[44px] rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface-glass)] px-3 py-1.5 text-[13px] font-medium text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-emerald-mid)]/30 focus:border-[var(--color-emerald-mid)] cursor-pointer"
         >
-          <option value="freshness">Newest first</option>
-          <option value="relevance">Best match</option>
-          <option value="company">Company A–Z</option>
-          <option value="title">Title A–Z</option>
+          <option value="freshness">{tr('newestFirst')}</option>
+          <option value="relevance">{tr('bestMatch')}</option>
+          <option value="company">{tr('companyAZ')}</option>
+          <option value="title">{tr('titleAZ')}</option>
         </select>
 
-        <div className="hidden sm:inline-flex items-center rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface-glass)] p-0.5" role="group" aria-label="View mode">
+        <div className="hidden sm:inline-flex items-center rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface-glass)] p-0.5" role="group" aria-label={tr('viewMode')}>
           <button
             type="button"
             onClick={() => onViewModeChange('list')}
@@ -160,7 +163,7 @@ export function JobListHeader({
               viewMode === 'list' ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]' : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
             )}
             aria-pressed={viewMode === 'list'}
-            aria-label="List view"
+            aria-label={tr('listView')}
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -174,7 +177,7 @@ export function JobListHeader({
               viewMode === 'grid' ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]' : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
             )}
             aria-pressed={viewMode === 'grid'}
-            aria-label="Grid view"
+            aria-label={tr('gridView')}
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />

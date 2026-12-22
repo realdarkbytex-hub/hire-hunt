@@ -14,6 +14,9 @@ export default function PrivacyPage() {
       <p className={P}><strong>What you save:</strong> resume details you type into the resume builder, saved jobs, application tracker entries, job alerts, skills and interview-prep progress. Signed-in data is stored in our database; guest data stays in your browser (localStorage) on your device.</p>
       <p className={P}><strong>Basic technical data:</strong> standard server logs (pages visited, browser type) kept by our hosting provider to keep the site working and secure.</p>
 
+      <h2 className={H}>Analytics</h2>
+      <p className={P}>We use Vercel Web Analytics and Vercel Speed Insights, provided by our hosting provider, to understand in aggregate how many people visit, which pages they view, where they came from, and how fast pages load. This measurement is privacy-friendly: it does not use cookies to track you across other websites, and we do not receive your name or email address from it. We use it only to see whether HireHunt is reaching people and to fix slow pages — never for advertising or profiling.</p>
+
       <h2 className={H}>What we do not do</h2>
       <p className={P}>We do not sell your data. We do not run ads or ad trackers. We never ask for money, bank details, Aadhaar or OTPs — anyone asking in our name is a fraud. Never pay for an offer letter.</p>
 

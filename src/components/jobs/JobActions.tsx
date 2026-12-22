@@ -66,8 +66,8 @@ export function ApplyButton({ job, className, label }: { job: Job; className?: s
       {toast && (
         <span role="status" className="hh-toast-in fixed left-1/2 bottom-20 md:bottom-6 z-50 -translate-x-1/2 flex items-center gap-3 rounded-[10px] bg-[var(--color-emerald-base)] text-white pl-4 pr-2 py-2 text-[13px] font-medium shadow-lg border border-[var(--color-emerald-mint)]/40 max-w-[92vw]">
           <Check className="h-4 w-4 text-[var(--color-emerald-mint)] shrink-0" aria-hidden="true" />
-          Tracker mein Applied add ho gaya
-          <button type="button" onClick={undo} className="min-h-[44px] px-3 rounded-[8px] font-semibold text-[var(--color-emerald-mint)] hover:bg-white/10 cursor-pointer">Undo</button>
+          {tr('appliedToast')}
+          <button type="button" onClick={undo} className="min-h-[44px] px-3 rounded-[8px] font-semibold text-[var(--color-emerald-mint)] hover:bg-white/10 cursor-pointer">{tr('undo')}</button>
         </span>
       )}
     </>
@@ -105,12 +105,12 @@ export function ShareButton({ job }: { job: Job }) {
         <span role="menu" className="absolute right-0 bottom-[calc(100%+8px)] z-30 w-52 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-lg p-1.5 flex flex-col">
           <a role="menuitem" href={whatsappShareUrl(text)} target="_blank" rel="noopener noreferrer"
             className="flex items-center min-h-[44px] px-3 rounded-[8px] text-[14px] font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]">
-            WhatsApp par bhejo
+            {tr('whatsappSend')}
           </a>
           <button type="button" role="menuitem" onClick={copy}
             className="flex items-center gap-2 min-h-[44px] px-3 rounded-[8px] text-[14px] font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] cursor-pointer text-left">
             {copied ? <Check className="h-4 w-4 text-[var(--color-emerald-mid)]" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-            {copied ? 'Link copy ho gaya' : 'Copy link'}
+            {copied ? tr('linkCopied') : tr('copyLink')}
           </button>
         </span>
       )}

@@ -132,7 +132,7 @@ export function HomePageClient({
 }: HomePageClientProps) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
-  const { tr } = usePrefs();
+  const { tr, trf } = usePrefs();
   const resultsRef = useRef<HTMLElement>(null);
 
   const normalizedInitialQ = initialQuery.trim();
@@ -298,16 +298,16 @@ export function HomePageClient({
       const data = await res.json();
       if (Array.isArray(data.jobs) && data.jobs.length > 0) {
         setLiveJobs(data.jobs);
-        setSyncNotice(`Synced ${data.jobs.length} roles from public job APIs.`);
+        setSyncNotice(trf('syncedRoles', { n: data.jobs.length }));
       } else {
-        setSyncNotice('Catalog is already up to date.');
+        setSyncNotice(tr('catalogUpToDate'));
       }
     } catch {
-      setSyncError('Could not reach public job APIs right now. Showing catalog roles.');
+      setSyncError(tr('syncError'));
     } finally {
       setIsSyncing(false);
     }
-  }, []);
+  }, [tr, trf]);
 
   const handleSave = useCallback((job: Job) => {
     const next = toggleSavedJobInStore(job);
@@ -436,12 +436,12 @@ export function HomePageClient({
     if (filters.postedWithin) {
       chips.push({
         key: `posted-${filters.postedWithin}`,
-        label: `Posted: ${filters.postedWithin}`,
+        label: trf('postedChip', { value: filters.postedWithin }),
         onRemove: () => setFilters((f) => ({ ...f, postedWithin: undefined })),
       });
     }
     if (savedOnly) {
-      chips.push({ key: 'saved-only', label: 'Saved only', onRemove: () => setSavedOnly(false) });
+      chips.push({ key: 'saved-only', label: tr('savedOnly'), onRemove: () => setSavedOnly(false) });
     }
     const seenLabels = new Set<string>();
     return chips.filter((c) => {
@@ -450,7 +450,7 @@ export function HomePageClient({
       seenLabels.add(k);
       return true;
     });
-  }, [filters, whereInput, savedOnly]);
+  }, [filters, whereInput, savedOnly, tr, trf]);
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
@@ -492,9 +492,9 @@ export function HomePageClient({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.16, ease: EASE_PREMIUM }}
             >
-              <StatCountUp target={openJobs.length} label="Roles in catalog" />
-              <StatCountUp target={uniqueCompaniesCount} label="Companies" />
-              <StatCountUp target={uniqueLocationsCount} label="Locations" />
+              <StatCountUp target={openJobs.length} label={tr('rolesInCatalog')} />
+              <StatCountUp target={uniqueCompaniesCount} label={tr('companies')} />
+              <StatCountUp target={uniqueLocationsCount} label={tr('locations')} />
             </motion.div>
             </div>
           </div>
@@ -503,7 +503,7 @@ export function HomePageClient({
           <motion.form
             onSubmit={handleSearchSubmit}
             role="search"
-            aria-label="Search jobs"
+            aria-label={tr('searchJobs')}
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.12, ease: EASE_PREMIUM }}
@@ -511,7 +511,7 @@ export function HomePageClient({
           >
             <div className="relative z-10 flex items-center">
               <label htmlFor="search-what" className="sr-only">
-                Role, skill, or company
+                {tr('searchWhatLabel')}
               </label>
               <Search className="h-4 w-4 text-[var(--color-ink-secondary)] absolute left-3.5 pointer-events-none" aria-hidden="true" />
               <input
@@ -526,7 +526,7 @@ export function HomePageClient({
 
             <div className="relative z-10 flex items-center border-t md:border-t-0 md:border-l border-[var(--color-border)] pt-2 md:pt-0">
               <label htmlFor="search-where" className="sr-only">
-                City or Remote
+                {tr('searchWhereLabel')}
               </label>
               <MapPin className="h-4 w-4 text-[var(--color-ink-secondary)] absolute left-3.5 top-[calc(50%+4px)] md:top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
               <input
@@ -559,7 +559,7 @@ export function HomePageClient({
             <div className="mt-3.5 flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--color-ink-secondary)] mr-1">
                 <TrendingUp className="h-3.5 w-3.5 text-[var(--color-emerald-primary)]" aria-hidden="true" />
-                Trending:
+                {tr('trending')}
               </span>
               {popularChips.map((chip, idx) => {
                 const active = filters.category?.includes(chip.value);
@@ -592,13 +592,13 @@ export function HomePageClient({
             </div>
           )}
           <p className="mt-3 text-[12px] text-[var(--color-ink-secondary)]">
-            {hasRealJobs && hasSampleJobs ? `${realJobsCount} real jobs first · sample catalog labelled` : hasRealJobs ? 'Real jobs, refreshed daily' : 'Sample catalog — real ingestion coming soon'}
-            {lastUpdated ? ` · Last updated ${new Date(lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''}
-            {' · Estimated salaries are labelled · No paid job listings'}
+            {hasRealJobs && hasSampleJobs ? trf('realJobsFirst', { n: realJobsCount }) : hasRealJobs ? tr('realJobsDaily') : tr('sampleCatalogSoon')}
+            {lastUpdated ? ` · ${trf('lastUpdated', { date: new Date(lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) })}` : ''}
+            {` · ${tr('estimatedNote')}`}
           </p>
           {professionChips.length > 0 && (
-            <div className="mt-2 flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Profession filter">
-              <span className="text-[13px] font-medium text-[var(--color-ink-secondary)] mr-1">Profession:</span>
+            <div className="mt-2 flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label={tr('professionFilter')}>
+              <span className="text-[13px] font-medium text-[var(--color-ink-secondary)] mr-1">{tr('profession')}</span>
               {professionChips.map((chip, idx) => {
                 const active = filters.category?.includes(chip.label);
                 return (
@@ -625,7 +625,7 @@ export function HomePageClient({
                   aria-expanded={showAllProfessions}
                   className="hh-glass-chip inline-flex shrink-0 whitespace-nowrap items-center min-h-[44px] px-3 rounded-full text-[13px] font-medium cursor-pointer text-[var(--color-ink)] underline underline-offset-2"
                 >
-                  {showAllProfessions ? 'Show fewer' : `+${allProfessionChips.length - 10} more professions`}
+                  {showAllProfessions ? tr('showFewer') : trf('moreProfessions', { n: allProfessionChips.length - 10 })}
                 </button>
               )}
             </div>
@@ -644,7 +644,7 @@ export function HomePageClient({
                 className="lg:hidden inline-flex items-center gap-2 min-h-[44px] px-4 rounded-[10px] border border-[var(--color-border-strong)] hh-glass-card text-[14px] font-medium text-[var(--color-ink)] hover:border-[var(--color-emerald-mid)] cursor-pointer"
               >
                 <SlidersHorizontal className="h-4 w-4 text-[var(--color-emerald-primary)]" aria-hidden="true" />
-                <span>Filters</span>
+                <span>{tr('filters')}</span>
                 {activeChips.length > 0 && (
                   <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] text-[11px] font-semibold tabular-nums">
                     {activeChips.length}
@@ -664,7 +664,7 @@ export function HomePageClient({
                 )}
               >
                 <GraduationCap className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Fresher-friendly</span>
+                <span>{tr('fresherFriendly')}</span>
               </button>
 
               <button
@@ -679,11 +679,11 @@ export function HomePageClient({
                 )}
               >
                 <Bookmark className={cn('h-4 w-4 shrink-0', savedOnly && 'fill-current')} aria-hidden="true" />
-                <span>Saved ({savedJobIds.size})</span>
+                <span>{tr('saved')} ({savedJobIds.size})</span>
               </button>
 
               {/* Explicit Job-Type Filter */}
-              <div className="inline-flex flex-wrap items-center gap-1 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-glass)] p-1" role="group" aria-label="Job type filter">
+              <div className="inline-flex flex-wrap items-center gap-1 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-glass)] p-1" role="group" aria-label={tr('jobTypeFilter')}>
                 {(['all', 'full-time', 'internship', 'contract'] as const).map((t) => (
                   <button
                     key={t}
@@ -697,21 +697,21 @@ export function HomePageClient({
                         : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
                     )}
                   >
-                    {t === 'all' ? 'All types' : t === 'full-time' ? 'Full-time' : t === 'internship' ? 'Internship' : 'Contract'}
+                    {t === 'all' ? tr('allTypes') : t === 'full-time' ? tr('fullTime') : t === 'internship' ? tr('internship') : tr('contract')}
                   </button>
                 ))}
               </div>
             </div>
 
             <Button variant="secondary" size="sm" onClick={handleSyncLive} loading={isSyncing} leftIcon={<RefreshCw className="h-3.5 w-3.5" />}>
-              Sync public API roles
+              {tr('syncRoles')}
             </Button>
           </div>
 
           {syncNotice && (
             <div role="status" className="mb-4 rounded-[10px] border border-[var(--color-primary-border)] bg-[var(--color-emerald-pale)] px-4 py-2.5 text-[13px] font-medium text-[var(--color-emerald-base)] flex items-center justify-between gap-3 hh-slide-in">
               <span>{syncNotice}</span>
-              <button type="button" onClick={() => setSyncNotice(null)} aria-label="Dismiss notice" className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -my-2 -mr-2 hover:opacity-75 cursor-pointer">
+              <button type="button" onClick={() => setSyncNotice(null)} aria-label={tr('dismissNotice')} className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -my-2 -mr-2 hover:opacity-75 cursor-pointer">
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
@@ -723,13 +723,13 @@ export function HomePageClient({
                 {syncError}
               </span>
               <button type="button" onClick={handleSyncLive} className="underline font-semibold cursor-pointer">
-                Retry
+                {tr('retry')}
               </button>
             </div>
           )}
 
           {activeChips.length > 0 && (
-            <div className="mb-5 flex flex-wrap items-center gap-2" aria-label="Active filters">
+            <div className="mb-5 flex flex-wrap items-center gap-2" aria-label={tr('activeFilters')}>
               {activeChips.map((chip, idx) => (
                 <button
                   key={chip.key}
@@ -743,7 +743,7 @@ export function HomePageClient({
                 </button>
               ))}
               <button type="button" onClick={clearAllFilters} className="inline-flex items-center min-h-[44px] text-[12px] font-semibold text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] underline px-2 cursor-pointer">
-                Clear all
+                {tr('clearAll')}
               </button>
             </div>
           )}
@@ -779,8 +779,8 @@ export function HomePageClient({
                 compact={viewMode === 'grid'}
                 emptyMessage={
                   savedOnly
-                    ? 'You have not saved any jobs yet. Bookmark roles you like to review them here.'
-                    : 'No jobs matched your search and filters.'
+                    ? tr('noSavedJobs')
+                    : tr('noJobsSearch')
                 }
               />
 
@@ -791,7 +791,7 @@ export function HomePageClient({
                     size="md"
                     onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
                   >
-                    Load more roles ({remainingCount} remaining)
+                    {trf('loadMore', { n: remainingCount })}
                   </Button>
                 </div>
               )}
@@ -803,16 +803,16 @@ export function HomePageClient({
       <AiPanel jobs={openJobs} onSelectJob={setSelectedJob} />
 
       {/* Collections + industry news, compact strip below AI */}
-      <section className="container-hh pb-10 -mt-2" aria-label="Explore more">
+      <section className="container-hh pb-10 -mt-2" aria-label={tr('exploreMore')}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Link href="/collections" className="rounded-[14px] hh-glass-card hh-collection-card p-4 flex items-center justify-between gap-3">
-            <span><span className="block font-display text-[15px] font-semibold text-[var(--color-ink)]">Job collections</span>
-            <span className="block text-[13px] text-[var(--color-ink-secondary)] mt-0.5">Curated lists by skill, city and profession</span></span>
+            <span><span className="block font-display text-[15px] font-semibold text-[var(--color-ink)]">{tr('jobCollections')}</span>
+            <span className="block text-[13px] text-[var(--color-ink-secondary)] mt-0.5">{tr('jobCollectionsSub')}</span></span>
             <span aria-hidden="true" className="text-[var(--color-primary)] font-semibold">→</span>
           </Link>
           <Link href="/industry" className="rounded-[14px] hh-glass-card hh-collection-card p-4 flex items-center justify-between gap-3">
-            <span><span className="block font-display text-[15px] font-semibold text-[var(--color-ink)]">Industry &amp; career news</span>
-            <span className="block text-[13px] text-[var(--color-ink-secondary)] mt-0.5">Hiring trends and career growth updates</span></span>
+            <span><span className="block font-display text-[15px] font-semibold text-[var(--color-ink)]">{tr('industryNews')}</span>
+            <span className="block text-[13px] text-[var(--color-ink-secondary)] mt-0.5">{tr('industryNewsSub')}</span></span>
             <span aria-hidden="true" className="text-[var(--color-primary)] font-semibold">→</span>
           </Link>
         </div>

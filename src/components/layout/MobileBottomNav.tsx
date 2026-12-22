@@ -84,7 +84,7 @@ export function MobileBottomNav() {
         >
           <div className="relative z-10 flex items-center justify-between px-1 pb-2">
             <span className="text-[14px] font-semibold text-[var(--color-ink)]">{tr('more')}</span>
-            <button type="button" onClick={() => setMoreOpen(false)} aria-label="Close"
+            <button type="button" onClick={() => setMoreOpen(false)} aria-label={tr('close')}
               className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] cursor-pointer">
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -102,7 +102,7 @@ export function MobileBottomNav() {
         </div>
       )}
       <nav
-        aria-label="Primary"
+        aria-label={tr('primaryNav')}
         className="hh-mobile-nav hh-liquid-nav fixed inset-x-3 z-40 grid grid-cols-5 rounded-full p-1 md:hidden"
         style={{ bottom: 'calc(12px + env(safe-area-inset-bottom))' }}
       >

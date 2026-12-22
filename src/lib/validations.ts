@@ -22,6 +22,18 @@ export const registerSchema = z.object({
     .max(128, 'Password is too long'),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Please enter a valid email address'),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().trim().min(20, 'This reset link is invalid or has expired').max(200),
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(128, 'Password is too long'),
+});
+
 export const createApplicationSchema = z.object({
   jobId: z.string().trim().min(1, 'jobId is required'),
   jobSlug: z.string().trim().min(1, 'jobSlug is required'),
@@ -47,6 +59,8 @@ export const syncApplicationsSchema = z.object({
 
 export type SignInInput = z.infer<typeof signInSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type CreateApplicationInput = z.infer<typeof createApplicationSchema>;
 export type UpdateApplicationInput = z.infer<typeof updateApplicationSchema>;
 export type SyncApplicationsInput = z.infer<typeof syncApplicationsSchema>;

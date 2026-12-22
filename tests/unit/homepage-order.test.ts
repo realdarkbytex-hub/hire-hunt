@@ -14,8 +14,8 @@ describe('homepage jobs-first order', () => {
 
   it('has no marquee and keeps search + profession chips in hero', () => {
     expect(home).not.toContain('hh-marquee');
-    expect(home).toContain('aria-label="Search jobs"');
-    expect(home).toContain('aria-label="Profession filter"');
+    expect(home).toContain("aria-label={tr('searchJobs')}"); // localized; en label is "Search jobs"
+    expect(home).toContain("aria-label={tr('professionFilter')}");
   });
 
   it('job card shows at most 3 skills with small fit ring', () => {

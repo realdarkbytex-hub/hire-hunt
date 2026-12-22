@@ -1,9 +1,14 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { LANG_KEY, THEME_KEY, resolveLang, resolveTheme, t, type LabelKey, type Lang, type Theme } from '@/lib/prefs';
+import { LANG_KEY, THEME_KEY, resolveLang, resolveTheme, t, tf, type LabelKey, type Lang, type Theme } from '@/lib/prefs';
 
-interface Prefs { theme: Theme; lang: Lang; toggleTheme: () => void; toggleLang: () => void; tr: (k: LabelKey) => string; }
-const Ctx = createContext<Prefs>({ theme: 'dark', lang: 'en', toggleTheme: () => {}, toggleLang: () => {}, tr: (k) => t('en', k) });
+interface Prefs { theme: Theme; lang: Lang; toggleTheme: () => void; toggleLang: () => void; tr: (k: LabelKey) => string; trf: (k: LabelKey, vars?: Record<string, string | number>) => string; }
+const Ctx = createContext<Prefs>({ theme: 'dark', lang: 'en', toggleTheme: () => {}, toggleLang: () => {}, tr: (k) => t('en', k), trf: (k, v) => tf('en', k, v) });
+/** Localized label for server components (footer, static pages): renders en until prefs load, then the stored language. */
+export function Tr({ k, vars }: { k: LabelKey; vars?: Record<string, string | number> }) {
+  const { trf } = usePrefs();
+  return <>{trf(k, vars)}</>;
+}
 export const usePrefs = () => useContext(Ctx);
 
 /** Inline pre-paint script: stored theme (dark default) + lang before first paint, no flash. */
@@ -38,6 +43,7 @@ export function AppPrefsProvider({ children }: { children: React.ReactNode }) {
     return next;
   }), []);
   const tr = useCallback((k: LabelKey) => t(lang, k), [lang]);
+  const trf = useCallback((k: LabelKey, vars?: Record<string, string | number>) => tf(lang, k, vars), [lang]);
 
-  return <Ctx.Provider value={{ theme, lang, toggleTheme, toggleLang, tr }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ theme, lang, toggleTheme, toggleLang, tr, trf }}>{children}</Ctx.Provider>;
 }

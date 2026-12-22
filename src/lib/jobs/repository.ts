@@ -177,20 +177,40 @@ export function clearCatalogCache(): void {
   catalogInFlight = null;
 }
 
+export const CATALOG_STALE_MAX_MS = 30 * 60_000;
+
 /**
  * Catalog cached in module memory for 5 minutes: DB load + per-job
  * enrichment (skill extraction, HTML strip) runs once per TTL per instance,
  * not per request. Concurrent callers share one in-flight load.
+ * Past the TTL, callers get the stale catalog immediately while one
+ * background refresh runs (jobs ingest daily; 5-min staleness is already
+ * accepted) — bounded to CATALOG_STALE_MAX_MS, after which we block.
+ * A refresh that falls back to sample-only never replaces a real catalog.
  */
 export async function getJobsFromDbOrMock(): Promise<Job[]> {
-  if (catalogCache && Date.now() < catalogCache.expiresAt) return catalogCache.jobs;
-  if (catalogInFlight) return catalogInFlight;
-  catalogInFlight = loadJobsFromDbOrMock()
-    .then((jobs) => {
-      catalogCache = { jobs, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS };
-      return jobs;
-    })
-    .finally(() => { catalogInFlight = null; });
+  const now = Date.now();
+  if (catalogCache && now < catalogCache.expiresAt) return catalogCache.jobs;
+  if (!catalogInFlight) {
+    catalogInFlight = loadJobsFromDbOrMock()
+      .then((jobs) => {
+        const cachedHasReal = catalogCache?.jobs.some((j) => !j.isSample);
+        const freshHasReal = jobs.some((j) => !j.isSample);
+        if (catalogCache && cachedHasReal && !freshHasReal) {
+          // Transient DB failure -> mock fallback; keep serving real jobs.
+          catalogCache = { jobs: catalogCache.jobs, expiresAt: Date.now() + 60_000 };
+          return catalogCache.jobs;
+        }
+        catalogCache = { jobs, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS };
+        return jobs;
+      })
+      .finally(() => { catalogInFlight = null; });
+  }
+  if (catalogCache && now < catalogCache.expiresAt + CATALOG_STALE_MAX_MS) {
+    // Serve stale; swallow refresh errors here (next caller retries).
+    catalogInFlight.catch(() => undefined);
+    return catalogCache.jobs;
+  }
   return catalogInFlight;
 }
 
