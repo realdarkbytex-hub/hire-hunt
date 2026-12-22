@@ -12,8 +12,8 @@ const FOOTER_SECTIONS: { title: LabelKey; links: { label: LabelKey | string; hre
   {
     title: 'footerExplore',
     links: [
-      { label: 'Job scam checker', href: '/scam-checker' },
-      { label: 'Share today’s jobs', href: '/share-today' },
+      { label: 'scamChecker', href: '/scam-checker' },
+      { label: 'shareToday', href: '/share-today' },
       { label: 'allJobs', href: '/' },
       { label: 'collections', href: '/collections' },
       { label: 'industryGrowth', href: '/industry' },
