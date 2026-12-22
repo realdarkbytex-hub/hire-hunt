@@ -39,37 +39,37 @@
   --color-accent-soft: #D6F7E8;
   --color-accent-ink: #071D16;
 
-  --color-bg: #F4FBF7;
+  --color-bg: #FAFAF8;
   --color-surface: #FFFFFF;
-  --color-surface-glass: rgba(255, 255, 255, 0.82);
-  --color-surface-search: rgba(255, 255, 255, 0.88);
-  --color-surface-muted: #E6F4EC;
-  --color-ink: #071D16;
-  --color-heading: #0E3B2E;
-  --color-ink-secondary: #4A6357;
-  --color-border: rgba(23, 77, 56, 0.22);
-  --color-border-strong: rgba(23, 77, 56, 0.45);
+  --color-surface-glass: #FFFFFF;
+  --color-surface-search: #FFFFFF;
+  --color-surface-muted: #F1F3F0;
+  --color-ink: #17201B;
+  --color-heading: #17201B;
+  --color-ink-secondary: #5F6B64;
+  --color-border: #E3E7E2;
+  --color-border-strong: #CBD3CC;
 
   --color-danger: #9B2C2C;
   --color-danger-soft: #FDF2F2;
   --color-danger-border: #F2C9C9;
 
   /* shadcn & legacy compatibility */
-  --color-background: #F4FBF7;
-  --color-foreground: #071D16;
+  --color-background: #FAFAF8;
+  --color-foreground: #17201B;
   --color-card: #FFFFFF;
   --color-card-foreground: #071D16;
   --color-primary-foreground: #FFFFFF;
-  --color-secondary: #E6F4EC;
+  --color-secondary: #F1F3F0;
   --color-secondary-foreground: #071D16;
-  --color-muted: #E6F4EC;
-  --color-muted-foreground: #4A6357;
-  --color-bg-obsidian: #F4FBF7;
+  --color-muted: #F1F3F0;
+  --color-muted-foreground: #5F6B64;
+  --color-bg-obsidian: #FAFAF8;
   --color-surface-pine: #FFFFFF;
-  --color-surface-lichen: #E6F4EC;
+  --color-surface-lichen: #F1F3F0;
   --color-accent-moss: #174D38;
-  --color-muted-sage: #4A6357;
-  --color-text-parchment: #071D16;
+  --color-muted-sage: #5F6B64;
+  --color-text-parchment: #17201B;
 
   /* Typography — Max 2 fonts via next/font */
   --font-display: var(--font-plus-jakarta), 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -81,28 +81,28 @@
   /* Border Radius */
   --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
   --radius-full: 9999px;
 
   /* Emerald-tinted shadows */
-  --shadow-sm: 0 2px 8px rgba(7, 29, 22, 0.05);
-  --shadow-md: 0 8px 24px rgba(7, 29, 22, 0.09);
-  --shadow-lg: 0 18px 40px rgba(7, 29, 22, 0.14);
-  --shadow-shadow-sm: 0 2px 8px rgba(7, 29, 22, 0.05);
-  --shadow-shadow-md: 0 8px 24px rgba(7, 29, 22, 0.09);
-  --shadow-shadow-lg: 0 18px 40px rgba(7, 29, 22, 0.14);
-  --shadow-shadow-xl: 0 24px 48px rgba(7, 29, 22, 0.16);
-  --shadow-shadow-card: 0 2px 10px rgba(7, 29, 22, 0.05);
-  --shadow-shadow-elevated: 0 10px 28px rgba(7, 29, 22, 0.10);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-shadow-sm: none;
+  --shadow-shadow-md: none;
+  --shadow-shadow-lg: none;
+  --shadow-shadow-xl: none;
+  --shadow-shadow-card: none;
+  --shadow-shadow-elevated: none;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* Design 1 premium ease */
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --duration-fast: 160ms;
-  --duration-normal: 240ms;
-  --duration-slow: 320ms;
+  --duration-fast: 120ms;
+  --duration-normal: 160ms;
+  --duration-slow: 200ms;
 
   /* Spacing rhythm (4px base; section/card/stack roles, utilities p-section etc.) */
   --spacing-section: clamp(3rem, 8vw, 5.5rem);
@@ -739,16 +739,16 @@ html[data-theme="light"] .hh-liquid-nav {
    ============================================================================ */
 html[data-theme="dark"]:not(:has(.hh-design-variant)) {
   color-scheme: dark;
-  --color-bg: #071D16;
-  --color-surface: #0E3B2E;
-  --color-surface-glass: rgba(14, 59, 46, 0.82);
-  --color-surface-search: rgba(14, 59, 46, 0.92);
-  --color-surface-muted: #123f31;
-  --color-ink: #EAF7F0;
-  --color-heading: #D6F7E8;
-  --color-ink-secondary: #B9D8C6;
-  --color-border: rgba(94, 190, 151, 0.28);
-  --color-border-strong: rgba(94, 190, 151, 0.55);
+  --color-bg: #0C1210;
+  --color-surface: #141C18;
+  --color-surface-glass: #141C18;
+  --color-surface-search: #141C18;
+  --color-surface-muted: #1A241F;
+  --color-ink: #EDF2EE;
+  --color-heading: #EDF2EE;
+  --color-ink-secondary: #A7B3AB;
+  --color-border: #26312B;
+  --color-border-strong: #3A4740;
   --color-primary: #5EBE97;
   --color-primary-hover: #7fd3ae;
   --color-primary-action: #5EBE97;
@@ -775,9 +775,9 @@ html[data-theme="dark"]:not(:has(.hh-design-variant)) {
   --color-danger: #F0A3A3;
   --color-danger-soft: #3a1d1d;
   --color-danger-border: #6e3434;
-  --shadow-sm: 0 2px 8px rgba(0,0,0,0.35);
-  --shadow-md: 0 8px 24px rgba(0,0,0,0.4);
-  --shadow-lg: 0 18px 40px rgba(0,0,0,0.45);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
 }
 html[data-theme="dark"]:not(:has(.hh-design-variant)) body { background-color: var(--color-bg); color: var(--color-ink); }
 html[data-theme="dark"]:not(:has(.hh-design-variant)) .bg-white { background-color: var(--color-surface) !important; }
@@ -870,3 +870,132 @@ html[data-theme="dark"]:not(:has(.hh-design-variant)) [class~="hover:bg-[var(--c
 html[data-theme="dark"]:not(:has(.hh-design-variant)) [class~="bg-[var(--color-primary-action)]"][class~="text-white"],
 .hh-glass-chip:hover,
 .hh-glass-chip-active { color: var(--color-on-mint) !important; }
+
+/* ============================================================================
+   Minimal UI (user: "minimal badhiya banao, chamakao mat")
+   Flat surfaces, 1px borders, whitespace. No glow, glass blur, gradients,
+   specular sweeps, floating/marquee animation, or decorative shadow.
+   Emerald is an accent only. This layer wins over earlier glass rules.
+   ============================================================================ */
+*, *::before, *::after { box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; text-shadow: none !important; }
+.hh-hero-bg { background: var(--color-surface); }
+.hh-glass-header { background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.hh-glass-search { background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 12px; transition: border-color 120ms ease; }
+.hh-glass-search:hover { border-color: var(--color-ink-secondary); }
+.hh-glass-search:focus-within { transform: none; border-color: var(--color-emerald-mid); }
+.hh-glass-chip, .hh-glass-stat { background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-ink); transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease; }
+.hh-glass-chip:hover { background: var(--color-surface-muted); border-color: var(--color-border-strong); color: var(--color-ink); }
+.hh-glass-chip-active { background: var(--color-primary-action); border-color: var(--color-primary-action); color: var(--color-on-primary-action) !important; }
+.hh-glass-card, .card, .glass-card, .glass-surface, .card-elevated, .glass-strong-surface {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: 12px; transition: border-color 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hh-job-card:hover, .card:hover, .card-interactive:hover, .glass-card:hover, .glass-surface:hover, .hh-collection-card:hover {
+    background: var(--color-surface); border-color: var(--color-border-strong); transform: none;
+  }
+  .hh-job-card:hover .hh-company-tile { transform: none; background: var(--color-surface-muted); border-color: var(--color-border); color: var(--color-emerald-primary); }
+  .btn:hover:not(:disabled) { transform: none; }
+}
+.hh-job-card::before, .hh-job-card::after, .hh-liquid-nav::before, .hh-liquid-nav::after { display: none !important; }
+.hh-company-tile, .hh-collection-icon { background: var(--color-surface-muted) !important; border: 1px solid var(--color-border) !important; color: var(--color-emerald-primary) !important; transition: none; }
+.hh-salary-pill { background: transparent; border: 0; color: var(--color-ink); padding: 0 !important; }
+html[data-theme="dark"]:not(:has(.hh-design-variant)) .hh-salary-pill { background: transparent; color: var(--color-ink); border: 0; }
+.hh-source-chip { background: transparent; border: 1px solid var(--color-border); color: var(--color-ink-secondary); }
+.hh-apply-cta { background: var(--color-primary-action); color: var(--color-on-primary-action); }
+.hh-glass-overlay { background: rgba(12, 18, 16, 0.55); }
+.hh-drawer, html[data-theme="dark"]:not(:has(.hh-design-variant)) .hh-drawer { background: var(--color-surface); }
+.hh-drawer-footer, html[data-theme="dark"]:not(:has(.hh-design-variant)) .hh-drawer-footer { background: var(--color-surface); border-top: 1px solid var(--color-border); }
+.hh-empty-orb { background: var(--color-surface-muted); border: 1px solid var(--color-border); }
+.hh-footer-premium { border-top: 1px solid var(--color-border); }
+/* Name pill: flat solid pill, active name on pale mint. No glass. */
+.hh-liquid-nav, html[data-theme="light"] .hh-liquid-nav { background: var(--color-surface-muted); border: 1px solid var(--color-border); }
+.hh-liquid-indicator { background: var(--color-emerald-pale); border: 1px solid var(--color-border); }
+.hh-liquid-nav a[aria-current="page"], .hh-liquid-nav button[aria-expanded="true"] { color: #071D16 !important; }
+.hh-liquid-nav a:not([aria-current="page"]), .hh-liquid-nav button { color: var(--color-ink-secondary); }
+.hh-liquid-nav a:hover, .hh-liquid-nav button:hover { color: var(--color-ink); }
+/* Motion: none decorative. Skeleton is a quiet opacity pulse. */
+.hh-hero-word, .hh-chip-pop, .hh-page-enter, .hh-slide-in, .hh-toast-in,
+.hh-float-chip-1, .hh-float-chip-2, .hh-float-chip-3, .animate-save-pop { animation: none !important; }
+.hh-marquee-track { animation: none !important; flex-wrap: wrap; width: auto; }
+.skeleton { background: var(--color-surface-muted); }
+.skeleton::after { background: none; animation: hh-skeleton-pulse 1.4s ease-in-out infinite; background-color: var(--color-border); opacity: 0.35; }
+@keyframes hh-skeleton-pulse { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; } }
+.btn:active:not(:disabled), .hh-glass-chip:active { transform: none; }
+.filter-pill { background: var(--color-surface); }
+.filter-pill-active { background: var(--color-primary-action); }
+.input:focus { box-shadow: none !important; border-color: var(--color-emerald-mid); }
+
+/* ============================================================================
+   Minimal MotionSites / Saltline direction (calm, sandy, editorial).
+   Warm sand light, ink-green text, emerald accent only. No chamak.
+   ============================================================================ */
+:root, html[data-theme="light"] {
+  --color-bg: #F3EDE2;
+  --color-surface: #FFFDF8;
+  --color-surface-glass: #FFFDF8;
+  --color-surface-search: #FFFDF8;
+  --color-surface-muted: #EAE1D0;
+  --color-ink: #1A2B22;
+  --color-heading: #14231B;
+  --color-ink-secondary: #5C665C;
+  --color-border: #DED3BE;
+  --color-border-strong: #C9B995;
+  --color-background: #F3EDE2;
+  --color-foreground: #1A2B22;
+  --color-card: #FFFDF8;
+  --color-secondary: #EAE1D0;
+  --color-muted: #EAE1D0;
+  --color-muted-foreground: #5C665C;
+  --color-bg-obsidian: #F3EDE2;
+  --color-surface-pine: #FFFDF8;
+  --color-surface-lichen: #EAE1D0;
+  --color-muted-sage: #5C665C;
+  --color-text-parchment: #1A2B22;
+  --color-primary-soft: #E4EFE4;
+}
+html[data-theme="dark"]:not(:has(.hh-design-variant)) {
+  --color-bg: #141612;
+  --color-surface: #1C201A;
+  --color-surface-glass: #1C201A;
+  --color-surface-search: #1C201A;
+  --color-surface-muted: #262B23;
+  --color-ink: #EDE8DC;
+  --color-heading: #F4EFE3;
+  --color-ink-secondary: #B0B3A4;
+  --color-border: #31372C;
+  --color-border-strong: #47503F;
+  --color-background: #141612;
+  --color-foreground: #EDE8DC;
+  --color-card: #1C201A;
+  --color-secondary: #262B23;
+  --color-muted: #262B23;
+  --color-muted-foreground: #B0B3A4;
+  --color-bg-obsidian: #141612;
+  --color-surface-pine: #1C201A;
+  --color-surface-lichen: #262B23;
+  --color-text-parchment: #EDE8DC;
+}
+.hh-hero-bg { background: var(--color-bg); }
+.hh-glass-header { background: var(--color-bg); }
+.hh-glass-stat { background: transparent; border: 0; border-left: 1px solid var(--color-border-strong); border-radius: 0; }
+.hh-liquid-nav, html[data-theme="light"] .hh-liquid-nav { background: var(--color-surface); }
+.hh-liquid-indicator { background: var(--color-primary-soft); }
+html[data-theme="dark"]:not(:has(.hh-design-variant)) .hh-liquid-indicator { background: #2A3B2E; }
+html[data-theme="dark"]:not(:has(.hh-design-variant)) .hh-liquid-nav a[aria-current="page"] { color: var(--color-ink) !important; }
+
+/* Sketch skyline: thin ink strokes draw themselves once, then rest.
+   Stroke-dashoffset only; reduced-motion shows the finished drawing. */
+.hh-sketch path, .hh-sketch line, .hh-sketch polyline {
+  fill: none; stroke: var(--color-ink-secondary); stroke-width: 1.4;
+  stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 600; stroke-dashoffset: 600;
+  animation: hh-sketch-draw 2.4s ease-out forwards;
+}
+.hh-sketch .hh-sketch-accent { stroke: var(--color-emerald-mid); }
+.hh-sketch .hh-sketch-faint { stroke: var(--color-border-strong); }
+@keyframes hh-sketch-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .hh-sketch path, .hh-sketch line, .hh-sketch polyline { animation: none; stroke-dashoffset: 0; }
+}

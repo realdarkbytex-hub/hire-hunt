@@ -26,7 +26,7 @@ export function UserMenu({
         href="/sign-in"
         onClick={onNavigate}
         className={cn(
-          'inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-[10px] text-[14px] font-bold whitespace-nowrap bg-[var(--color-emerald-mint)] text-[#071D16] hover:brightness-110 shadow-sm',
+          'inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-[10px] text-[14px] font-bold whitespace-nowrap bg-[var(--color-emerald-mint)] text-[#071D16] shadow-sm',
           mobile && 'w-full',
           'text-[#071D16]'
         )}
@@ -49,7 +49,7 @@ export function UserMenu({
             'inline-flex items-center gap-2 min-h-[44px] px-3 rounded-[8px] text-[14px] font-medium transition-colors',
             mobile && 'w-full',
             variant === 'dark'
-              ? 'text-white bg-white/10 hover:bg-white/16'
+              ? 'text-[var(--color-ink)] bg-[var(--color-surface-muted)] hover:bg-[var(--color-border)]'
               : 'text-[var(--color-ink)] bg-[var(--color-surface-muted)] hover:bg-[var(--color-border)]'
           )}
         >
@@ -66,7 +66,7 @@ export function UserMenu({
             'inline-flex items-center gap-2 min-h-[44px] px-3 rounded-[8px] text-[14px] font-medium transition-colors cursor-pointer',
             mobile && 'w-full',
             variant === 'dark'
-              ? 'text-[var(--color-dark-muted)] hover:text-white hover:bg-white/10'
+              ? 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
               : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
           )}
         >
@@ -82,7 +82,7 @@ export function UserMenu({
       href="/sign-in"
       onClick={onNavigate}
       className={cn(
-        'inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-[10px] text-[14px] font-bold whitespace-nowrap bg-[var(--color-emerald-mint)] text-[#071D16] hover:brightness-110 shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]',
+        'inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-[10px] text-[14px] font-bold whitespace-nowrap bg-[var(--color-emerald-mint)] text-[#071D16] shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]',
         mobile && 'w-full',
         'text-[#071D16]'
       )}

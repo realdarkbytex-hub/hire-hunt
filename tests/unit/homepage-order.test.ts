@@ -20,7 +20,7 @@ describe('homepage jobs-first order', () => {
 
   it('job card shows at most 3 skills with small fit ring', () => {
     expect(card).toContain('.slice(0, 3)');
-    expect(card).toContain('size={38}');
+    expect(card).toContain('size={34}');
   });
 
   it('mobile filters open as a bottom sheet', () => {

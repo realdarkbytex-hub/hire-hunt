@@ -89,11 +89,35 @@ function StatCountUp({ target, label }: { target: number; label: string }) {
       className="hh-glass-stat rounded-[12px] px-3.5 py-2.5 min-w-[104px]"
       aria-label={`${target} ${label}`}
     >
-      <p aria-hidden="true" className="font-display text-[20px] sm:text-[22px] font-bold text-white leading-none tabular-nums">
+      <p aria-hidden="true" className="font-display text-[20px] sm:text-[22px] font-bold text-[var(--color-ink)] leading-none tabular-nums">
         {shown}
       </p>
-      <p aria-hidden="true" className="text-[12px] font-medium text-[var(--color-emerald-pale)] mt-1">{label}</p>
+      <p aria-hidden="true" className="text-[12px] font-medium text-[var(--color-ink-secondary)] mt-1">{label}</p>
     </motion.div>
+  );
+}
+
+/* Sketch skyline / career path — thin ink lines, drawn once (Saltline calm).
+   Decorative only; aria-hidden, reduced-motion shows finished drawing. */
+function SketchSkyline() {
+  return (
+    <svg className="hh-sketch hidden lg:block w-[420px] max-w-full shrink-0" viewBox="0 0 420 190" aria-hidden="true" focusable="false">
+      <path className="hh-sketch-faint" d="M6 168 H414" style={{ animationDelay: '0ms' }} />
+      <polyline points="30,168 30,96 62,96 62,168" style={{ animationDelay: '120ms' }} />
+      <polyline points="62,168 62,64 104,64 104,168" style={{ animationDelay: '240ms' }} />
+      <polyline points="104,168 104,112 140,112 140,168" style={{ animationDelay: '360ms' }} />
+      <polyline points="140,168 140,44 190,44 190,168" style={{ animationDelay: '480ms' }} />
+      <polyline points="190,168 190,88 228,88 228,168" style={{ animationDelay: '600ms' }} />
+      <polyline points="228,168 228,58 276,58 276,168" style={{ animationDelay: '720ms' }} />
+      <polyline points="276,168 276,118 314,118 314,168" style={{ animationDelay: '840ms' }} />
+      <polyline points="314,168 314,78 356,78 356,168" style={{ animationDelay: '960ms' }} />
+      <line x1="78" y1="82" x2="90" y2="82" style={{ animationDelay: '1080ms' }} />
+      <line x1="156" y1="64" x2="174" y2="64" style={{ animationDelay: '1140ms' }} />
+      <line x1="156" y1="86" x2="174" y2="86" style={{ animationDelay: '1200ms' }} />
+      <line x1="244" y1="78" x2="260" y2="78" style={{ animationDelay: '1260ms' }} />
+      <path className="hh-sketch-accent" d="M18 152 C 110 138, 170 104, 250 84 S 370 44, 402 30" style={{ animationDelay: '700ms' }} />
+      <circle cx="402" cy="30" r="4" fill="none" stroke="var(--color-emerald-mid)" strokeWidth="1.4" />
+    </svg>
   );
 }
 
@@ -430,12 +454,12 @@ export function HomePageClient({
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
-      {/* Design 1 Midnight Emerald hero: near-black emerald, mint accents */}
-      <section className="relative overflow-hidden hh-hero-bg text-white border-b border-[var(--color-dark-border)]">
-        <div className="container-hh py-6 sm:py-8 relative z-10">
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+      {/* Minimal editorial hero: sandy, calm, sketch line. No chamak. */}
+      <section className="hh-hero-bg text-[var(--color-ink)] border-b border-[var(--color-border)]">
+        <div className="container-hh py-14 sm:py-20">
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-10">
             <div className="max-w-4xl">
-              <h1 aria-label={tr('heroTitle')} className="font-display text-[30px] sm:text-[38px] lg:text-[44px] font-bold tracking-tight leading-[1.08] text-white">
+              <h1 aria-label={tr('heroTitle')} className="font-display text-[40px] sm:text-[56px] lg:text-[68px] font-bold tracking-[-0.035em] leading-[1.02] text-[var(--color-heading)]">
                 {(() => {
                   // Words stagger blur-to-sharp (60ms apart, ~600ms total);
                   // words after the first sentence take the mint accent.
@@ -444,7 +468,7 @@ export function HomePageClient({
                   return words.map((word, i) => (
                     <span key={i} aria-hidden="true">
                       <span
-                        className={`hh-hero-word${accentFrom > 0 && i >= accentFrom ? ' text-[var(--color-emerald-mint)]' : ''}`}
+                        className={`hh-hero-word${accentFrom > 0 && i >= accentFrom ? ' text-[var(--color-emerald-primary)]' : ''}`}
                         style={{ animationDelay: `${staggerDelayMs(i, 60, 300)}ms` }}
                       >
                         {word}
@@ -454,12 +478,14 @@ export function HomePageClient({
                   ));
                 })()}
               </h1>
-              <p className="hh-slide-in mt-2 text-[14px] sm:text-[15px] text-[var(--color-emerald-pale)] leading-relaxed max-w-3xl" style={{ animationDelay: '240ms' }}>
+              <p className="hh-slide-in mt-2 text-[14px] sm:text-[15px] text-[var(--color-ink-secondary)] leading-relaxed max-w-3xl" style={{ animationDelay: '240ms' }}>
                 {tr('heroSub')}
               </p>
             </div>
 
-            {/* Real Hero Stat Cards */}
+            <div className="flex flex-col items-start lg:items-end gap-5 shrink-0">
+              <SketchSkyline />
+            {/* Real hero stats — plain editorial figures, no cards */}
             <motion.div
               className="flex flex-wrap sm:flex-nowrap gap-3 shrink-0"
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
@@ -470,9 +496,10 @@ export function HomePageClient({
               <StatCountUp target={uniqueCompaniesCount} label="Companies" />
               <StatCountUp target={uniqueLocationsCount} label="Locations" />
             </motion.div>
+            </div>
           </div>
 
-          {/* Liquid-Glass Two-Field Search Bar */}
+          {/* Simple two-field search bar */}
           <motion.form
             onSubmit={handleSearchSubmit}
             role="search"
@@ -480,7 +507,7 @@ export function HomePageClient({
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.12, ease: EASE_PREMIUM }}
-            className="mt-5 relative rounded-[16px] hh-glass-search p-2 grid grid-cols-1 md:grid-cols-[1fr_300px_auto] gap-2"
+            className="mt-7 relative rounded-[12px] hh-glass-search p-2 grid grid-cols-1 md:grid-cols-[1fr_300px_auto] gap-2"
           >
             <div className="relative z-10 flex items-center">
               <label htmlFor="search-what" className="sr-only">
@@ -493,7 +520,7 @@ export function HomePageClient({
                 value={whatInput}
                 onChange={(e) => setWhatInput(e.target.value)}
                 placeholder={tr('searchWhat')}
-                className="w-full min-h-[46px] rounded-[10px] bg-transparent pl-10 pr-3 text-[15px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none"
+                className="w-full min-h-[54px] rounded-[8px] bg-transparent pl-10 pr-3 text-[16px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none"
               />
             </div>
 
@@ -509,7 +536,7 @@ export function HomePageClient({
                 onChange={(e) => setWhereInput(e.target.value)}
                 placeholder={tr('searchWhere')}
                 list="hirehunt-cities"
-                className="w-full min-h-[46px] rounded-[10px] bg-transparent pl-10 pr-3 text-[15px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none"
+                className="w-full min-h-[54px] rounded-[8px] bg-transparent pl-10 pr-3 text-[16px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none"
               />
               <datalist id="hirehunt-cities">
                 <option value="Remote" />
@@ -521,7 +548,7 @@ export function HomePageClient({
 
             <button
               type="submit"
-              className="relative z-10 min-h-[46px] px-6 rounded-[10px] bg-[var(--color-primary-action)] hover:bg-[var(--color-primary-action-hover)] motion-safe:hover:-translate-y-px motion-safe:hover:scale-[1.02] active:scale-[0.97] text-[var(--color-on-primary-action)] font-semibold text-[15px] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
+              className="relative z-10 min-h-[54px] px-7 rounded-[8px] bg-[var(--color-primary-action)] hover:bg-[var(--color-primary-action-hover)] text-[var(--color-on-primary-action)] font-semibold text-[15px] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
             >
               {tr('searchJobs')}
             </button>
@@ -530,8 +557,8 @@ export function HomePageClient({
           {/* Popular Glass Chips (hover/active fills #5EBE97 with #071D16 text) */}
           {popularChips.length > 0 && (
             <div className="mt-3.5 flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--color-emerald-pale)] mr-1">
-                <TrendingUp className="h-3.5 w-3.5 text-[var(--color-emerald-mint)]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--color-ink-secondary)] mr-1">
+                <TrendingUp className="h-3.5 w-3.5 text-[var(--color-emerald-primary)]" aria-hidden="true" />
                 Trending:
               </span>
               {popularChips.map((chip, idx) => {
@@ -552,11 +579,11 @@ export function HomePageClient({
                     }}
                     className={cn(
                       'hh-glass-chip hh-chip-pop inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 min-h-[44px] px-3 rounded-full text-[13px] font-medium cursor-pointer',
-                      active ? 'hh-glass-chip-active font-semibold' : 'text-white'
+                      active ? 'hh-glass-chip-active font-semibold' : 'text-[var(--color-ink)]'
                     )}
                   >
                     <span>{chip.label}</span>
-                    <span className={cn('text-[12px] tabular-nums', active ? 'text-[var(--color-emerald-base)]/80' : 'text-[var(--color-emerald-pale)]')}>
+                    <span className={cn('text-[12px] tabular-nums', active ? 'opacity-70' : 'text-[var(--color-ink-secondary)]')}>
                       {chip.count}
                     </span>
                   </button>
@@ -564,14 +591,14 @@ export function HomePageClient({
               })}
             </div>
           )}
-          <p className="mt-2.5 text-[12px] text-[var(--color-emerald-pale)]">
+          <p className="mt-3 text-[12px] text-[var(--color-ink-secondary)]">
             {hasRealJobs && hasSampleJobs ? `${realJobsCount} real jobs first · sample catalog labelled` : hasRealJobs ? 'Real jobs, refreshed daily' : 'Sample catalog — real ingestion coming soon'}
             {lastUpdated ? ` · Last updated ${new Date(lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''}
             {' · Estimated salaries are labelled · No paid job listings'}
           </p>
           {professionChips.length > 0 && (
             <div className="mt-2 flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Profession filter">
-              <span className="text-[13px] font-medium text-[var(--color-emerald-pale)] mr-1">Profession:</span>
+              <span className="text-[13px] font-medium text-[var(--color-ink-secondary)] mr-1">Profession:</span>
               {professionChips.map((chip, idx) => {
                 const active = filters.category?.includes(chip.label);
                 return (
@@ -584,10 +611,10 @@ export function HomePageClient({
                       const next = curr.includes(chip.label) ? curr.filter((v) => v !== chip.label) : [...curr, chip.label];
                       return { ...prev, category: next.length > 0 ? next : undefined };
                     })}
-                    className={cn('hh-glass-chip hh-chip-pop inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 min-h-[44px] px-3 rounded-full text-[13px] font-medium cursor-pointer', active ? 'hh-glass-chip-active font-semibold' : 'text-white')}
+                    className={cn('hh-glass-chip hh-chip-pop inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 min-h-[44px] px-3 rounded-full text-[13px] font-medium cursor-pointer', active ? 'hh-glass-chip-active font-semibold' : 'text-[var(--color-ink)]')}
                   >
                     <span>{chip.label}</span>
-                    <span className={cn('text-[12px] tabular-nums', active ? 'text-[var(--color-emerald-base)]/80' : 'text-[var(--color-emerald-pale)]')}>{chip.count}</span>
+                    <span className={cn('text-[12px] tabular-nums', active ? 'opacity-70' : 'text-[var(--color-ink-secondary)]')}>{chip.count}</span>
                   </button>
                 );
               })}
@@ -596,7 +623,7 @@ export function HomePageClient({
                   type="button"
                   onClick={() => setShowAllProfessions((v) => !v)}
                   aria-expanded={showAllProfessions}
-                  className="hh-glass-chip inline-flex shrink-0 whitespace-nowrap items-center min-h-[44px] px-3 rounded-full text-[13px] font-medium cursor-pointer text-white underline underline-offset-2"
+                  className="hh-glass-chip inline-flex shrink-0 whitespace-nowrap items-center min-h-[44px] px-3 rounded-full text-[13px] font-medium cursor-pointer text-[var(--color-ink)] underline underline-offset-2"
                 >
                   {showAllProfessions ? 'Show fewer' : `+${allProfessionChips.length - 10} more professions`}
                 </button>

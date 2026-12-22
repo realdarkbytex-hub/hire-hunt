@@ -3,10 +3,11 @@ import { readFileSync } from 'node:fs';
 const css = readFileSync('src/app/globals.css', 'utf8');
 const mobile = readFileSync('src/components/layout/MobileBottomNav.tsx', 'utf8');
 const header = readFileSync('src/components/layout/Header.tsx', 'utf8');
-describe('liquid glass navigation', () => {
-  it('floating glass pill with blur saturate specular refraction', () => {
+describe('minimal name-pill navigation', () => {
+  it('flat pill, no glass blur or specular', () => {
     expect(css).toContain('.hh-liquid-nav');
-    expect(css).toContain('blur(22px) saturate(180%)');
+    expect(css).toContain('backdrop-filter: none !important');
+    expect(css).toContain('.hh-liquid-nav a[aria-current="page"]');
     expect(css).toContain('.hh-liquid-indicator');
     expect(mobile).toContain('rounded-full');
     expect(mobile).toContain('safe-area-inset-bottom');

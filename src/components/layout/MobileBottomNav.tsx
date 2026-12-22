@@ -4,14 +4,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { BookmarkCheck, Briefcase, FileText, LayoutGrid, Sparkles, X } from 'lucide-react';
+import { BookmarkCheck, Briefcase, FileText, LayoutGrid, Bot, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { usePrefs } from '@/components/providers/AppPrefs';
 import type { LabelKey } from '@/lib/prefs';
 
 const ITEMS: { href: string; label: LabelKey; icon: typeof Briefcase }[] = [
   { href: '/', label: 'jobs', icon: Briefcase },
-  { href: '/#ai', label: 'ai', icon: Sparkles },
+  { href: '/#ai', label: 'ai', icon: Bot },
   { href: '/resume', label: 'resume', icon: FileText },
   { href: '/tracker', label: 'tracker', icon: BookmarkCheck },
 ];
@@ -53,14 +53,14 @@ export function MobileBottomNav() {
       <motion.span
         aria-hidden="true"
         className="relative z-10 flex"
-        animate={reduceMotion ? { scale: 1, y: 0 } : { scale: active ? 1.18 : 1, y: active ? -2 : 0 }}
+        animate={{ scale: 1, y: 0 }}
         transition={spring}
       >
         {icon}
       </motion.span>
       <motion.span
         className="relative z-10"
-        animate={{ opacity: active ? 1 : 0.72, scale: active && !reduceMotion ? 1.04 : 1 }}
+        animate={{ opacity: 1, scale: 1 }}
         transition={spring}
       >
         {label}
@@ -70,7 +70,7 @@ export function MobileBottomNav() {
   const itemCls = (active: boolean) => cn(
     'relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold cursor-pointer',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)]',
-    active ? 'text-white' : 'text-[var(--color-emerald-pale)]/80'
+    active ? 'text-[#071D16]' : 'text-[var(--color-ink-secondary)]'
   );
 
   return (
@@ -83,9 +83,9 @@ export function MobileBottomNav() {
           aria-label={tr('more')}
         >
           <div className="relative z-10 flex items-center justify-between px-1 pb-2">
-            <span className="text-[14px] font-semibold text-white">{tr('more')}</span>
+            <span className="text-[14px] font-semibold text-[var(--color-ink)]">{tr('more')}</span>
             <button type="button" onClick={() => setMoreOpen(false)} aria-label="Close"
-              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full text-white hover:bg-white/10 cursor-pointer">
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] cursor-pointer">
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
@@ -94,7 +94,7 @@ export function MobileBottomNav() {
               <Link key={href} href={href} role="menuitem" onClick={() => setMoreOpen(false)}
                 aria-current={pathname.startsWith(href) ? 'page' : undefined}
                 className={cn('flex items-center min-h-[48px] px-3 rounded-full text-[14px] font-medium',
-                  pathname.startsWith(href) ? 'bg-white/20 text-white' : 'text-[var(--color-emerald-pale)] hover:bg-white/10')}>
+                  pathname.startsWith(href) ? 'bg-[var(--color-emerald-pale)] text-[#071D16]' : 'text-[var(--color-ink-secondary)] hover:bg-[var(--color-surface-muted)]')}>
                 {tr(label)}
               </Link>
             ))}

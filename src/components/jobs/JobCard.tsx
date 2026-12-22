@@ -9,9 +9,7 @@ import {
   Clock,
   Globe,
   Building2,
-  Briefcase,
   CheckCircle2,
-  IndianRupee,
 } from 'lucide-react';
 import { Job, WorkMode } from '@/types/job';
 import { formatSalary } from '@/lib/jobs/salary';
@@ -76,8 +74,6 @@ export const JobCard = memo(function JobCard({
   const router = useRouter();
   const [popKey, setPopKey] = useState(0);
   const fulfilled = isJobFulfilled(job);
-  const isFresherFriendly =
-    job.experienceLevel === 'fresher' || job.experienceLevel === 'internship';
   const salary = formatSalary(job);
   const { skills: userSkills } = useUserSkills();
   const fit = userSkills.length ? computeKeywordFitScore(job, { education: '', skills: userSkills }) : null;
@@ -164,7 +160,7 @@ export const JobCard = memo(function JobCard({
               </p>
             </div>
 
-            {fit && <span className="flex flex-col items-center gap-0.5"><FitRing score={fit.fitScore} size={38} /><span className="text-[10px] font-semibold text-[var(--color-ink-secondary)]">AI fit</span></span>}
+            {fit && <span className="flex flex-col items-center gap-0.5"><FitRing score={fit.fitScore} size={34} /><span className="text-[10px] font-semibold text-[var(--color-ink-secondary)]">AI fit</span></span>}
             {/* Save Button (44x44px touch target) */}
             {onSave && (
               <button
@@ -184,7 +180,7 @@ export const JobCard = memo(function JobCard({
                   className={cn(
                     'h-[18px] w-[18px]',
                     isSaved && 'fill-current',
-                    popKey > 0 && 'animate-save-pop'
+                    false
                   )}
                   aria-hidden="true"
                 />
@@ -192,45 +188,15 @@ export const JobCard = memo(function JobCard({
             )}
           </div>
 
-          {/* Scan Strip: Location + Work mode + Experience + Salary */}
-          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px]">
-            <span className="inline-flex items-center gap-1.5 text-[var(--color-ink)] font-medium">
-              {renderWorkModeIcon(job.workMode)}
-              <span>
-                {job.location}
-                {job.workMode ? ` · ${getWorkModeLabel(job.workMode)}` : ''}
-              </span>
-            </span>
-
-            <span
-              className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold border',
-                isFresherFriendly
-                  ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary-soft-ink)] border-[var(--color-primary-border)]'
-                  : 'bg-[var(--color-surface-muted)] text-[var(--color-ink)] border-[var(--color-border)]'
-              )}
-            >
-              <Briefcase className="h-3 w-3 shrink-0" aria-hidden="true" />
-              {getExperienceLabel(job.experienceLevel)}
-            </span>
-            {badge && (
-              <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] border border-[var(--color-primary-action)]">
-                {tr(badge)}
-              </span>
-            )}
-
-            <span
-              className={cn(
-                'inline-flex items-center text-[13px] font-semibold tabular-nums',
-                salary.isDisclosed
-                  ? 'hh-salary-pill rounded-full px-3 py-1 text-[13.5px]'
-                  : 'text-[var(--color-ink-secondary)] font-medium'
-              )}
-            >
-              {salary.isDisclosed && <IndianRupee className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-              {salary.label.replace(/^₹/, '')}
-            </span>
-          </div>
+          {/* One-line meta: salary · city · experience */}
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-[var(--color-ink-secondary)]">
+            <span className="font-semibold text-[var(--color-ink)] tabular-nums">{salary.label}</span>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1">{renderWorkModeIcon(job.workMode)}{job.location}{job.workMode ? ` (${getWorkModeLabel(job.workMode)})` : ''}</span>
+            <span aria-hidden="true">·</span>
+            <span>{getExperienceLabel(job.experienceLevel)}</span>
+            {badge && <span className="text-[var(--color-emerald-primary)] font-medium">· {tr(badge)}</span>}
+          </p>
 
           {/* Skills (max 3 for quick scan) */}
           {!compact && job.techStack && job.techStack.length > 0 && (
@@ -253,7 +219,7 @@ export const JobCard = memo(function JobCard({
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--color-ink-secondary)]">
               <span className="hh-source-chip inline-flex items-center gap-1 font-medium text-[var(--color-ink)]">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-emerald-mid)] shrink-0" aria-hidden="true" />
-                {job.isSample ? 'Sample catalog' : job.sourceBoard || 'Catalog listing'}
+                {job.isSample ? 'Sample catalog' : `Verified source${job.sourceBoard ? ` · ${job.sourceBoard}` : ''}`}
               </span>
               <span className="inline-flex items-center gap-1 tabular-nums">
                 <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
