@@ -4,18 +4,16 @@ import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
 import { getLastIngestionAt } from '@/lib/jobs/real-ingestion';
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { HomePageClient } from './HomePageClient';
+import { seoMetadata, siteJsonLd } from '@/lib/phase5';
+import { escapeJsonLd } from '@/lib/security';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Jobs in Every Profession in India, Fresher First',
-  description: 'Real jobs in every profession across India — software, sales, healthcare, finance, HR and more. Fresher first, transparent filters, direct apply links.',
-  openGraph: {
-    title: 'HireHunt — Every Profession, Fresher First',
-    description: 'Real jobs in every profession across India, fresher first, with direct apply links.',
-    type: 'website',
-  },
-};
+export const metadata: Metadata = seoMetadata(
+  'Fresher Jobs in India — Every Profession',
+  'Find fresher jobs in India across every profession — sales, software, healthcare, finance, HR and more. Real roles refreshed daily with direct apply links.',
+  '',
+);
 
 export default async function HomePage({
   searchParams,
@@ -34,6 +32,8 @@ export default async function HomePage({
   const allCompanies = [...new Set(openJobs.map((j) => j.company))].sort();
 
   return (
+    <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: escapeJsonLd(siteJsonLd()) }} />
     <HomePageClient
       initialJobs={openJobs}
       metrics={metrics}
@@ -44,5 +44,6 @@ export default async function HomePage({
       initialJobType={typeof type === 'string' ? type : 'all'}
       lastUpdated={lastUpdated}
     />
+    </>
   );
 }

@@ -125,8 +125,8 @@ describe('salary stats exclusion (USD / hourly / one-sided)', () => {
 describe('SEO metadata + structured data', () => {
   it('canonical, og:url and PNG og/twitter images', () => {
     const m = seoMetadata('Sales Jobs', 'desc', '/sales-jobs');
-    expect(m.alternates.canonical).toBe('https://hire-hunt-app.vercel.app/sales-jobs');
-    expect(m.openGraph.url).toBe('https://hire-hunt-app.vercel.app/sales-jobs');
+    expect(m.alternates.canonical).toBe('https://gethirehunt.dev/sales-jobs');
+    expect(m.openGraph.url).toBe('https://gethirehunt.dev/sales-jobs');
     expect(m.openGraph.images[0].url).toMatch(/\/opengraph-image$/);
     expect(m.twitter.card).toBe('summary_large_image');
   });
@@ -165,10 +165,10 @@ describe('sitemap entries', () => {
       location: 'Nowhere City', category: 'Wizardry', isSample: true,
     });
     const urls = sitemapEntries([...real, sample]).map((e) => e.url);
-    expect(urls).toContain('https://hire-hunt-app.vercel.app/jobs/sales-0');
-    expect(urls).toContain('https://hire-hunt-app.vercel.app/companies/acme');
-    expect(urls).toContain('https://hire-hunt-app.vercel.app/jobs-in/bengaluru');
-    expect(urls).toContain('https://hire-hunt-app.vercel.app/sales-jobs');
+    expect(urls).toContain('https://gethirehunt.dev/jobs/sales-0');
+    expect(urls).toContain('https://gethirehunt.dev/companies/acme');
+    expect(urls).toContain('https://gethirehunt.dev/jobs-in/bengaluru');
+    expect(urls).toContain('https://gethirehunt.dev/sales-jobs');
     expect(urls.some((u) => u.includes('/collections/'))).toBe(false);
     expect(urls.some((u) => /tracker|alerts|resume|pipeline|dashboard|profile|sign-in/.test(u))).toBe(false);
     expect(urls.some((u) => u.includes('sample-role') || u.includes('invented') || u.includes('nowhere') || u.includes('wizardry'))).toBe(false);
@@ -176,7 +176,7 @@ describe('sitemap entries', () => {
 
   it('static pages carry no fake lastModified', () => {
     const [home] = sitemapEntries([]);
-    expect(home.url).toBe('https://hire-hunt-app.vercel.app');
+    expect(home.url).toBe('https://gethirehunt.dev');
     expect(home.lastModified).toBeUndefined();
   });
 });

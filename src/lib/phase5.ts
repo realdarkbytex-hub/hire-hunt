@@ -220,14 +220,14 @@ export function interviewQuestions(profession: string): string[] {
 }
 
 /* ---------- SEO ---------- */
-export const SITE_URL = 'https://hire-hunt-app.vercel.app';
+export const SITE_URL = 'https://gethirehunt.dev';
 /** Generated PNG share card (src/app/opengraph-image.tsx); SVG OG images do not render on WhatsApp/LinkedIn. */
 export const OG_IMAGE_URL = `${SITE_URL}/opengraph-image`;
 export function seoMetadata(title: string, description: string, path: string) {
   const url = `${SITE_URL}${path}`;
   return {
     title, description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages: { 'en-IN': url, 'x-default': url } },
     openGraph: {
       title: `${title} | HireHunt`, description, url, type: 'website' as const,
       siteName: 'HireHunt', locale: 'en_IN',
@@ -238,6 +238,20 @@ export function seoMetadata(title: string, description: string, path: string) {
       title: `${title} | HireHunt`, description, images: [OG_IMAGE_URL],
     },
   };
+}
+export function siteJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'HireHunt', url: SITE_URL, logo: `${SITE_URL}/icon.svg`, description: 'Fresher-first jobs in India across every profession.' },
+      { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: 'HireHunt', url: SITE_URL, inLanguage: 'en-IN', publisher: { '@id': `${SITE_URL}/#organization` },
+        potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/?q={search_term_string}` }, 'query-input': 'required name=search_term_string' } },
+    ],
+  };
+}
+export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
+  return { '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: `${SITE_URL}${it.path}` })) };
 }
 export function jobListJsonLd(jobs: Job[], name: string) {
   // Sample-catalog roles are never presented to crawlers as real listings.

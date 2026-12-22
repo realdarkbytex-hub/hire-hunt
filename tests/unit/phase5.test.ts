@@ -76,7 +76,7 @@ describe('phase5 SEO + interview', () => {
   });
   it('metadata canonical + og', () => {
     const m = seoMetadata('Sales Jobs', 'desc', '/sales-jobs');
-    expect(m.alternates?.canonical).toBe('https://hire-hunt-app.vercel.app/sales-jobs');
+    expect(m.alternates?.canonical).toBe('https://gethirehunt.dev/sales-jobs');
     expect(m.title).toBe('Sales Jobs');
   });
   it('interview fallback per profession', () => {

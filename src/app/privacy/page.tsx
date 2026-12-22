@@ -1,8 +1,6 @@
 import { Metadata } from 'next';
-export const metadata: Metadata = {
-  title: 'Privacy Policy — HireHunt',
-  description: 'What data HireHunt collects, why, and how to get it deleted. We do not sell your data.',
-};
+import { seoMetadata } from '@/lib/phase5';
+export const metadata: Metadata = seoMetadata('Privacy Policy', 'What data HireHunt collects, why, and how to get it deleted. We do not sell your data.', '/privacy');
 const H = 'font-display text-[18px] font-semibold text-[var(--color-heading)] mt-7';
 const P = 'mt-2 text-[14.5px] leading-relaxed text-[var(--color-ink-secondary)]';
 export default function PrivacyPage() {

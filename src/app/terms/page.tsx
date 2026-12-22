@@ -1,9 +1,7 @@
 import { Metadata } from 'next';
+import { seoMetadata } from '@/lib/phase5';
 import Link from 'next/link';
-export const metadata: Metadata = {
-  title: 'Terms of Use — HireHunt',
-  description: 'Simple, honest terms for using HireHunt job listings, AI features and resume builder.',
-};
+export const metadata: Metadata = seoMetadata('Terms of Use', 'Simple, honest terms for using HireHunt job listings, AI features and resume builder.', '/terms');
 const H = 'font-display text-[18px] font-semibold text-[var(--color-heading)] mt-7';
 const P = 'mt-2 text-[14.5px] leading-relaxed text-[var(--color-ink-secondary)]';
 export default function TermsPage() {

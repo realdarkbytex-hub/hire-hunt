@@ -4,18 +4,11 @@ import { getJobsFromDbOrMock } from '@/lib/jobs/repository';
 import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { filterJobs } from '@/lib/jobs/ingestion';
 import { CollectionsPageClient } from './CollectionsPageClient';
+import { seoMetadata } from '@/lib/phase5';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Curated Job Collections',
-  description: 'Browse curated job collections by region, tech stack, and role track. Find Remote India roles, Bengaluru startups, React positions, fresher internships, and more.',
-  openGraph: {
-    title: 'Curated Job Collections | HireHunt',
-    description: 'Browse curated job collections by region, tech stack, and role track.',
-    type: 'website',
-  },
-};
+export const metadata: Metadata = seoMetadata('Curated Fresher Job Collections in India', 'Browse curated fresher job collections by city, profession and work mode across India.', '/collections');
 
 export default async function CollectionsPage({
   searchParams,

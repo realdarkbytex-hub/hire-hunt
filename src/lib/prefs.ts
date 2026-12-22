@@ -47,7 +47,7 @@ export function fresherBadge(job: Pick<Job, 'experienceLevel' | 'title'>): 'inte
   return null;
 }
 
-export function jobShareUrl(slug: string, origin = 'https://hire-hunt-app.vercel.app'): string {
+export function jobShareUrl(slug: string, origin = 'https://gethirehunt.dev'): string {
   return `${origin}/jobs/${slug}`;
 }
 export function jobShareText(job: Pick<Job, 'title' | 'company' | 'location'>, url: string): string {

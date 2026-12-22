@@ -47,7 +47,7 @@ describe('fresher badge — real signals only', () => {
 describe('share', () => {
   it('builds job URL, text and WhatsApp link', () => {
     const url = jobShareUrl('sales-exec');
-    expect(url).toBe('https://hire-hunt-app.vercel.app/jobs/sales-exec');
+    expect(url).toBe('https://gethirehunt.dev/jobs/sales-exec');
     expect(jobShareText(job({}), url)).toContain('Sales Executive at Acme');
     expect(whatsappShareUrl('a b&c')).toBe('https://wa.me/?text=a%20b%26c');
   });
