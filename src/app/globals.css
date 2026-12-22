@@ -103,6 +103,13 @@
   --duration-fast: 160ms;
   --duration-normal: 240ms;
   --duration-slow: 320ms;
+
+  /* Spacing rhythm (4px base; section/card/stack roles, utilities p-section etc.) */
+  --spacing-section: clamp(3rem, 8vw, 5.5rem);
+  --spacing-section-sm: clamp(2rem, 5vw, 3.5rem);
+  --spacing-card: 1.25rem;
+  --spacing-stack: 1rem;
+  --spacing-stack-lg: 1.5rem;
 }
 
 @layer base {
@@ -128,9 +135,12 @@
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
     text-wrap: balance;
   }
+  h1 { letter-spacing: -0.03em; line-height: 1.08; }
+  h2 { letter-spacing: -0.025em; line-height: 1.15; }
+  h3 { letter-spacing: -0.015em; line-height: 1.25; }
+  h4 { letter-spacing: -0.01em; line-height: 1.35; }
 
   p { text-wrap: pretty; }
 
@@ -138,6 +148,8 @@
     outline: 2px solid var(--color-emerald-mid);
     outline-offset: 2px;
   }
+  /* Dark: mid emerald is too dim on deep surfaces — ring in mint. */
+  html[data-theme="dark"] :focus-visible { outline-color: var(--color-emerald-mint); }
 
   input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary); }
 
@@ -217,15 +229,14 @@
 /* 2. Liquid-Glass Search Bar */
 .hh-glass-search {
   background-color: var(--color-surface-search);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
   border: 1px solid rgba(255, 255, 255, 0.65);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.94),
     inset 0 -1px 0 rgba(23, 77, 56, 0.08),
     var(--shadow-lg);
   transition: transform var(--duration-normal) var(--ease-out),
-              box-shadow var(--duration-normal) var(--ease-out),
               border-color var(--duration-fast) var(--ease-out);
 }
 
@@ -242,8 +253,8 @@
 /* 3. Hero Liquid-Glass Chips & Stat Cards */
 .hh-glass-chip {
   background-color: rgba(255, 255, 255, 0.10);
-  backdrop-filter: blur(12px) saturate(135%);
-  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  backdrop-filter: blur(8px) saturate(130%);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
   border: 1px solid rgba(214, 247, 232, 0.24);
   box-shadow: inset 0 1px 0 rgba(214, 247, 232, 0.30), inset 0 0 18px rgba(94, 190, 151, 0.06);
   transition: background-color var(--duration-fast) var(--ease-out),
@@ -264,25 +275,10 @@
 
 .hh-glass-stat {
   background-color: rgba(255, 255, 255, 0.11);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(130%);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
   border: 1px solid rgba(214, 247, 232, 0.22);
   box-shadow: inset 0 1px 0 rgba(214, 247, 232, 0.32), inset 0 0 20px rgba(94, 190, 151, 0.06);
-}
-
-/* Desktop-only SVG edge refraction */
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .hh-liquid-refract::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    backdrop-filter: url(#hh-liquid-glass) blur(1px);
-    -webkit-backdrop-filter: blur(1px);
-    opacity: 0.35;
-    z-index: 0;
-  }
 }
 
 /* Floating depth animation for hero chips */
@@ -303,14 +299,13 @@
 .glass-card,
 .glass-surface {
   background-color: var(--color-surface-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), var(--shadow-sm);
   transition: transform var(--duration-normal) var(--ease-out),
               border-color var(--duration-fast) var(--ease-out),
-              box-shadow var(--duration-normal) var(--ease-out),
               background-color var(--duration-fast) var(--ease-out);
 }
 
@@ -332,9 +327,11 @@
   }
 
   .card:hover,
-  .card-interactive:hover {
-    background-color: rgba(255, 255, 255, 0.95);
-    border-color: var(--color-emerald-mid);
+  .card-interactive:hover,
+  .glass-card:hover,
+  .glass-surface:hover {
+    background-color: color-mix(in srgb, var(--color-surface) 95%, transparent);
+    border-color: rgba(94, 190, 151, 0.75);
     box-shadow: var(--shadow-md);
     transform: translateY(-4px);
   }
@@ -396,15 +393,9 @@
 
 /* 5. Drawer / Modal Overlay */
 .hh-glass-overlay {
-  background-color: rgba(7, 29, 22, 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-/* Mobile lighter blur for smooth 60fps */
-@media (max-width: 767px) {
-  .hh-glass-search { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-  .hh-glass-card, .card, .glass-card, .glass-surface { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  background-color: rgba(7, 29, 22, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 /* Solid fallbacks */
@@ -430,8 +421,8 @@
    ============================================================================ */
 
 @keyframes hh-marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 .hh-marquee-track {
   display: flex;
@@ -484,10 +475,10 @@
   border-radius: var(--radius-md);
   padding: 0.625rem 0.875rem;
   font-size: 0.9375rem;
-  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+  transition: border-color var(--duration-fast) var(--ease-out);
 }
 .input::placeholder { color: var(--color-ink-secondary); }
-.input:focus { outline: none; border-color: var(--color-emerald-mid); box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.38); }
+.input:focus { outline: none; border-color: var(--color-emerald-mid); box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.45); }
 
 .filter-pill {
   display: inline-flex;
@@ -529,7 +520,7 @@
 
 @keyframes hh-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes hh-save-pop { 0% { transform: scale(1); } 45% { transform: scale(1.24); } 100% { transform: scale(1); } }
-@keyframes hh-shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@keyframes hh-shimmer { 0% { transform: translate3d(-100%, 0, 0); } 100% { transform: translate3d(100%, 0, 0); } }
 
 .animate-fade-in { animation: hh-fade-in var(--duration-normal) var(--ease-out); }
 .animate-save-pop { animation: hh-save-pop 240ms var(--ease-out); }
@@ -537,6 +528,7 @@
 .skeleton {
   position: relative;
   overflow: hidden;
+  contain: paint;
   background-color: var(--color-emerald-pale);
   border-radius: var(--radius-sm);
 }
@@ -544,7 +536,8 @@
   content: '';
   position: absolute;
   inset: 0;
-  transform: translateX(-100%);
+  transform: translate3d(-100%, 0, 0);
+  backface-visibility: hidden;
   background: linear-gradient(90deg, transparent 0%, rgba(244, 251, 247, 0.88) 50%, transparent 100%);
   animation: hh-shimmer 1.6s var(--ease-out) infinite;
 }
@@ -562,9 +555,9 @@
 .filter-pill-active {
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 4px 16px -4px rgba(46,125,91,0.55), 0 0 14px rgba(94,190,151,0.4) !important;
 }
-.hh-drawer { background: linear-gradient(180deg, rgba(244,251,247,0.97), var(--color-surface) 220px); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-.hh-drawer-footer { position: sticky; bottom: 0; background: rgba(255,255,255,0.88); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); box-shadow: 0 -12px 32px -18px rgba(14,59,46,0.45); }
-.hh-collection-card { transition: transform var(--duration-normal) var(--ease-out), box-shadow var(--duration-normal) var(--ease-out), border-color var(--duration-fast) var(--ease-out); }
+.hh-drawer { background: linear-gradient(180deg, rgba(244,251,247,0.97), var(--color-surface) 220px); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.hh-drawer-footer { position: sticky; bottom: 0; background: rgba(255,255,255,0.88); backdrop-filter: blur(8px) saturate(130%); -webkit-backdrop-filter: blur(8px) saturate(130%); box-shadow: 0 -12px 32px -18px rgba(14,59,46,0.45); }
+.hh-collection-card { transition: transform var(--duration-normal) var(--ease-out), border-color var(--duration-fast) var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
   .hh-collection-card:hover { transform: translateY(-4px); border-color: rgba(46,125,91,0.6); box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 18px 36px -18px rgba(14,59,46,0.45), 0 0 24px -8px rgba(94,190,151,0.55); }
 }
@@ -602,8 +595,7 @@ html[data-theme="light"] .hh-liquid-nav {
   background: linear-gradient(160deg, rgba(214,247,232,0.42), rgba(94,190,151,0.38));
   border: 1px solid rgba(255,255,255,0.55);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -6px 14px -6px rgba(94,190,151,0.7), 0 6px 18px -6px rgba(7,29,22,0.55);
-  backdrop-filter: blur(8px) saturate(160%);
-  -webkit-backdrop-filter: blur(8px) saturate(160%);
+  /* No backdrop-filter here: a second blur inside the pill doubles its cost. */
 }
 @supports not (backdrop-filter: blur(1px)) {
   .hh-liquid-nav { background: rgba(14,59,46,0.97); }
@@ -644,13 +636,13 @@ html[data-theme="light"] .hh-liquid-nav {
    content. Delays are set inline via staggerDelayMs (src/lib/motion.ts).
    ============================================================================ */
 @keyframes hh-hero-word {
-  from { opacity: 0; transform: translateY(14px); filter: blur(var(--hh-hero-blur, 12px)); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 .hh-hero-word {
   display: inline-block;
   animation: hh-hero-word 400ms var(--ease-out) backwards;
-  will-change: transform, opacity, filter;
+  /* No will-change: one promoted layer per word costs more than it saves. */
 }
 @keyframes hh-chip-pop {
   0% { opacity: 0; transform: scale(0.8) translateY(6px); }
@@ -659,8 +651,8 @@ html[data-theme="light"] .hh-liquid-nav {
 }
 .hh-chip-pop { animation: hh-chip-pop 260ms var(--ease-out) backwards; }
 @keyframes hh-page-enter {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 .hh-page-enter { animation: hh-page-enter 340ms var(--ease-out) backwards; }
 @keyframes hh-slide-in {
@@ -671,10 +663,6 @@ html[data-theme="light"] .hh-liquid-nav {
 /* Centred fixed toast: keep the -50% centring through the slide. */
 .hh-toast-in { --hh-in-x: calc(-50% + 24px); --hh-in-x-final: -50%; animation: hh-slide-in 300ms var(--ease-out) backwards; }
 
-/* Mobile: lighter blur, same timings (stagger caps keep totals short). */
-@media (max-width: 767px) {
-  .hh-hero-word { --hh-hero-blur: 6px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .hh-hero-word, .hh-chip-pop, .hh-page-enter, .hh-slide-in, .hh-toast-in {
     animation: none !important;
@@ -683,6 +671,54 @@ html[data-theme="light"] .hh-liquid-nav {
   .hh-job-card:hover { transform: none !important; }
 }
 
+/* Section rhythm + below-fold rendering skip. Apply .hh-below-fold only to
+   sections without sticky/fixed descendants (content-visibility contains them). */
+.hh-section { padding-block: var(--spacing-section); }
+.hh-section-sm { padding-block: var(--spacing-section-sm); }
+.hh-below-fold { content-visibility: auto; contain-intrinsic-size: auto 600px; }
+.hh-below-fold-sm { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+.hh-below-fold-lg { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* Empty state */
+.hh-empty-state {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: var(--spacing-stack); padding: var(--spacing-section-sm) var(--spacing-card);
+  background-color: var(--color-surface-muted);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  color: var(--color-ink-secondary);
+}
+.hh-empty-title { font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; color: var(--color-heading); }
+.hh-empty-text { max-width: 42ch; font-size: 0.9375rem; line-height: 1.6; text-wrap: pretty; }
+
+/* Mobile / reduced-data / reduced-transparency: glass goes mostly opaque with
+   no backdrop blur (the expensive part on low-end GPUs). Sole exception is the
+   liquid nav name pill, kept at blur(10px) — desktop stays blur(22px). */
+@media (max-width: 767px), (prefers-reduced-data: reduce), (prefers-reduced-transparency: reduce) {
+  .hh-glass-search, .hh-glass-card, .card, .glass-card, .glass-surface,
+  .filter-pill, .hh-drawer, .hh-drawer-footer {
+    background-color: var(--color-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .hh-glass-chip, .hh-glass-stat {
+    background-color: rgba(14, 59, 46, 0.94);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .hh-glass-overlay {
+    background-color: rgba(7, 29, 22, 0.68);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .filter-pill-active { background-color: var(--color-primary-action); }
+  .hh-glass-chip-active { background-color: var(--color-emerald-mint); }
+  .hh-liquid-nav {
+    background: linear-gradient(160deg, rgba(23,77,56,0.9), rgba(7,29,22,0.94));
+    backdrop-filter: blur(10px) saturate(160%);
+    -webkit-backdrop-filter: blur(10px) saturate(160%);
+  }
+}
 
 }
 
@@ -710,7 +746,7 @@ html[data-theme="dark"]:not(:has(.hh-design-variant)) {
   --color-surface-muted: #123f31;
   --color-ink: #EAF7F0;
   --color-heading: #D6F7E8;
-  --color-ink-secondary: #A9CBB9;
+  --color-ink-secondary: #B9D8C6;
   --color-border: rgba(94, 190, 151, 0.28);
   --color-border-strong: rgba(94, 190, 151, 0.55);
   --color-primary: #5EBE97;
@@ -729,12 +765,12 @@ html[data-theme="dark"]:not(:has(.hh-design-variant)) {
   --color-secondary: #123f31;
   --color-secondary-foreground: #EAF7F0;
   --color-muted: #123f31;
-  --color-muted-foreground: #A9CBB9;
+  --color-muted-foreground: #B9D8C6;
   --color-bg-obsidian: #071D16;
   --color-surface-pine: #0E3B2E;
   --color-surface-lichen: #123f31;
   --color-accent-moss: #5EBE97;
-  --color-muted-sage: #A9CBB9;
+  --color-muted-sage: #B9D8C6;
   --color-text-parchment: #EAF7F0;
   --color-danger: #F0A3A3;
   --color-danger-soft: #3a1d1d;
