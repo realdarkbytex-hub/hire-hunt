@@ -170,7 +170,7 @@ export const JobCard = memo(function JobCard({
                   className={cn(
                     'h-[18px] w-[18px]',
                     isSaved && 'fill-current',
-                    false
+                    popKey > 0 && 'animate-save-pop'
                   )}
                   aria-hidden="true"
                 />

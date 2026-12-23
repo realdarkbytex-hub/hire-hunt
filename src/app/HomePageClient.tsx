@@ -57,6 +57,7 @@ import { readSavedJobIds, toggleSavedJobInStore } from '@/lib/jobs/saved-store';
 import { Button } from '@/components/ui/Button';
 import { usePrefs } from '@/components/providers/AppPrefs';
 import { EASE_PREMIUM, staggerDelayMs, useCountUp } from '@/lib/motion';
+import { Reveal } from '@/components/ui/Reveal';
 
 interface HomePageClientProps {
   initialJobs: Job[];
@@ -88,7 +89,7 @@ function StatCountUp({ target, label }: { target: number; label: string }) {
       aria-label={`${target} ${label}`}
     >
       <p aria-hidden="true" className="font-display text-[20px] sm:text-[22px] font-bold text-[var(--color-ink)] leading-none tabular-nums">
-        {shown}
+        {shown.toLocaleString('en-IN')}
       </p>
       <p aria-hidden="true" className="text-[12px] font-medium text-[var(--color-ink-secondary)] mt-1">{label}</p>
     </motion.div>
@@ -719,10 +720,10 @@ export function HomePageClient({
         </div>
       </section>
 
-      <AiPanel jobs={openJobs} onSelectJob={setSelectedJob} />
+      <Reveal><AiPanel jobs={openJobs} onSelectJob={setSelectedJob} /></Reveal>
 
       {/* Collections + industry news, compact strip below AI */}
-      <section className="container-hh pb-10 -mt-2" aria-label={tr('exploreMore')}>
+      <Reveal><section className="container-hh pb-10 -mt-2" aria-label={tr('exploreMore')}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Link href="/collections" className="rounded-[14px] hh-glass-card hh-collection-card p-4 flex items-center justify-between gap-3">
             <span><span className="block font-display text-[15px] font-semibold text-[var(--color-ink)]">{tr('jobCollections')}</span>
@@ -735,7 +736,7 @@ export function HomePageClient({
             <span aria-hidden="true" className="text-[var(--color-primary)] font-semibold">→</span>
           </Link>
         </div>
-      </section>
+      </section></Reveal>
 
       <FilterPanel
         filters={filters}
