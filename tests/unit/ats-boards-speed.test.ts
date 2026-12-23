@@ -12,15 +12,15 @@ import { formatRelativeTime } from '@/lib/utils';
 import type { Job } from '@/types/job';
 
 describe('ATS board list', () => {
-  it('has 80+ unique, well-formed boards across all three providers', () => {
-    expect(ATS_COMPANIES.length).toBeGreaterThanOrEqual(80);
+  it('has 200+ unique, well-formed boards across all five providers', () => {
+    expect(ATS_COMPANIES.length).toBeGreaterThanOrEqual(200);
     const keys = ATS_COMPANIES.map((c) => `${c.provider}/${c.slug}`);
     expect(new Set(keys).size).toBe(keys.length);
     for (const c of ATS_COMPANIES) {
       expect(c.slug).toMatch(/^[a-z0-9][a-z0-9-]*$/);
       expect(c.name.trim().length).toBeGreaterThan(1);
     }
-    for (const provider of ['greenhouse', 'lever', 'ashby'] as const) {
+    for (const provider of ['greenhouse', 'lever', 'ashby', 'smartrecruiters', 'workable'] as const) {
       expect(ATS_COMPANIES.some((c) => c.provider === provider)).toBe(true);
     }
   });

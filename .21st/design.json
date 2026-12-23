@@ -1,0 +1,418 @@
+{
+  "version": 1,
+  "project": {
+    "name": "hire-hunt",
+    "productType": null,
+    "stack": [
+      "nextjs",
+      "react",
+      "tailwind-v4"
+    ]
+  },
+  "sources": {
+    "tokens": [
+      "src/app/globals.css"
+    ],
+    "components": [
+      "src/components/ui"
+    ],
+    "assets": [],
+    "instructions": [
+      "AGENTS.md"
+    ]
+  },
+  "design": {
+    "colorMode": "light",
+    "colors": {
+      "--color-emerald-base": {
+        "value": "#071D16",
+        "source": "src/app/globals.css"
+      },
+      "--color-emerald-deep": {
+        "value": "#0E3B2E",
+        "source": "src/app/globals.css"
+      },
+      "--color-emerald-primary": {
+        "value": "#174D38",
+        "source": "src/app/globals.css"
+      },
+      "--color-emerald-mid": {
+        "value": "#2E7D5B",
+        "source": "src/app/globals.css"
+      },
+      "--color-emerald-mint": {
+        "value": "#5EBE97",
+        "source": "src/app/globals.css"
+      },
+      "--color-emerald-pale": {
+        "value": "#D6F7E8",
+        "source": "src/app/globals.css"
+      },
+      "--color-dark": {
+        "value": "#071D16",
+        "source": "src/app/globals.css"
+      },
+      "--color-dark-surface": {
+        "value": "#0E3B2E",
+        "source": "src/app/globals.css"
+      },
+      "--color-dark-header": {
+        "value": "#071D16",
+        "source": "src/app/globals.css"
+      },
+      "--color-dark-muted": {
+        "value": "#D6F7E8",
+        "source": "src/app/globals.css"
+      },
+      "--color-dark-border": {
+        "value": "rgba(94, 190, 151, 0.22)",
+        "source": "src/app/globals.css"
+      },
+      "--color-primary": {
+        "value": "#5EBE97",
+        "source": "src/app/globals.css"
+      },
+      "--color-primary-hover": {
+        "value": "#7fd3ae",
+        "source": "src/app/globals.css"
+      },
+      "--color-primary-action": {
+        "value": "#5EBE97",
+        "source": "src/app/globals.css"
+      },
+      "--color-primary-action-hover": {
+        "value": "#7FD3AE",
+        "source": "src/app/globals.css"
+      },
+      "--color-on-primary-action": {
+        "value": "#071D16",
+        "source": "src/app/globals.css"
+      },
+      "--color-on-mint": {
+        "value": "#071D16",
+        "source": "src/app/globals.css"
+      },
+      "--color-primary-soft-ink": {
+        "value": "#D6F7E8",
+        "source": "src/app/globals.css"
+      },
+      "--color-primary-soft": {
+        "value": "#E4EFE4",
+        "source": "src/app/globals.css"
+      },
+      "--color-primary-border": {
+        "value": "rgba(94, 190, 151, 0.45)",
+        "source": "src/app/globals.css"
+      },
+      "--color-accent": {
+        "value": "#5EBE97",
+        "source": "src/app/globals.css"
+      },
+      "--color-accent-dark": {
+        "value": "#2E7D5B",
+        "source": "src/app/globals.css"
+      },
+      "--color-accent-soft": {
+        "value": "#174D38",
+        "source": "src/app/globals.css"
+      },
+      "--color-accent-ink": {
+        "value": "#071D16",
+        "source": "src/app/globals.css"
+      },
+      "--color-bg": {
+        "value": "#141612",
+        "source": "src/app/globals.css"
+      },
+      "--color-surface": {
+        "value": "#1C201A",
+        "source": "src/app/globals.css"
+      },
+      "--color-surface-glass": {
+        "value": "#1C201A",
+        "source": "src/app/globals.css"
+      },
+      "--color-surface-search": {
+        "value": "#1C201A",
+        "source": "src/app/globals.css"
+      },
+      "--color-surface-muted": {
+        "value": "#262B23",
+        "source": "src/app/globals.css"
+      },
+      "--color-ink": {
+        "value": "#EDE8DC",
+        "source": "src/app/globals.css"
+      },
+      "--color-heading": {
+        "value": "#F4EFE3",
+        "source": "src/app/globals.css"
+      },
+      "--color-ink-secondary": {
+        "value": "#B0B3A4",
+        "source": "src/app/globals.css"
+      },
+      "--color-border": {
+        "value": "#31372C",
+        "source": "src/app/globals.css"
+      },
+      "--color-border-strong": {
+        "value": "#47503F",
+        "source": "src/app/globals.css"
+      },
+      "--color-danger": {
+        "value": "#F0A3A3",
+        "source": "src/app/globals.css"
+      },
+      "--color-danger-soft": {
+        "value": "#3a1d1d",
+        "source": "src/app/globals.css"
+      },
+      "--color-danger-border": {
+        "value": "#6e3434",
+        "source": "src/app/globals.css"
+      },
+      "--color-background": {
+        "value": "#141612",
+        "source": "src/app/globals.css"
+      },
+      "--color-foreground": {
+        "value": "#EDE8DC",
+        "source": "src/app/globals.css"
+      },
+      "--color-card": {
+        "value": "#1C201A",
+        "source": "src/app/globals.css"
+      },
+      "--color-card-foreground": {
+        "value": "#EAF7F0",
+        "source": "src/app/globals.css"
+      },
+      "--color-primary-foreground": {
+        "value": "#FFFFFF",
+        "source": "src/app/globals.css"
+      },
+      "--color-secondary": {
+        "value": "#262B23",
+        "source": "src/app/globals.css"
+      },
+      "--color-secondary-foreground": {
+        "value": "#EAF7F0",
+        "source": "src/app/globals.css"
+      },
+      "--color-muted": {
+        "value": "#262B23",
+        "source": "src/app/globals.css"
+      },
+      "--color-muted-foreground": {
+        "value": "#B0B3A4",
+        "source": "src/app/globals.css"
+      },
+      "--color-bg-obsidian": {
+        "value": "#141612",
+        "source": "src/app/globals.css"
+      },
+      "--color-surface-pine": {
+        "value": "#1C201A",
+        "source": "src/app/globals.css"
+      },
+      "--color-surface-lichen": {
+        "value": "#262B23",
+        "source": "src/app/globals.css"
+      },
+      "--color-accent-moss": {
+        "value": "#5EBE97",
+        "source": "src/app/globals.css"
+      },
+      "--color-muted-sage": {
+        "value": "#5C665C",
+        "source": "src/app/globals.css"
+      },
+      "--color-text-parchment": {
+        "value": "#EDE8DC",
+        "source": "src/app/globals.css"
+      }
+    },
+    "typography": {
+      "--font-display": {
+        "value": "var(--font-plus-jakarta), 'Plus Jakarta Sans', system-ui, sans-serif",
+        "source": "src/app/globals.css"
+      },
+      "--font-body": {
+        "value": "var(--font-inter), 'Inter', system-ui, sans-serif",
+        "source": "src/app/globals.css"
+      },
+      "--font-mono": {
+        "value": "var(--font-inter), 'Inter', system-ui, sans-serif",
+        "source": "src/app/globals.css"
+      },
+      "--font-serif": {
+        "value": "var(--font-plus-jakarta), 'Plus Jakarta Sans', system-ui, sans-serif",
+        "source": "src/app/globals.css"
+      },
+      "--font-geist": {
+        "value": "var(--font-inter), 'Inter', system-ui, sans-serif",
+        "source": "src/app/globals.css"
+      }
+    },
+    "spacing": {
+      "--spacing-section": {
+        "value": "clamp(3rem, 8vw, 5.5rem)",
+        "source": "src/app/globals.css"
+      },
+      "--spacing-section-sm": {
+        "value": "clamp(2rem, 5vw, 3.5rem)",
+        "source": "src/app/globals.css"
+      },
+      "--spacing-card": {
+        "value": "1.25rem",
+        "source": "src/app/globals.css"
+      },
+      "--spacing-stack": {
+        "value": "1rem",
+        "source": "src/app/globals.css"
+      },
+      "--spacing-stack-lg": {
+        "value": "1.5rem",
+        "source": "src/app/globals.css"
+      }
+    },
+    "radius": {
+      "--radius-sm": {
+        "value": "6px",
+        "source": "src/app/globals.css"
+      },
+      "--radius-md": {
+        "value": "10px",
+        "source": "src/app/globals.css"
+      },
+      "--radius-lg": {
+        "value": "12px",
+        "source": "src/app/globals.css"
+      },
+      "--radius-xl": {
+        "value": "14px",
+        "source": "src/app/globals.css"
+      },
+      "--radius-full": {
+        "value": "9999px",
+        "source": "src/app/globals.css"
+      }
+    },
+    "shadows": {
+      "--shadow-sm": {
+        "value": "none",
+        "source": "src/app/globals.css"
+      },
+      "--shadow-md": {
+        "value": "none",
+        "source": "src/app/globals.css"
+      },
+      "--shadow-lg": {
+        "value": "none",
+        "source": "src/app/globals.css"
+      },
+      "--shadow-shadow-sm": {
+        "value": "none",
+        "source": "src/app/globals.css"
+      },
+      "--shadow-shadow-md": {
+        "value": "none",
+        "source": "src/app/globals.css"
+      },
+      "--shadow-shadow-lg": {
+        "value": "none",
+        "source": "src/app/globals.css"
+      },
+      "--shadow-shadow-xl": {
+        "value": "none",
+        "source": "src/app/globals.css"
+      },
+      "--shadow-shadow-card": {
+        "value": "none",
+        "source": "src/app/globals.css"
+      },
+      "--shadow-shadow-elevated": {
+        "value": "none",
+        "source": "src/app/globals.css"
+      }
+    },
+    "motion": {
+      "--ease-out": {
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "source": "src/app/globals.css"
+      },
+      "--ease-in-out": {
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "source": "src/app/globals.css"
+      },
+      "--ease-drawer": {
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "source": "src/app/globals.css"
+      },
+      "--duration-fast": {
+        "value": "120ms",
+        "source": "src/app/globals.css"
+      },
+      "--duration-normal": {
+        "value": "160ms",
+        "source": "src/app/globals.css"
+      },
+      "--duration-slow": {
+        "value": "200ms",
+        "source": "src/app/globals.css"
+      }
+    },
+    "density": "unknown"
+  },
+  "components": {
+    "installed": [
+      "Badge",
+      "Button",
+      "Card",
+      "Input",
+      "Logo",
+      "ShineEffects",
+      "sign-in",
+      "Tabs"
+    ],
+    "preferredPrimitives": [],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [],
+    "avoid": []
+  },
+  "decisions": [],
+  "evidence": [
+    {
+      "fact": "components.installed",
+      "source": "src/components/ui"
+    },
+    {
+      "fact": "design.colorMode:light",
+      "source": "src/app/globals.css"
+    },
+    {
+      "fact": "design.tokens",
+      "source": "src/app/globals.css"
+    },
+    {
+      "fact": "project.instructions",
+      "source": "AGENTS.md"
+    },
+    {
+      "fact": "project.stack:nextjs",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:react",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:tailwind-v4",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-12-23T09:29:15.448Z"
+}
