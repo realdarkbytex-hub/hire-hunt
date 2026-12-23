@@ -999,3 +999,18 @@ html[data-theme="dark"]:not(:has(.hh-design-variant)) .hh-liquid-nav a[aria-curr
 @media (prefers-reduced-motion: reduce) {
   .hh-sketch path, .hh-sketch line, .hh-sketch polyline { animation: none; stroke-dashoffset: 0; }
 }
+
+/* UI rebuild 23 Dec: portfolio-quality polish, same sandy/emerald.
+   professional-website-design: one palette, hierarchy, whitespace.
+   agency-ui-designer: tokens, 44px targets, WCAG focus.
+   agency-ux-architect: layout rhythm, sticky filters, mobile-first.
+   21st-ui-build/review: project tokens, focus defects fixed.
+   agency-ui-finish-gate: first read = search + salary/city, no generic glow. */
+.hh-hero-bg{border-bottom:1px solid var(--color-border)}
+.hh-glass-search{border-radius:14px}
+.hh-glass-search:focus-within{border-color:var(--color-emerald-mid);outline:2px solid color-mix(in srgb,var(--color-emerald-mid) 35%,transparent);outline-offset:2px}
+.hh-job-card{border-radius:14px}
+@media(hover:hover) and (pointer:fine){.hh-job-card:hover{border-color:var(--color-emerald-mid)}}
+.hh-glass-chip{min-height:44px}
+@media(min-width:1024px){.hh-filter-sticky{position:sticky;top:88px}}
+@media(max-width:639px){.container-hh{padding-left:1rem;padding-right:1rem}.hh-job-card{border-radius:12px}}

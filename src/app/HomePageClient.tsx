@@ -430,7 +430,7 @@ export function HomePageClient({
     <div className="min-h-screen bg-[var(--color-bg)]">
       {/* Minimal editorial hero: sandy, calm, sketch line. No chamak. */}
       <section className="hh-hero-bg text-[var(--color-ink)] border-b border-[var(--color-border)]">
-        <div className="container-hh py-14 sm:py-20">
+        <div className="container-hh py-12 sm:py-16 lg:py-20">
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-10">
             <div className="max-w-4xl">
               <h1 aria-label={tr('heroTitle')} className="font-display text-[40px] sm:text-[56px] lg:text-[68px] font-bold tracking-[-0.035em] leading-[1.02] text-[var(--color-heading)]">
@@ -494,7 +494,7 @@ export function HomePageClient({
                 value={whatInput}
                 onChange={(e) => setWhatInput(e.target.value)}
                 placeholder={tr('searchWhat')}
-                className="w-full min-h-[54px] rounded-[8px] bg-transparent pl-10 pr-3 text-[16px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none"
+                className="w-full min-h-[54px] rounded-[8px] bg-transparent pl-10 pr-3 text-[16px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] rounded-[8px]"
               />
             </div>
 
@@ -510,7 +510,7 @@ export function HomePageClient({
                 onChange={(e) => setWhereInput(e.target.value)}
                 placeholder={tr('searchWhere')}
                 list="hirehunt-cities"
-                className="w-full min-h-[54px] rounded-[8px] bg-transparent pl-10 pr-3 text-[16px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none"
+                className="w-full min-h-[54px] rounded-[8px] bg-transparent pl-10 pr-3 text-[16px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] rounded-[8px]"
               />
               <datalist id="hirehunt-cities">
                 <option value="Remote" />
@@ -668,7 +668,7 @@ export function HomePageClient({
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-[288px_1fr] xl:grid-cols-[304px_1fr] gap-6 xl:gap-8 items-start">
-            <div className="hidden lg:block">
+            <div className="hidden lg:block hh-filter-sticky">
               <FilterPanel
                 filters={filters}
                 onFiltersChange={handleFiltersChange}

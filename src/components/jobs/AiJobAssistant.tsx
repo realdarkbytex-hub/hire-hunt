@@ -137,14 +137,19 @@ export function AiJobAssistant({
   ]);
   const [query, setQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
+  const hasMountedRef = useRef(false);
 
   const turns = controlledTurns ?? internalTurns;
   const setTurns = onTurnsChange ?? setInternalTurns;
   const lastSource = [...turns].reverse().find(t => t.source)?.source;
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView?.({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest' });
+    // Skip mount: scrollIntoView here dragged the whole page down to the
+    // AI card on load. Only follow new messages, inside the chat box only.
+    if (!hasMountedRef.current) { hasMountedRef.current = true; return; }
+    const box = messagesRef.current;
+    if (box) box.scrollTo({ top: box.scrollHeight, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   }, [turns.length, isLoading, prefersReducedMotion]);
 
   const runAssistantQuery = async (rawQuery: string) => {
@@ -232,7 +237,7 @@ export function AiJobAssistant({
       </div>
 
       {/* Messages */}
-      <div className={`min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 ${isDrawer ? '' : 'max-h-[400px]'}`} aria-live="polite">
+      <div ref={messagesRef} className={`min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 ${isDrawer ? '' : 'max-h-[400px]'}`} aria-live="polite">
         <AnimatePresence initial={false}>
           {turns.map(turn => (
             <motion.div key={turn.id}
@@ -286,7 +291,6 @@ export function AiJobAssistant({
             </div>
           </div>
         )}
-        <div ref={messagesEndRef} />
       </div>
 
       {/* Suggested prompts + composer */}
