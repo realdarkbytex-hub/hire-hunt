@@ -479,9 +479,9 @@ export function HomePageClient({
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.12, ease: EASE_PREMIUM }}
-            className="mt-[42px] lg:col-span-2 lg:row-start-2 relative hh-glass-search py-2 pr-2 pl-3.5 grid grid-cols-1 md:grid-cols-[1fr_300px_auto] gap-2"
+            className="mt-[42px] lg:col-span-2 lg:row-start-2 relative hh-glass-search grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_300px_auto] gap-2"
           >
-            <div className="relative z-10 flex items-center">
+            <div className="relative z-10 flex items-center min-w-0">
               <label htmlFor="search-what" className="sr-only">
                 {tr('searchWhatLabel')}
               </label>
@@ -492,15 +492,15 @@ export function HomePageClient({
                 value={whatInput}
                 onChange={(e) => setWhatInput(e.target.value)}
                 placeholder={tr('searchWhat')}
-                className="w-full min-h-[54px] rounded-[8px] bg-transparent pl-10 pr-3 text-[16px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] rounded-[8px]"
+                className="w-full min-w-0 min-h-[52px] rounded-full md:rounded-[8px] bg-transparent pl-10 pr-3 text-[16px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)]"
               />
             </div>
 
-            <div className="relative z-10 flex items-center border-t md:border-t-0 md:border-l border-[var(--color-border)] pt-2 md:pt-0">
+            <div className="relative z-10 flex items-center min-w-0 border-t md:border-t-0 md:border-l border-[var(--color-border)]">
               <label htmlFor="search-where" className="sr-only">
                 {tr('searchWhereLabel')}
               </label>
-              <MapPin className="h-4 w-4 text-[var(--color-ink-secondary)] absolute left-3.5 top-[calc(50%+4px)] md:top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+              <MapPin className="h-4 w-4 text-[var(--color-ink-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
               <input
                 id="search-where"
                 type="text"
@@ -508,7 +508,7 @@ export function HomePageClient({
                 onChange={(e) => setWhereInput(e.target.value)}
                 placeholder={tr('searchWhere')}
                 list="hirehunt-cities"
-                className="w-full min-h-[54px] rounded-[8px] bg-transparent pl-10 pr-3 text-[16px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] rounded-[8px]"
+                className="w-full min-w-0 min-h-[52px] rounded-full md:rounded-[8px] bg-transparent pl-10 pr-3 text-[16px] text-[var(--color-ink)] placeholder:text-[var(--color-ink-secondary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)]"
               />
               <datalist id="hirehunt-cities">
                 <option value="Remote" />
@@ -520,7 +520,7 @@ export function HomePageClient({
 
             <button
               type="submit"
-              className="relative z-10 min-h-[54px] px-8 rounded-full bg-[var(--color-primary-action)] hover:bg-[var(--color-primary-action-hover)] text-[var(--color-on-primary-action)] font-semibold text-[15px] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
+              className="relative z-10 w-full md:w-auto min-h-[52px] px-8 rounded-full bg-[var(--color-primary-action)] hover:bg-[var(--color-primary-action-hover)] text-[var(--color-on-primary-action)] font-semibold text-[15px] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
             >
               {tr('searchJobs')}
             </button>

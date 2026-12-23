@@ -120,6 +120,11 @@
 .hh-glass-header { background: color-mix(in srgb, var(--color-bg) 93%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--color-border); }
 .hh-glass-search { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 999px; padding: 8px; box-shadow: var(--shadow-md); transition: transform 220ms var(--ease-out), border-color 140ms var(--ease-out); will-change: transform; }
 .hh-glass-search:focus-within { border-color: var(--color-emerald-mid); outline: 3px solid color-mix(in srgb,var(--color-emerald-mid) 35%,transparent); outline-offset: 2px; transform: scale(1.012); }
+/* Mobile: stacked search is a soft card, not a 999px pill; no focus scale (edge overflow) */
+@media (max-width:767px){
+  .hh-glass-search{border-radius:28px;padding:10px;max-width:100%}
+  .hh-glass-search:focus-within{transform:none}
+}
 .hh-glass-chip { display:inline-flex; align-items:center; min-height:44px; background:transparent; border:1px solid var(--color-border-strong); border-radius:999px; color:var(--color-ink); transition:background-color 140ms var(--ease-out),border-color 140ms var(--ease-out); }
 .hh-glass-chip:hover { background: var(--color-surface-muted); }
 .hh-glass-chip-active { background: var(--color-primary-action); border-color: var(--color-primary-action); color: var(--color-on-primary-action)!important; }
