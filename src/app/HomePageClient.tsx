@@ -430,10 +430,10 @@ export function HomePageClient({
     <div className="min-h-screen bg-[var(--color-bg)]">
       {/* Minimal editorial hero: sandy, calm, sketch line. No chamak. */}
       <section className="hh-hero-bg text-[var(--color-ink)] border-b border-[var(--color-border)]">
-        <div className="container-hh py-12 sm:py-16 lg:py-20">
+        <div className="container-hh py-14 sm:py-20 lg:py-24">
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-10">
             <div className="max-w-4xl">
-              <h1 aria-label={tr('heroTitle')} className="font-display text-[40px] sm:text-[56px] lg:text-[68px] font-bold tracking-[-0.035em] leading-[1.02] text-[var(--color-heading)]">
+              <h1 aria-label={tr('heroTitle')} className="font-display text-[46px] sm:text-[72px] lg:text-[92px] font-bold tracking-[-0.035em] leading-[0.98] text-[var(--color-heading)]">
                 {(() => {
                   // Words stagger blur-to-sharp (60ms apart, ~600ms total);
                   // words after the first sentence take the mint accent.

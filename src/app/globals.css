@@ -1014,3 +1014,45 @@ html[data-theme="dark"]:not(:has(.hh-design-variant)) .hh-liquid-nav a[aria-curr
 .hh-glass-chip{min-height:44px}
 @media(min-width:1024px){.hh-filter-sticky{position:sticky;top:88px}}
 @media(max-width:639px){.container-hh{padding-left:1rem;padding-right:1rem}.hh-job-card{border-radius:12px}}
+
+/* ============================================================================
+   ENTIRE UI REBUILD 2 — portfolio editorial, same sandy/emerald, no chamak.
+   professional-website-design: one palette, hierarchy, whitespace, real type.
+   agency-ui-designer: tokens, 44px targets, WCAG focus, consistent radius.
+   agency-ux-architect: ruled sections, sticky filters, mobile-first rhythm.
+   21st-ui-build/review: project tokens only, defects checked in review pass.
+   agency-ui-finish-gate: first read search+salary/city, no glow/glass/gradient.
+   ============================================================================ */
+:root{--radius-sm:4px;--radius-md:6px;--radius-lg:8px;--radius-xl:10px}
+body{letter-spacing:-0.006em}
+h1{font-weight:800!important;letter-spacing:-0.045em!important}
+h2{font-weight:750!important;letter-spacing:-0.035em!important}
+.hh-glass-header{border-bottom:2px solid var(--color-heading)}
+.hh-hero-bg{border-bottom:2px solid var(--color-heading)}
+.hh-glass-search{border:2px solid var(--color-heading);border-radius:10px;padding:6px}
+.hh-glass-search:focus-within{border-color:var(--color-emerald-primary);outline:3px solid color-mix(in srgb,var(--color-emerald-mid) 30%,transparent);outline-offset:2px}
+.hh-glass-stat{border-left:3px solid var(--color-emerald-primary);padding-left:14px}
+.hh-glass-stat p:first-child{font-size:30px!important;letter-spacing:-0.04em}
+.hh-glass-chip,.filter-pill{border-radius:999px;border-color:var(--color-border-strong);font-weight:600}
+.hh-glass-card,.card,.glass-card,.glass-surface,.card-elevated,.hh-job-card{
+  border-radius:8px;border-top:3px solid var(--color-heading);
+}
+@media(hover:hover) and (pointer:fine){
+  .hh-job-card:hover,.card:hover,.card-interactive:hover{border-top-color:var(--color-emerald-primary);transform:translateY(-3px)}
+}
+.btn,.hh-apply-cta{border-radius:999px!important;font-weight:700;letter-spacing:.01em}
+.input,select,textarea{border-radius:6px!important}
+.input:focus,select:focus,textarea:focus{border-color:var(--color-emerald-primary)}
+.hh-liquid-nav{border:2px solid var(--color-heading);border-radius:999px}
+.hh-liquid-indicator{border-radius:999px;background:var(--color-emerald-primary)}
+.hh-liquid-nav a[aria-current="page"]{color:#FFFDF8!important}
+html[data-theme="dark"]:not(:has(.hh-design-variant)) .hh-liquid-nav a[aria-current="page"]{color:#071D16!important}
+.hh-footer-premium{border-top:2px solid var(--color-heading)}
+.hh-empty-state{border-radius:8px;border-top:3px solid var(--color-heading)}
+.hh-company-tile,.hh-collection-icon{border-radius:6px!important}
+.badge-moss{border-radius:999px;font-weight:700}
+@media(max-width:639px){h1{letter-spacing:-0.035em!important}.hh-glass-stat p:first-child{font-size:24px!important}}
+.hh-job-card h3{font-size:19px;line-height:1.25;letter-spacing:-0.02em}
+.hh-salary-pill{font-weight:800;color:var(--color-emerald-primary)}
+main h1{font-size:clamp(34px,5vw,56px);line-height:1.02}
+main h2{margin-top:.2em}
