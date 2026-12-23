@@ -48,7 +48,11 @@ export function annualSalary(job: Job): { min: number; max: number; predicted: b
   const period = salaryPeriod(job);
   if (period !== 'month' && period !== 'year') return null;
   const mult = period === 'month' ? 12 : 1;
-  return { min: s.min * mult, max: s.max * mult, predicted: Boolean(s.predicted) };
+  const annual = { min: s.min * mult, max: s.max * mult, predicted: Boolean(s.predicted) };
+  const mid = (annual.min + annual.max) / 2;
+  // Nonsense guard: sub-₹0.6LPA annualised figures are stipend/period errors, not salaries.
+  if (mid < 60_000 || mid > 30_000_000 || annual.max < annual.min) return null;
+  return annual;
 }
 export function groupCompanies(jobs: Job[]): CompanyGroup[] {
   const map = new Map<string, Job[]>();
@@ -92,7 +96,8 @@ export function salaryStats(jobs: Job[], key: (j: Job) => string): SalaryStat[] 
     return {
       label, roles: list.length, disclosed: disclosed.length,
       predicted: all.length - disclosed.length,
-      median: median(mids),
+      // Minimum sample: a median from 1–2 disclosed salaries is not a market figure.
+      median: disclosed.length >= 3 ? median(mids) : null,
       min: disclosed.length ? Math.min(...disclosed.map((s) => s.min)) : null,
       max: disclosed.length ? Math.max(...disclosed.map((s) => s.max)) : null,
     };

@@ -13,7 +13,7 @@ import {
   isJobFulfilled,
 } from '@/lib/jobs/fulfilled';
 import { checkApplyUrlIs404 } from '@/lib/jobs/apply-check';
-import { clampPostedDate, extractSkills, isEngineeringTitle, normalizeLocation, stripHtmlText } from '@/lib/jobs/enrich';
+import { clampPostedDate, extractSkills, inferExperience, inferProfession, normalizeLocation, stripHtmlText } from '@/lib/jobs/enrich';
 import type {
   FreshnessTag,
   Job,
@@ -67,7 +67,8 @@ export function mapPrismaJobToDomain(record: PrismaJob): Job {
     companyType: record.companyType,
     location: normalizeLocation(record.location),
     workMode: record.workMode,
-    experienceLevel: record.experienceLevel,
+    // Read-layer guard: senior titles ingested as junior before the classifier fix.
+    experienceLevel: inferExperience(record.title) === 'senior' ? 'senior' : record.experienceLevel,
     specialization: Array.from(
       new Set(record.specialization.map((s) => PRISMA_SPECIALIZATION_TO_DOMAIN[s]))
     ),
@@ -100,9 +101,7 @@ export function mapPrismaJobToDomain(record: PrismaJob): Job {
     source: record.source,
     sourceUrl: record.sourceUrl ?? undefined,
     // Read-layer guard for rows ingested before the title guard existed.
-    category: record.category === 'Sales' && isEngineeringTitle(record.title)
-      ? 'Software'
-      : record.category ?? undefined,
+    category: (() => { const fromTitle = inferProfession(record.title); return fromTitle !== 'Other' ? fromTitle : record.category ?? undefined; })(),
     isSnippet: record.isSnippet,
     isSample: record.isSample,
   };

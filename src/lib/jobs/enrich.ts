@@ -168,11 +168,20 @@ const LOCATION_ALIASES: Array<[RegExp, string]> = [
   [/\bcalcutta\b/i, 'Kolkata'],
 ];
 
-/** Normalize common Indian city aliases (Bangalore→Bengaluru etc.). */
+/** Normalize aliases and clean duplicate segments ("Bengaluru, Bengaluru, India"). */
 export function normalizeLocation(location: string): string {
   let out = (location ?? '').trim();
   for (const [re, canonical] of LOCATION_ALIASES) out = out.replace(re, canonical);
-  return out.replace(/\s+/g, ' ');
+  const seen = new Set<string>(); const parts: string[] = [];
+  for (const raw of out.split(/[,;|]/)) {
+    const part = raw.replace(/\s+/g, ' ').trim();
+    const key = part.toLowerCase();
+    if (!part || seen.has(key)) continue;
+    // Drop a trailing country segment when a city is present; keep bare "India".
+    if (key === 'india' && parts.length > 0) continue;
+    seen.add(key); parts.push(part);
+  }
+  return parts.join(', ') || out.replace(/\s+/g, ' ');
 }
 
 /**
@@ -193,7 +202,7 @@ export function professionCounts(
     .map(([label, count]) => ({ label, count }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
   if (sorted.length <= limit) return sorted;
-  const head = sorted.slice(0, limit).filter((c) => c.label !== 'Other');
+  const head = sorted.filter((c) => c.label !== 'Other').slice(0, limit);
   const restCount = sorted
     .filter((c) => !head.includes(c))
     .reduce((sum, c) => sum + c.count, 0);
@@ -239,3 +248,42 @@ export const PROFESSION_SKILLS: Record<string, string[]> = {
   Design: ['Figma', 'HTML', 'CSS'],
   'Data & AI': ['Python', 'SQL', 'Excel', 'Machine Learning', 'Data Analysis', 'Power BI', 'Tableau'],
 };
+
+import type { ExperienceLevel } from '@/types/job';
+/** Senior titles/years must never read as Junior (QA 23 Dec). */
+export function inferExperience(title: string, description = ''): ExperienceLevel {
+  const titleLower = title.toLowerCase();
+  const t = `${title} ${description.slice(0, 400)}`.toLowerCase();
+  if (/\bintern(ship)?\b|trainee/.test(titleLower)) return 'internship';
+  const years = [...t.matchAll(/(\d+)\s*(?:\+|[-–]\s*\d+)?\s*(?:yrs?|years?)\b/g)].map((m) => Number(m[1]));
+  if (/\b(senior|sr\.?|lead|principal|staff|head of|director|vp|vice president|chief|manager)\b/.test(titleLower) || years.some((y) => y >= 3)) return 'senior';
+  if (/\bintern(ship)?\b|trainee/.test(t)) return 'internship';
+  if (/fresher|entry[- ]level|graduate|0\s*[-–]\s*[12]\s*(yr|year)/.test(t)) return 'fresher';
+  return 'junior';
+}
+const PROFESSIONS: Array<[string, string[]]> = [
+  ['Healthcare', ['nurse', 'nursing', 'doctor', 'medical', 'pharma', 'healthcare', 'clinical', 'hospital', 'physiotherapist', 'pharmacist']],
+  ['Education', ['teacher', 'tutor', 'faculty', 'education', 'trainer', 'professor']],
+  ['Sales', ['sales', 'business development', 'account executive', 'telecaller', 'bde']],
+  ['Marketing', ['marketing', 'seo', 'content', 'social media', 'brand', 'growth']],
+  ['Finance', ['accountant', 'finance', 'audit', 'tax', 'banking', 'tally']],
+  ['HR', ['human resource', 'recruiter', 'hr executive', 'talent acquisition', ' hr ']],
+  ['Design', ['designer', 'ui/ux', 'graphic', 'product design', 'figma']],
+  ['Data & AI', ['data analyst', 'data scientist', 'data engineer', 'machine learning', 'analytics']],
+  ['Software', ['developer', 'engineer', 'software', 'frontend', 'backend', 'full stack', 'fullstack', 'devops', 'qa', 'testing']],
+  ['Core Engineering', ['mechanical', 'electrical', 'civil engineer', 'production engineer']],
+  ['Operations', ['operations', 'supply chain', 'logistics', 'warehouse', 'procurement']],
+  ['Support', ['customer support', 'customer service', 'bpo', 'support executive', 'helpdesk']],
+  ['Hospitality', ['hotel', 'hospitality', 'chef', 'restaurant', 'front office']],
+  ['Admin', ['admin', 'data entry', 'back office', 'receptionist', 'clerk']],
+];
+/** Title wins over source category: a Sales role at a hospital is Sales, not Healthcare. */
+export function inferProfession(title: string, categoryLabel = ''): string {
+  if (isEngineeringTitle(title)) {
+    return /\b(mechanical|electrical|civil|production)\b/i.test(title) ? 'Core Engineering' : 'Software';
+  }
+  for (const hay of [` ${title.toLowerCase()} `, ` ${categoryLabel.toLowerCase()} `]) {
+    for (const [label, keys] of PROFESSIONS) if (keys.some((k) => hay.includes(k))) return label;
+  }
+  return 'Other';
+}

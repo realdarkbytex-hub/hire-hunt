@@ -10,7 +10,7 @@ import { createHash } from 'crypto';
 import { prisma } from '@/lib/db';
 import type { ExperienceLevel, Specialization, WorkMode } from '@/types/job';
 import { safeHttpsUrl } from '@/lib/security';
-import { clampPostedDate, extractSkills, inferNewsTopic, isEngineeringTitle, normalizeLocation, stripHtmlText } from '@/lib/jobs/enrich';
+import { clampPostedDate, extractSkills, inferExperience, inferNewsTopic, inferProfession, normalizeLocation, stripHtmlText } from '@/lib/jobs/enrich';
 
 export type IngestionSourceId = 'adzuna' | 'ats' | 'remote' | 'jooble' | 'news';
 
@@ -72,41 +72,7 @@ export function inferWorkMode(text: string): WorkMode {
   return 'onsite';
 }
 
-export function inferExperience(title: string, description = ''): ExperienceLevel {
-  const t = `${title} ${description.slice(0, 400)}`.toLowerCase();
-  if (/\bintern(ship)?\b|trainee/.test(t)) return 'internship';
-  if (/fresher|entry[- ]level|graduate|0\s*[-–]\s*[12]\s*(yr|year)/.test(t)) return 'fresher';
-  return 'junior';
-}
-
-const PROFESSIONS: Array<[string, string[]]> = [
-  ['Healthcare', ['nurse', 'doctor', 'medical', 'pharma', 'healthcare', 'clinical', 'hospital']],
-  ['Education', ['teacher', 'tutor', 'faculty', 'education', 'trainer', 'professor']],
-  ['Sales', ['sales', 'business development', 'account executive', 'telecaller', 'bde']],
-  ['Marketing', ['marketing', 'seo', 'content', 'social media', 'brand', 'growth']],
-  ['Finance', ['accountant', 'finance', 'audit', 'tax', 'banking', 'tally', 'ca ']],
-  ['HR', ['human resource', 'recruiter', 'hr executive', 'talent acquisition', ' hr ']],
-  ['Design', ['designer', 'ui/ux', 'graphic', 'product design', 'figma']],
-  ['Data & AI', ['data ', 'machine learning', ' ai ', 'analytics', 'data scientist']],
-  ['Software', ['developer', 'engineer', 'software', 'frontend', 'backend', 'full stack', 'fullstack', 'devops', 'qa', 'testing']],
-  ['Core Engineering', ['mechanical', 'electrical', 'civil engineer', 'production engineer']],
-  ['Operations', ['operations', 'supply chain', 'logistics', 'warehouse', 'procurement']],
-  ['Support', ['customer support', 'customer service', 'bpo', 'support executive', 'helpdesk']],
-  ['Hospitality', ['hotel', 'hospitality', 'chef', 'restaurant', 'front office']],
-  ['Admin', ['admin', 'data entry', 'back office', 'receptionist', 'clerk']],
-];
-export function inferProfession(title: string, categoryLabel = ''): string {
-  // Title guard first: "Salesforce Developer" / "Technical Staff Engineer"
-  // are engineering roles, not Sales, whatever the source category says.
-  if (isEngineeringTitle(title)) {
-    return /\b(mechanical|electrical|civil|production)\b/i.test(title) ? 'Core Engineering' : 'Software';
-  }
-  const t = ` ${title.toLowerCase()} ${categoryLabel.toLowerCase()} `;
-  for (const [label, keys] of PROFESSIONS) {
-    if (keys.some((k) => t.includes(k))) return label;
-  }
-  return 'Other';
-}
+export { inferExperience, inferProfession } from '@/lib/jobs/enrich';
 
 export function inferSpecialization(title: string, description: string): Specialization[] {
   const t = `${title} ${description.slice(0, 600)}`.toLowerCase();

@@ -184,7 +184,7 @@ export const JobCard = memo(function JobCard({
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1">{renderWorkModeIcon(job.workMode)}{formatLocationWorkMode(job.location, job.workMode ? tr(job.workMode === 'remote' ? 'remote' : job.workMode === 'hybrid' ? 'hybrid' : 'onsite') : '')}</span>
             <span aria-hidden="true">·</span>
-            <span>{job.experienceLevel === 'internship' ? tr('internship') : job.experienceLevel === 'fresher' ? tr('fresherYr') : job.experienceLevel === 'junior' ? tr('juniorYrs') : getExperienceLabel(job.experienceLevel)}</span>
+            <span>{job.experienceLevel === 'internship' ? tr('internship') : job.experienceLevel === 'fresher' ? tr('fresherYr') : job.experienceLevel === 'junior' ? tr('juniorYrs') : job.experienceLevel === 'senior' ? tr('seniorYrs') : getExperienceLabel(job.experienceLevel)}</span>
             {badge && <span className="text-[var(--color-emerald-primary)] font-medium">· {tr(badge)}</span>}
           </p>
 

@@ -44,7 +44,7 @@ export const LABELS = {
     skills: "Skills", anyTime: "Any time", searchCity: "Search city...",
     searchSkill: "Search skill...", filterOptions: "Filter options...", noMatches: "No matches",
     fresherFriendlyYears: "Fresher-friendly (0–1 yrs)", showRole: "Show {n} role", showRoles: "Show {n} roles",
-    fresherYears: "Fresher / 0–1 Yrs", juniorYears: "Junior / 1–2 Yrs", last24h: "Last 24 Hours",
+    fresherYears: "Fresher / 0–1 Yrs", juniorYears: "Junior / 1–2 Yrs", seniorYears: "Senior / 3+ Yrs", last24h: "Last 24 Hours",
     last3d: "Last 3 Days", last7d: "Last 7 Days", last30d: "Last 30 Days",
     remote: "Remote", hybrid: "Hybrid", onsite: "On-site",
     apply: "Apply", share: "Share", loadingJobs: "Loading jobs",
@@ -75,7 +75,7 @@ export const LABELS = {
     roleTracks: "Role Tracks", noCollections: "No collections found for this category.", backToCollections: "Back to collections",
     industryTitle: "Job Industry & Career Growth", industrySub: "Recent tech market news, career growth roadmaps, skill demand rankings, and open zero-auth job APIs", refreshPulse: "Refresh Pulse",
     exploreJobs: "Explore Jobs", industryPulse: "Industry Pulse", careerGrowth: "Career Growth",
-    publicApis: "Public APIs", poweredBy: "Powered by public-apis", posted: "Posted", viewSimilar: "View similar jobs", fresherYr: "Fresher (0–1 yr)", juniorYrs: "Junior (1–2 yrs)", syncedRoles: "Synced {n} roles from public job APIs.", scamChecker: "Job scam checker", shareToday: "Share today’s jobs",
+    publicApis: "Public APIs", poweredBy: "Powered by public-apis", posted: "Posted", viewSimilar: "View similar jobs", fresherYr: "Fresher (0–1 yr)", juniorYrs: "Junior (1–2 yrs)", seniorYrs: "Senior (3+ yrs)", syncedRoles: "Synced {n} roles from public job APIs.", scamChecker: "Job scam checker", shareToday: "Share today’s jobs",
   },
   hi: {
     jobs: "Naukri", collections: "Collections", industry: "Industry",
@@ -106,7 +106,7 @@ export const LABELS = {
     skills: "Skills", anyTime: "Kabhi bhi", searchCity: "City khojo...",
     searchSkill: "Skill khojo...", filterOptions: "Options khojo...", noMatches: "Koi match nahi",
     fresherFriendlyYears: "Fresher-friendly (0–1 saal)", showRole: "{n} role dikhao", showRoles: "{n} roles dikhao",
-    fresherYears: "Fresher / 0–1 Saal", juniorYears: "Junior / 1–2 Saal", last24h: "Pichhle 24 Ghante",
+    fresherYears: "Fresher / 0–1 Saal", juniorYears: "Junior / 1–2 Saal", seniorYears: "Senior / 3+ Saal", last24h: "Pichhle 24 Ghante",
     last3d: "Pichhle 3 Din", last7d: "Pichhle 7 Din", last30d: "Pichhle 30 Din",
     remote: "Remote", hybrid: "Hybrid", onsite: "On-site",
     apply: "Apply karo", share: "Share karo", loadingJobs: "Jobs load ho rahi hain",
@@ -137,7 +137,7 @@ export const LABELS = {
     roleTracks: "Role Tracks", noCollections: "Is category mein koi collection nahi mila.", backToCollections: "Collections par wapas",
     industryTitle: "Job Industry aur Career Growth", industrySub: "Tech market ki taza khabar, career growth roadmaps, skill demand rankings, aur open zero-auth job APIs", refreshPulse: "Pulse refresh karo",
     exploreJobs: "Jobs dekho", industryPulse: "Industry Pulse", careerGrowth: "Career Growth",
-    publicApis: "Public APIs", poweredBy: "Public-apis se chalta hai", posted: "Post hua", viewSimilar: "Aisi hi jobs dekho", fresherYr: "Fresher (0–1 saal)", juniorYrs: "Junior (1–2 saal)", syncedRoles: "Public job APIs se {n} roles sync ho gaye.", scamChecker: "Job scam checker", shareToday: "Aaj ki jobs share karo",
+    publicApis: "Public APIs", poweredBy: "Public-apis se chalta hai", posted: "Post hua", viewSimilar: "Aisi hi jobs dekho", fresherYr: "Fresher (0–1 saal)", juniorYrs: "Junior (1–2 saal)", seniorYrs: "Senior (3+ saal)", syncedRoles: "Public job APIs se {n} roles sync ho gaye.", scamChecker: "Job scam checker", shareToday: "Aaj ki jobs share karo",
   },
 } as const;
 export type LabelKey = keyof (typeof LABELS)['en'];
@@ -162,7 +162,7 @@ export function jobShareUrl(slug: string, origin = 'https://gethirehunt.dev'): s
   return `${origin}/jobs/${slug}`;
 }
 export function jobShareText(job: Pick<Job, 'title' | 'company' | 'location'>, url: string): string {
-  return `${job.title} at ${job.company} (${job.location}) — HireHunt par dekho: ${url}`;
+  return `${job.title} at ${job.company} (${job.location}) — View on HireHunt: ${url}`;
 }
 export function whatsappShareUrl(text: string): string {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;

@@ -106,6 +106,7 @@ export function getExperienceLabel(level: string): string {
     case 'internship': return 'Internship';
     case 'fresher': return 'Fresher (0–1 yr)';
     case 'junior': return 'Junior (1–2 yrs)';
+    case 'senior': return 'Senior (3+ yrs)';
     default: return level;
   }
 }

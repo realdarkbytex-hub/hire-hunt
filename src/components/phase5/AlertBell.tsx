@@ -15,7 +15,7 @@ export function AlertBell() {
   }, []);
   return (
     <Link href="/alerts" aria-label={`Job alerts${count ? `, ${count} active` : ''}`}
-      className="relative inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[8px] text-white hover:bg-white/10">
+      className="relative inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[8px] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]">
       <Bell className="h-5 w-5" aria-hidden="true" />
       {count > 0 && (
         <span className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--color-emerald-mint)] text-[var(--color-emerald-base)] text-[11px] font-bold inline-flex items-center justify-center">{count}</span>

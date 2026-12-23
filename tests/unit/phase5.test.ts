@@ -55,7 +55,7 @@ describe('phase5 companies + salary', () => {
     const [sales] = salaryStats(jobs, (j) => j.category ?? 'Other');
     expect(sales.disclosed).toBe(2);
     expect(sales.predicted).toBe(1);
-    expect(sales.median).toBe(380000); // mids 400k and 360k
+    expect(sales.median).toBeNull(); // min sample 3 disclosed
     expect(sales.max).toBe(500000);
   });
   it('company group disclosed range only', () => {

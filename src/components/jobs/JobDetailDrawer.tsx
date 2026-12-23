@@ -25,7 +25,8 @@ import {
 import { Button } from '@/components/ui/Button';
 import { stripHtmlText } from '@/lib/jobs/enrich';
 import { useUserSkills } from '@/lib/user-skills';
-import { computeKeywordFitScore } from '@/lib/ai-fallback';
+import { computeKeywordFitScore, dedupeSummary } from '@/lib/ai-fallback';
+import { usePrefs } from '@/components/providers/AppPrefs';
 import { FitRing } from './FitRing';
 import { ApplyButton, ShareButton } from './JobActions';
 import { useSession } from 'next-auth/react';
@@ -53,6 +54,7 @@ export function JobDetailDrawer({
   isSaved = false,
 }: JobDetailDrawerProps) {
   const { skills: userSkills } = useUserSkills();
+  const { lang } = usePrefs();
   const requireAuth = useRequireAuth();
   const { status: sessionStatus } = useSession();
   const [aiSummary, setAiSummary] = useState<{ summary: string; source: 'ai' | 'fallback' } | null>(null);
@@ -174,11 +176,11 @@ export function JobDetailDrawer({
             <div className="flex items-center gap-2 mb-1.5">
               <p className="font-display font-semibold text-[14px]">AI summary</p>
               <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold bg-[var(--color-emerald-pale)] text-[var(--color-primary)]">
-                {aiLoading ? 'AI soch raha hai…' : aiSummary?.source === 'ai' ? 'AI (NVIDIA)' : 'Keyword'}
+                {aiLoading ? (lang === 'hi' ? 'AI soch raha hai…' : 'AI is thinking…') : aiSummary?.source === 'ai' ? 'AI (NVIDIA)' : 'Keyword'}
               </span>
             </div>
             <p className="text-[13.5px] leading-relaxed text-[var(--color-ink-secondary)]">
-              {aiSummary?.summary ?? stripHtmlText(job.description).replace(/\s+/g, ' ').slice(0, 240) + '…'}
+              {aiSummary ? dedupeSummary(aiSummary.summary) : stripHtmlText(job.description).replace(/\s+/g, ' ').slice(0, 240) + '…'}
             </p>
           </div>
 

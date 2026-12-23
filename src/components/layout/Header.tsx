@@ -53,7 +53,7 @@ export function Header() {
             <Logo size="md" showText tone="light" />
           </Link>
 
-          <nav className="hh-liquid-nav hidden xl:flex items-center gap-0.5 min-w-0 overflow-x-auto rounded-full p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label={tr('mainNav')}>
+          <nav className="hh-liquid-nav hidden xl:flex items-center gap-0.5 min-w-0 overflow-visible rounded-full p-1" aria-label={tr('mainNav')}>
             {NAV_ITEMS.map((item) => {
               const active = isRouteActive(item.href);
               return (
@@ -62,8 +62,8 @@ export function Header() {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'relative inline-flex items-center min-h-[38px] px-3.5 py-[9px] rounded-full text-[14px] font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)]',
-                    active ? 'text-[#071D16]' : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
+                    'relative inline-flex items-center min-h-[38px] px-2.5 2xl:px-3.5 py-[9px] rounded-full text-[13px] 2xl:text-[14px] font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)]',
+                    item.href === '/industry' ? 'hidden min-[1440px]:inline-flex' : '', active ? 'text-[#071D16]' : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
                   )}
                 >
                   {active && (
