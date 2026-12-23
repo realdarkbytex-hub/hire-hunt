@@ -40,20 +40,22 @@ export function Logo({ size = 'md', className, showText = false, tone = 'dark' }
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
       <svg
-        viewBox="0 0 32 32"
+        viewBox="0 0 64 64"
         className={cn('shrink-0 select-none', markSizeClasses[size])}
         aria-hidden="true"
         focusable="false"
       >
-        <rect width="32" height="32" rx="8" fill={tile} />
-        {/* Pillars */}
-        <rect x="7" y="6" width="4.5" height="20" rx="1.2" fill={pillar} />
-        <rect x="20.5" y="6" width="4.5" height="20" rx="1.2" fill={pillar} />
-        {/* Crossbar */}
-        <rect x="11.5" y="14.2" width="9" height="3.6" fill={target} />
-        {/* Target */}
-        <circle cx="16" cy="16" r="3.4" fill={target} stroke={tile} strokeWidth="1.4" />
-        <circle cx="16" cy="16" r="1.3" fill={tile} />
+        <defs>
+          <linearGradient id="hh-tile" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#0B6B4A" />
+            <stop offset="0.55" stopColor="#0E3B2E" />
+            <stop offset="1" stopColor="#07231B" />
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="14" fill="url(#hh-tile)" />
+        <rect x="15" y="14" width="10" height="36" rx="3" fill="#FFFFFF" />
+        <rect x="39" y="14" width="10" height="36" rx="3" fill="#FFFFFF" />
+        <polygon points="20,42 44,28 41,35 54,24 38,21 41,27 20,35" fill="#FF5A1F" />
       </svg>
 
       {showText && (
