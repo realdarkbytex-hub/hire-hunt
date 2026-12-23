@@ -8,11 +8,13 @@ describe('minimal motionsites saltline', () => {
     expect(css).toContain('--color-ink: #1A2B22');
     expect(css).toContain('--color-bg: #141612');
   });
-  it('editorial headline and sketch skyline, reduced motion safe', () => {
-    expect(home).toContain('lg:text-[68px]');
-    expect(home).toContain('SketchSkyline');
-    expect(css).toContain('@keyframes hh-sketch-draw');
-    expect(css).toContain('.hh-sketch path');
+  it('corporate hero photo right on desktop, below search on mobile, lazy with alt', () => {
+    expect(home).toContain('src="/hero-corporate.webp"');
+    expect(home).toContain("alt={tr('heroImageAlt')}");
+    expect(home).toContain('loading="lazy"');
+    expect(home).toContain('lg:col-start-2 lg:row-start-1');
+    // DOM order: search form comes before the photo (mobile: below search)
+    expect(home.indexOf('role="search"')).toBeLessThan(home.indexOf('/hero-corporate.webp'));
   });
   it('still no chamak', () => {
     expect(css).toContain('box-shadow: none !important');
