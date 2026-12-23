@@ -43,7 +43,7 @@ export function Header() {
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="container-hh relative z-10">
-        <div className="flex items-center justify-between h-16 gap-4">
+        <div className="flex items-center justify-between min-h-[74px] gap-4">
           <Link
             href="/"
             className="inline-flex items-center min-h-[44px] shrink-0 rounded-[8px] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)]"
@@ -62,7 +62,7 @@ export function Header() {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'relative inline-flex items-center min-h-[44px] px-3 rounded-full text-[14px] font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)]',
+                    'relative inline-flex items-center min-h-[38px] px-3.5 py-[9px] rounded-full text-[14px] font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mint)]',
                     active ? 'text-[#071D16]' : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
                   )}
                 >

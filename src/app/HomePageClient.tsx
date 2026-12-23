@@ -3,6 +3,7 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { motion, useReducedMotion } from 'motion/react';
 import {
@@ -84,11 +85,11 @@ function StatCountUp({ target, label }: { target: number; label: string }) {
       initial={{ opacity: 0.9, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: EASE_PREMIUM }}
-      className="hh-glass-stat rounded-[12px] px-3.5 py-2.5 min-w-[104px]"
+      className="hh-glass-stat flex-1 min-w-[96px] sm:min-w-[118px] rounded-[22px] px-[18px] py-[15px]"
       role="group"
       aria-label={`${target} ${label}`}
     >
-      <p aria-hidden="true" className="font-display text-[20px] sm:text-[22px] font-bold text-[var(--color-ink)] leading-none tabular-nums">
+      <p aria-hidden="true" className="font-display text-[clamp(28px,2.6vw,38px)] font-semibold whitespace-nowrap leading-[1.08] text-[var(--color-ink)] leading-none tabular-nums">
         {shown.toLocaleString('en-IN')}
       </p>
       <p aria-hidden="true" className="text-[12px] font-medium text-[var(--color-ink-secondary)] mt-1">{label}</p>
@@ -96,29 +97,6 @@ function StatCountUp({ target, label }: { target: number; label: string }) {
   );
 }
 
-/* Sketch skyline / career path — thin ink lines, drawn once (Saltline calm).
-   Decorative only; aria-hidden, reduced-motion shows finished drawing. */
-function SketchSkyline() {
-  return (
-    <svg className="hh-sketch hidden lg:block w-[420px] max-w-full shrink-0" viewBox="0 0 420 190" aria-hidden="true" focusable="false">
-      <path className="hh-sketch-faint" d="M6 168 H414" style={{ animationDelay: '0ms' }} />
-      <polyline points="30,168 30,96 62,96 62,168" style={{ animationDelay: '120ms' }} />
-      <polyline points="62,168 62,64 104,64 104,168" style={{ animationDelay: '240ms' }} />
-      <polyline points="104,168 104,112 140,112 140,168" style={{ animationDelay: '360ms' }} />
-      <polyline points="140,168 140,44 190,44 190,168" style={{ animationDelay: '480ms' }} />
-      <polyline points="190,168 190,88 228,88 228,168" style={{ animationDelay: '600ms' }} />
-      <polyline points="228,168 228,58 276,58 276,168" style={{ animationDelay: '720ms' }} />
-      <polyline points="276,168 276,118 314,118 314,168" style={{ animationDelay: '840ms' }} />
-      <polyline points="314,168 314,78 356,78 356,168" style={{ animationDelay: '960ms' }} />
-      <line x1="78" y1="82" x2="90" y2="82" style={{ animationDelay: '1080ms' }} />
-      <line x1="156" y1="64" x2="174" y2="64" style={{ animationDelay: '1140ms' }} />
-      <line x1="156" y1="86" x2="174" y2="86" style={{ animationDelay: '1200ms' }} />
-      <line x1="244" y1="78" x2="260" y2="78" style={{ animationDelay: '1260ms' }} />
-      <path className="hh-sketch-accent" d="M18 152 C 110 138, 170 104, 250 84 S 370 44, 402 30" style={{ animationDelay: '700ms' }} />
-      <circle cx="402" cy="30" r="4" fill="none" stroke="var(--color-emerald-mid)" strokeWidth="1.4" />
-    </svg>
-  );
-}
 
 export function HomePageClient({
   initialJobs,
@@ -429,12 +407,17 @@ export function HomePageClient({
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
-      {/* Minimal editorial hero: sandy, calm, sketch line. No chamak. */}
+      {/* Minimal editorial hero: sandy, calm, corporate photo right. No chamak.
+          DOM order is title → search → photo, so on mobile the photo sits
+          below search; on lg the grid places it in the right column. */}
       <section className="hh-hero-bg text-[var(--color-ink)] border-b border-[var(--color-border)]">
-        <div className="container-hh py-14 sm:py-20 lg:py-24">
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-10">
-            <div className="max-w-4xl">
-              <h1 aria-label={tr('heroTitle')} className="font-display text-[46px] sm:text-[72px] lg:text-[92px] font-bold tracking-[-0.035em] leading-[0.98] text-[var(--color-heading)]">
+        <div className="container-hh pt-[clamp(44px,6vw,88px)] pb-10 grid lg:grid-cols-[1.5fr_.85fr] lg:gap-x-[clamp(32px,5vw,72px)] lg:items-center">
+            <div className="max-w-4xl lg:col-start-1 lg:row-start-1">
+              <p className="hh-fade-up inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-1.5 text-[12px] font-semibold tracking-wide text-[var(--color-emerald-primary)] mb-5">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--color-emerald-mid)]" />
+                {openJobs.length.toLocaleString('en-IN')} {tr('rolesInCatalog').toLowerCase()} · refreshed daily{lastUpdated ? ` · ${new Date(lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''}
+              </p>
+              <h1 aria-label={tr('heroTitle')} className="font-display text-[clamp(52px,7.2vw,102px)] font-semibold tracking-[-0.022em] leading-[1.0] text-[var(--color-heading)]">
                 {(() => {
                   // Words stagger blur-to-sharp (60ms apart, ~600ms total);
                   // words after the first sentence take the mint accent.
@@ -453,26 +436,10 @@ export function HomePageClient({
                   ));
                 })()}
               </h1>
-              <p className="hh-slide-in mt-2 text-[14px] sm:text-[15px] text-[var(--color-ink-secondary)] leading-relaxed max-w-3xl" style={{ animationDelay: '240ms' }}>
+              <p className="hh-slide-in mt-6 text-[clamp(16.5px,1.55vw,19.5px)] text-[var(--color-ink-secondary)] leading-[1.72] max-w-[56ch]" style={{ animationDelay: '240ms' }}>
                 {tr('heroSub')}
               </p>
             </div>
-
-            <div className="flex flex-col items-start lg:items-end gap-5 shrink-0">
-              <SketchSkyline />
-            {/* Real hero stats — plain editorial figures, no cards */}
-            <motion.div
-              className="flex flex-wrap sm:flex-nowrap gap-3 shrink-0"
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.16, ease: EASE_PREMIUM }}
-            >
-              <StatCountUp target={openJobs.length} label={tr('rolesInCatalog')} />
-              <StatCountUp target={uniqueCompaniesCount} label={tr('companies')} />
-              <StatCountUp target={uniqueLocationsCount} label={tr('locations')} />
-            </motion.div>
-            </div>
-          </div>
 
           {/* Simple two-field search bar */}
           <motion.form
@@ -482,7 +449,7 @@ export function HomePageClient({
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.12, ease: EASE_PREMIUM }}
-            className="mt-7 relative rounded-[12px] hh-glass-search p-2 grid grid-cols-1 md:grid-cols-[1fr_300px_auto] gap-2"
+            className="mt-[42px] lg:col-span-2 lg:row-start-2 relative hh-glass-search py-2 pr-2 pl-3.5 grid grid-cols-1 md:grid-cols-[1fr_300px_auto] gap-2"
           >
             <div className="relative z-10 flex items-center">
               <label htmlFor="search-what" className="sr-only">
@@ -523,19 +490,44 @@ export function HomePageClient({
 
             <button
               type="submit"
-              className="relative z-10 min-h-[54px] px-7 rounded-[8px] bg-[var(--color-primary-action)] hover:bg-[var(--color-primary-action-hover)] text-[var(--color-on-primary-action)] font-semibold text-[15px] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
+              className="relative z-10 min-h-[54px] px-8 rounded-full bg-[var(--color-primary-action)] hover:bg-[var(--color-primary-action-hover)] text-[var(--color-on-primary-action)] font-semibold text-[15px] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald-mid)] focus-visible:ring-offset-2"
             >
               {tr('searchJobs')}
             </button>
           </motion.form>
 
-          <p className="mt-3 text-[12px] text-[var(--color-ink-secondary)]">
+          {/* Corporate hero photo — right column on lg, below search on mobile */}
+          <div className="mt-7 lg:mt-0 lg:col-start-2 lg:row-start-1">
+            <figure className="hh-fade-up m-0" style={{ animationDelay: '200ms' }}>
+              <Image
+                src="/hero-corporate.webp"
+                alt={tr('heroImageAlt')}
+                width={1792}
+                height={1344}
+                sizes="(max-width: 1023px) 100vw, 440px"
+                loading="lazy"
+                className="w-full aspect-[1.38] rounded-[28px] border border-[var(--color-border)] object-cover shadow-[var(--shadow-lg)]"
+              />
+            </figure>
+            <motion.div
+              className="mt-4 flex gap-3"
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.16, ease: EASE_PREMIUM }}
+            >
+              <StatCountUp target={openJobs.length} label={tr('rolesInCatalog')} />
+              <StatCountUp target={uniqueCompaniesCount} label={tr('companies')} />
+              <StatCountUp target={uniqueLocationsCount} label={tr('locations')} />
+            </motion.div>
+          </div>
+
+          <p className="mt-3 lg:col-span-2 text-[12px] text-[var(--color-ink-secondary)]">
             {hasRealJobs && hasSampleJobs ? trf('realJobsFirst', { n: realJobsCount }) : hasRealJobs ? tr('realJobsDaily') : tr('sampleCatalogSoon')}
             {lastUpdated ? ` · ${trf('lastUpdated', { date: new Date(lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) })}` : ''}
             {` · ${tr('estimatedNote')}`}
           </p>
           {professionChips.length > 0 && (
-            <div className="mt-2 flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label={tr('professionFilter')}>
+            <div className="mt-2 lg:col-span-2 flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label={tr('professionFilter')}>
               <span className="text-[13px] font-medium text-[var(--color-ink-secondary)] mr-1">{tr('profession')}</span>
               {professionChips.map((chip, idx) => {
                 const active = filters.category?.includes(chip.label);
@@ -573,13 +565,13 @@ export function HomePageClient({
 
 
       <section ref={resultsRef} className="relative overflow-x-clip">
-        <div className="container-hh py-5 sm:py-7 scroll-mt-16 relative z-10">
+        <div className="container-hh pt-11 pb-2 scroll-mt-16 relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setIsFilterDrawerOpen(true)}
-                className="lg:hidden inline-flex items-center gap-2 min-h-[44px] px-4 rounded-[10px] border border-[var(--color-border-strong)] hh-glass-card text-[14px] font-medium text-[var(--color-ink)] hover:border-[var(--color-emerald-mid)] cursor-pointer"
+                className="lg:hidden inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border border-[var(--color-border-strong)] hh-glass-card text-[14px] font-medium text-[var(--color-ink)] hover:border-[var(--color-emerald-mid)] cursor-pointer"
               >
                 <SlidersHorizontal className="h-4 w-4 text-[var(--color-emerald-primary)]" aria-hidden="true" />
                 <span>{tr('filters')}</span>
@@ -595,7 +587,7 @@ export function HomePageClient({
                 onClick={() => setSavedOnly((s) => !s)}
                 aria-pressed={savedOnly}
                 className={cn(
-                  'inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-[10px] border text-[13px] font-medium transition-colors cursor-pointer',
+                  'inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border text-[13px] font-medium transition-colors cursor-pointer',
                   savedOnly
                     ? 'bg-[var(--color-primary-soft)] border-[var(--color-primary)] text-[var(--color-primary-soft-ink)]'
                     : 'bg-[var(--color-surface-glass)] border-[var(--color-border-strong)] text-[var(--color-ink)] hover:border-[var(--color-emerald-mid)]'
@@ -606,7 +598,7 @@ export function HomePageClient({
               </button>
 
               {/* Explicit Job-Type Filter */}
-              <div className="inline-flex flex-wrap items-center gap-1 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-glass)] p-1" role="group" aria-label={tr('jobTypeFilter')}>
+              <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-glass)] p-1" role="group" aria-label={tr('jobTypeFilter')}>
                 {(['all', 'full-time', 'internship', 'contract'] as const).map((t) => (
                   <button
                     key={t}
@@ -614,7 +606,7 @@ export function HomePageClient({
                     aria-pressed={jobType === t}
                     onClick={() => handleJobTypeChange(t)}
                     className={cn(
-                      'min-h-[44px] px-3 rounded-[8px] text-[12px] font-semibold transition-colors cursor-pointer',
+                      'min-h-[44px] px-4 rounded-full text-[12px] font-semibold transition-colors cursor-pointer',
                       jobType === t
                         ? 'bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)]'
                         : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
@@ -668,7 +660,7 @@ export function HomePageClient({
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-[288px_1fr] xl:grid-cols-[304px_1fr] gap-6 xl:gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-[302px_1fr] gap-8 items-start">
             <div className="hidden lg:block hh-filter-sticky">
               <FilterPanel
                 filters={filters}
@@ -722,15 +714,73 @@ export function HomePageClient({
 
       <Reveal><AiPanel jobs={openJobs} onSelectJob={setSelectedJob} /></Reveal>
 
+      {/* Exact-preview sections: professions, tools, CTA — real counts/links */}
+      <Reveal><section className="container-hh hh-preview-section" aria-label={tr('profession')}>
+        <div className="flex flex-wrap items-end justify-between gap-[18px]">
+          <h2 className="hh-preview-h2">Har profession,<br /><em>ek hi jagah.</em></h2>
+          <p className="text-[15.5px] leading-[1.72] text-[var(--color-ink-secondary)] max-w-[44ch]">{tr('heroSub')}</p>
+        </div>
+        <div className="mt-9 grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {allProfessionChips.slice(0, 10).map((chip, i) => (
+            <button key={chip.label} type="button" className="hh-row-card text-left cursor-pointer"
+              onClick={() => { setFilters((prev) => ({ ...prev, category: [chip.label] })); resultsRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); }}>
+              <span className="hh-row-num">{String(i + 1).padStart(2, '0')}</span>
+              <span className="font-display text-[clamp(20px,2.2vw,26px)] font-semibold text-[var(--color-ink)]">{chip.label}</span>
+              <span className="rounded-full bg-[var(--color-primary-soft)] px-[15px] py-2 text-[14px] font-bold text-[var(--color-emerald-primary)] whitespace-nowrap">{chip.count.toLocaleString('en-IN')} roles</span>
+              <span aria-hidden="true" className="hh-row-arrow">↗</span>
+            </button>
+          ))}
+        </div>
+      </section></Reveal>
+
+      <Reveal><section className="container-hh hh-preview-section" aria-label="Tools">
+        <div className="flex flex-wrap items-end justify-between gap-[18px]">
+          <h2 className="hh-preview-h2">Apply se pehle,<br /><em>poori taiyaari.</em></h2>
+          <p className="text-[15.5px] leading-[1.72] text-[var(--color-ink-secondary)] max-w-[44ch]">Resume, tracker, salary aur scam check — sab ek jagah, free.</p>
+        </div>
+        <div className="mt-9 grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {[
+            { href: '/resume', title: 'ATS Resume Builder', sub: 'Real job ke hisaab se resume score aur keywords.' },
+            { href: '/tracker', title: 'Application Tracker', sub: 'Saved, applied, interview — sab ek board par.' },
+            { href: '/salary', title: tr('salary'), sub: 'Disclosed salary se asli median, andaza nahi.' },
+            { href: '/scam-checker', title: tr('scamChecker'), sub: 'Fee, OTP ya WhatsApp-only offer — pehle check karo.' },
+            { href: '/interview', title: tr('interview'), sub: 'Practice sawal aur AI madad, apply se pehle.' },
+            { href: '/alerts', title: tr('alerts'), sub: 'Apni search ke naye roles ki khabar sabse pehle.' },
+          ].map((tool, i) => (
+            <Link key={tool.href} href={tool.href} className="hh-row-card">
+              <span className="hh-row-num">{String(i + 1).padStart(2, '0')}</span>
+              <span><span className="block font-display text-[clamp(20px,2.2vw,26px)] font-semibold text-[var(--color-ink)]">{tool.title}</span>
+              <span className="block mt-1.5 text-[14.5px] leading-[1.65] text-[var(--color-ink-secondary)] max-w-[52ch]">{tool.sub}</span></span>
+              <span className="rounded-full bg-[var(--color-primary-soft)] px-[15px] py-2 text-[14px] font-bold text-[var(--color-emerald-primary)] whitespace-nowrap">Free</span>
+              <span aria-hidden="true" className="hh-row-arrow">↗</span>
+            </Link>
+          ))}
+        </div>
+      </section></Reveal>
+
+      <Reveal><section className="container-hh hh-preview-section pb-4">
+        <div className="rounded-[36px] bg-[#0a3a28] text-[#f2efe4] p-[clamp(42px,6vw,74px)] grid lg:grid-cols-[1.4fr_.6fr] gap-9 items-center shadow-[var(--shadow-md)]">
+          <div>
+            <h2 className="font-display text-[clamp(40px,5vw,64px)] font-semibold leading-[1.05]">Pehli naukri ka<br /><em className="italic text-[#8fd8b4]">sahi pehla kadam.</em></h2>
+            <p className="mt-5 text-[16px] leading-[1.75] text-[#cfe3d4] max-w-[52ch]">{openJobs.length.toLocaleString('en-IN')} real roles, har profession, fresher first. Kabhi offer letter ke paise mat do.</p>
+          </div>
+          <div className="flex flex-col gap-3.5">
+            <button type="button" onClick={() => resultsRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })}
+              className="inline-flex min-h-[56px] items-center justify-center rounded-full bg-[#8fd8b4] px-[26px] py-[17px] font-bold text-[#0b2a1c] hover:bg-[#a5e4c6] hover:-translate-y-[3px] transition cursor-pointer">{tr('searchJobs')}</button>
+            <Link href="/resume" className="inline-flex min-h-[56px] items-center justify-center rounded-full border-[1.5px] border-[#3f7a5c] px-[26px] py-[17px] font-bold text-[#f2efe4] hover:border-[#8fd8b4] hover:-translate-y-[3px] transition">{tr('resume')}</Link>
+          </div>
+        </div>
+      </section></Reveal>
+
       {/* Collections + industry news, compact strip below AI */}
       <Reveal><section className="container-hh pb-10 -mt-2" aria-label={tr('exploreMore')}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Link href="/collections" className="rounded-[14px] hh-glass-card hh-collection-card p-4 flex items-center justify-between gap-3">
+          <Link href="/collections" className="hh-glass-card hh-collection-card p-6 flex items-center justify-between gap-3">
             <span><span className="block font-display text-[15px] font-semibold text-[var(--color-ink)]">{tr('jobCollections')}</span>
             <span className="block text-[13px] text-[var(--color-ink-secondary)] mt-0.5">{tr('jobCollectionsSub')}</span></span>
             <span aria-hidden="true" className="text-[var(--color-primary)] font-semibold">→</span>
           </Link>
-          <Link href="/industry" className="rounded-[14px] hh-glass-card hh-collection-card p-4 flex items-center justify-between gap-3">
+          <Link href="/industry" className="hh-glass-card hh-collection-card p-6 flex items-center justify-between gap-3">
             <span><span className="block font-display text-[15px] font-semibold text-[var(--color-ink)]">{tr('industryNews')}</span>
             <span className="block text-[13px] text-[var(--color-ink-secondary)] mt-0.5">{tr('industryNewsSub')}</span></span>
             <span aria-hidden="true" className="text-[var(--color-primary)] font-semibold">→</span>

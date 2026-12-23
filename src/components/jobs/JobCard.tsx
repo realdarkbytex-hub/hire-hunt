@@ -103,7 +103,7 @@ export const JobCard = memo(function JobCard({
         'group rounded-[var(--radius-lg)] hh-glass-card cursor-pointer',
         !fulfilled && 'hh-job-card',
         fulfilled && 'bg-[var(--color-surface-muted)] opacity-85',
-        compact ? 'p-4' : 'p-4 sm:p-[18px]',
+        compact ? 'p-6' : 'p-6 sm:p-7',
         className
       )}
     >
@@ -122,7 +122,7 @@ export const JobCard = memo(function JobCard({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 title={displayTitle !== job.title ? `Listed as: ${job.title}` : undefined} className="font-display text-[16px] sm:text-[17px] font-semibold text-[var(--color-ink)] leading-snug group-hover:text-[var(--color-primary)] transition-colors">
+                <h3 title={displayTitle !== job.title ? `Listed as: ${job.title}` : undefined} className="font-display text-[20px] sm:text-[23px] font-semibold text-[var(--color-ink)] leading-snug group-hover:text-[var(--color-primary)] transition-colors">
                   <Link
                     href={`/jobs/${job.slug}`}
                     onClick={(e) => {
@@ -227,7 +227,7 @@ export const JobCard = memo(function JobCard({
               {fulfilled ? (
                 <Link
                   href={`/jobs/${job.slug}`}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-[8px] text-[13px] font-medium border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:border-[var(--color-emerald-mid)] transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-full text-[13px] font-medium border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:border-[var(--color-emerald-mid)] transition-colors"
                 >
                   {tr('viewSimilar')}
                 </Link>
@@ -237,7 +237,7 @@ export const JobCard = memo(function JobCard({
                   <ApplyButton job={job} />
                 </>
               ) : (
-                <span className="inline-flex items-center justify-center min-h-[44px] px-3.5 rounded-[10px] text-[12px] font-medium border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)]">
+                <span className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-full text-[12px] font-medium border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)]">
                   Apply link not available
                 </span>
               )}
@@ -254,7 +254,7 @@ export function JobCardSkeleton({ compact = false }: { compact?: boolean }) {
     <div
       className={cn(
         'rounded-[var(--radius-lg)] hh-glass-card',
-        compact ? 'p-4' : 'p-4 sm:p-[18px]'
+        compact ? 'p-6' : 'p-6 sm:p-7'
       )}
       aria-hidden="true"
     >

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, Inter, Fraunces } from 'next/font/google';
+import { Hanken_Grotesk, Newsreader } from 'next/font/google';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
@@ -19,18 +19,11 @@ import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+// Preview-exact type: Newsreader serif + Hanken Grotesk body.
+const newsreader = Newsreader({ subsets:['latin'], weight:['400','500','600'], style:['normal','italic'], variable:'--font-serif', display:'swap' });
+const hanken = Hanken_Grotesk({
   subsets: ['latin'],
-  weight: ['600', '700'],
-  variable: '--font-plus-jakarta',
-  display: 'swap',
-  preload: true,
-});
-
-const fraunces = Fraunces({ subsets:['latin'], weight:['400','500','600'], style:['normal','italic'], variable:'--font-serif', display:'swap' });
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-inter',
   display: 'swap',
   preload: true,
@@ -127,7 +120,7 @@ export default function RootLayout({
       lang="en-IN"
       data-theme="light"
       suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${inter.variable} ${fraunces.variable}`}
+      className={`${hanken.variable} ${newsreader.variable}`}
     >
       <body
         suppressHydrationWarning
