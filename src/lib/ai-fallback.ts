@@ -152,6 +152,16 @@ export function rankJobsFallback(
   };
 }
 
+/** Drop repeated sentences (AI sometimes repeats the same line in Hinglish + English). */
+export function dedupeSummary(summary: string): string {
+  const seen = new Set<string>(); const out: string[] = [];
+  for (const s of summary.split(/(?<=[.!?])\s+/)) {
+    const key = s.trim().toLowerCase().replace(/[^a-z0-9 ]/g, '');
+    if (!key || seen.has(key)) continue;
+    seen.add(key); out.push(s.trim());
+  }
+  return out.join(' ');
+}
 export function summarizeJobFallback(
   job: Job,
   profile: CandidateProfile = DEFAULT_CANDIDATE_PROFILE

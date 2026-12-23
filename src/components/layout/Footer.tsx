@@ -7,6 +7,7 @@ import { getLastIngestionAt } from '@/lib/jobs/real-ingestion';
 import { ChannelFollow } from '@/components/channels/ChannelFollow';
 import { Tr } from '@/components/providers/AppPrefs';
 import type { LabelKey } from '@/lib/prefs';
+import { FooterAuthLink } from './FooterAuthLink';
 
 const FOOTER_SECTIONS: { title: LabelKey; links: { label: LabelKey | string; href: string }[] }[] = [
   {
@@ -34,7 +35,6 @@ const FOOTER_SECTIONS: { title: LabelKey; links: { label: LabelKey | string; hre
     links: [
       { label: 'applicationTracker', href: '/tracker' },
       { label: 'profile', href: '/profile' },
-      { label: 'signIn', href: '/sign-in' },
       { label: 'privacy', href: '/privacy' },
       { label: 'terms', href: '/terms' },
     ],
@@ -93,6 +93,7 @@ export function FooterView({ realJobs, lastUpdated }: { realJobs: number; lastUp
                 <Tr k={section.title} />
               </h3>
               <ul className="space-y-2.5">
+                {section.title === 'footerWorkspace' && <li><FooterAuthLink /></li>}
                 {section.links.map((link) => (
                   <li key={link.href}>
                     <Link

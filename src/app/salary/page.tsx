@@ -11,10 +11,10 @@ export const metadata: Metadata = seoMetadata('Salary Insights India', 'Median s
 function StatTable({ title, stats }: { title: React.ReactNode; stats: SalaryStat[] }) {
   const max = Math.max(1, ...stats.map((s) => s.median ?? 0));
   return (
-    <section className="rounded-[16px] border border-[var(--color-border)] bg-white p-5 shadow-sm">
+    <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-sm">
       <h2 className="font-display font-bold text-lg mb-4">{title}</h2>
       <ul className="grid gap-4">
-        {stats.filter((s) => s.disclosed > 0).slice(0, 14).map((s) => (
+        {stats.filter((s) => s.disclosed >= 3 && s.median !== null).slice(0, 14).map((s) => (
           <li key={s.label}>
             <div className="flex flex-wrap items-baseline gap-x-3 text-sm">
               <span className="font-semibold">{s.label}</span>
@@ -30,7 +30,7 @@ function StatTable({ title, stats }: { title: React.ReactNode; stats: SalaryStat
           </li>
         ))}
       </ul>
-      {stats.every((s) => s.disclosed === 0) && <p className="text-sm text-[var(--color-ink-secondary)]"><Tr k="noDisclosedSalaries" /></p>}
+      {stats.every((s) => s.disclosed < 3) && <p className="text-sm text-[var(--color-ink-secondary)]"><Tr k="noDisclosedSalaries" /></p>}
     </section>
   );
 }

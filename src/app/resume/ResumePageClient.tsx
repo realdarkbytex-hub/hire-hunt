@@ -528,7 +528,7 @@ export function ResumePageClient({ catalogJobs }: { catalogJobs: CatalogJobOptio
                 {tpl === t && <Check size={15} aria-hidden="true" />}{t}</button>))}
           </div>
           <article id="resume-print" className="mx-auto min-h-[900px] w-full max-w-[794px] bg-white p-6 text-[#071D16] shadow-[0_18px_50px_-24px_rgba(14,59,46,0.45)] [overflow-wrap:anywhere] [word-break:break-word] sm:p-[42px] print:min-h-0 print:p-0 print:shadow-none">
-            <h2 className={`${nameCls} font-bold leading-tight`}>{r.name || 'Your Name'}</h2>
+            <h2 className={`hh-resume-name ${nameCls} font-bold leading-tight`}>{r.name || 'Your Name'}</h2>
             {r.headline && <p className="text-[15px] font-semibold text-[#174D38]">{r.headline}</p>}
             <p className="mt-1 text-[12px] text-[#4A6357]">{[r.email, r.phone, r.location, r.linkedin, r.github, r.portfolio].filter(Boolean).join('  |  ')}</p>
             {r.summary && <><h3 className={`mt-5 pb-1 text-[13px] font-bold uppercase tracking-widest ${headingCls}`}>Summary</h3><p className="mt-2 text-[13.5px] leading-relaxed">{r.summary}</p></>}

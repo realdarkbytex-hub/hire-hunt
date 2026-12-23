@@ -72,6 +72,7 @@ interface HomePageClientProps {
   initialQuery?: string;
   initialLocation?: string;
   initialJobType?: string;
+  initialProfession?: string;
   lastUpdated?: string | null;
 }
 
@@ -105,11 +106,13 @@ export function HomePageClient({
   initialQuery = '',
   initialLocation = '',
   initialJobType = 'all',
+  initialProfession = '',
   lastUpdated = null,
 }: HomePageClientProps) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
-  const { tr, trf } = usePrefs();
+  const { tr, trf, lang } = usePrefs();
+  const hi = lang === 'hi';
   const resultsRef = useRef<HTMLElement>(null);
 
   const normalizedInitialQ = initialQuery.trim();
@@ -143,6 +146,7 @@ export function HomePageClient({
     if (initialJobType === 'internship') {
       init.experienceLevel = ['internship'];
     }
+    if (initialProfession) init.category = [initialProfession];
     if (
       normalizedInitialQ.toLowerCase() === 'remote' ||
       normalizedInitialLoc.toLowerCase() === 'remote'
@@ -161,7 +165,6 @@ export function HomePageClient({
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
-  const [showAllProfessions, setShowAllProfessions] = useState(false);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
@@ -170,6 +173,20 @@ export function HomePageClient({
   useEffect(() => {
     setSavedJobIds(readSavedJobIds());
   }, []);
+
+  // Search state in the URL (shareable / back-button safe), debounced.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const params = new URLSearchParams();
+      if (filters.search) params.set('q', filters.search);
+      if (debouncedWhere.trim()) params.set('location', debouncedWhere.trim());
+      if (jobType !== 'all') params.set('type', jobType);
+      if (filters.category?.length) params.set('profession', filters.category.join(','));
+      const qs = params.toString();
+      router.replace(qs ? `/?${qs}` : '/', { scroll: false });
+    }, 400);
+    return () => clearTimeout(id);
+  }, [filters.search, filters.category, debouncedWhere, jobType, router]);
 
   const combinedJobs = useMemo(() => {
     if (liveJobs.length === 0) return initialJobs;
@@ -198,11 +215,10 @@ export function HomePageClient({
   const hasSampleJobs = useMemo(() => openJobs.some((j) => j.isSample), [openJobs]);
   const realJobsCount = useMemo(() => openJobs.filter((j) => !j.isSample).length, [openJobs]);
   // Counts always sum to openJobs.length; collapsed view folds the tail into Other.
+  // Exact counts incl. Other: never fold the tail into Other (count then
+  // disagreed with the expanded view and with the Other filter itself).
   const allProfessionChips = useMemo(() => professionCounts(openJobs, Infinity), [openJobs]);
-  const professionChips = useMemo(
-    () => (showAllProfessions ? allProfessionChips : professionCounts(openJobs, 10)),
-    [openJobs, allProfessionChips, showAllProfessions]
-  );
+  const professionChips = allProfessionChips;
 
 
   const filteredJobs = useMemo(() => {
@@ -307,9 +323,10 @@ export function HomePageClient({
 
   const handleFiltersChange = (next: JobFilters) => {
     setFilters(next);
-    const internshipChecked = next.experienceLevel?.includes('internship') ?? false;
-    if (internshipChecked && jobType !== 'internship') setJobType('internship');
-    if (!internshipChecked && jobType === 'internship') setJobType('all');
+    const exp = next.experienceLevel ?? [];
+    const onlyInternship = exp.length === 1 && exp[0] === 'internship';
+    if (onlyInternship && jobType !== 'internship') setJobType('internship');
+    if (!exp.includes('internship') && jobType === 'internship') setJobType('all');
   };
 
   const clearAllFilters = () => {
@@ -393,6 +410,19 @@ export function HomePageClient({
         onRemove: () => setFilters((f) => ({ ...f, postedWithin: undefined })),
       });
     }
+    for (const cat of filters.category || []) {
+      chips.push({
+        key: `cat-${cat}`, label: cat,
+        onRemove: () => setFilters((f) => ({ ...f, category: f.category?.filter((v) => v !== cat) })),
+      });
+    }
+    if (jobType !== 'all' && !(jobType === 'internship' && filters.experienceLevel?.includes('internship'))) {
+      chips.push({
+        key: `type-${jobType}`,
+        label: jobType === 'full-time' ? tr('fullTime') : jobType === 'internship' ? tr('internship') : tr('contract'),
+        onRemove: () => handleJobTypeChange('all'),
+      });
+    }
     if (savedOnly) {
       chips.push({ key: 'saved-only', label: tr('savedOnly'), onRemove: () => setSavedOnly(false) });
     }
@@ -403,7 +433,7 @@ export function HomePageClient({
       seenLabels.add(k);
       return true;
     });
-  }, [filters, whereInput, savedOnly, tr, trf]);
+  }, [filters, whereInput, savedOnly, jobType, tr, trf]);
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
@@ -415,7 +445,7 @@ export function HomePageClient({
             <div className="max-w-4xl lg:col-start-1 lg:row-start-1">
               <p className="hh-fade-up inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-1.5 text-[12px] font-semibold tracking-wide text-[var(--color-emerald-primary)] mb-5">
                 <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--color-emerald-mid)]" />
-                {openJobs.length.toLocaleString('en-IN')} {tr('rolesInCatalog').toLowerCase()} · refreshed daily{lastUpdated ? ` · ${new Date(lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''}
+                {openJobs.length.toLocaleString('en-IN')} {tr('rolesInCatalog').toLowerCase()} · {hi ? 'roz refresh' : 'refreshed daily'}{lastUpdated ? ` · ${new Date(lastUpdated).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''}
               </p>
               <h1 aria-label={tr('heroTitle')} className="font-display text-[clamp(52px,7.2vw,102px)] font-semibold tracking-[-0.022em] leading-[1.0] text-[var(--color-heading)]">
                 {(() => {
@@ -527,7 +557,7 @@ export function HomePageClient({
             {` · ${tr('estimatedNote')}`}
           </p>
           {professionChips.length > 0 && (
-            <div className="mt-2 lg:col-span-2 flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label={tr('professionFilter')}>
+            <div className="mt-2 lg:col-span-2 flex flex-wrap items-center gap-2 pb-1" aria-label={tr('professionFilter')}>
               <span className="text-[13px] font-medium text-[var(--color-ink-secondary)] mr-1">{tr('profession')}</span>
               {professionChips.map((chip, idx) => {
                 const active = filters.category?.includes(chip.label);
@@ -548,16 +578,6 @@ export function HomePageClient({
                   </button>
                 );
               })}
-              {allProfessionChips.length > 10 && (
-                <button
-                  type="button"
-                  onClick={() => setShowAllProfessions((v) => !v)}
-                  aria-expanded={showAllProfessions}
-                  className="hh-glass-chip inline-flex shrink-0 whitespace-nowrap items-center min-h-[44px] px-3 rounded-full text-[13px] font-medium cursor-pointer text-[var(--color-ink)] underline underline-offset-2"
-                >
-                  {showAllProfessions ? tr('showFewer') : trf('moreProfessions', { n: allProfessionChips.length - 10 })}
-                </button>
-              )}
             </div>
           )}
         </div>
@@ -717,7 +737,7 @@ export function HomePageClient({
       {/* Exact-preview sections: professions, tools, CTA — real counts/links */}
       <Reveal><section className="container-hh hh-preview-section" aria-label={tr('profession')}>
         <div className="flex flex-wrap items-end justify-between gap-[18px]">
-          <h2 className="hh-preview-h2">Har profession,<br /><em>ek hi jagah.</em></h2>
+          <h2 className="hh-preview-h2">{hi ? <>Har profession,<br /><em>ek hi jagah.</em></> : <>Every profession,<br /><em>one place.</em></>}</h2>
           <p className="text-[15.5px] leading-[1.72] text-[var(--color-ink-secondary)] max-w-[44ch]">{tr('heroSub')}</p>
         </div>
         <div className="mt-9 grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -735,17 +755,17 @@ export function HomePageClient({
 
       <Reveal><section className="container-hh hh-preview-section" aria-label="Tools">
         <div className="flex flex-wrap items-end justify-between gap-[18px]">
-          <h2 className="hh-preview-h2">Apply se pehle,<br /><em>poori taiyaari.</em></h2>
-          <p className="text-[15.5px] leading-[1.72] text-[var(--color-ink-secondary)] max-w-[44ch]">Resume, tracker, salary aur scam check — sab ek jagah, free.</p>
+          <h2 className="hh-preview-h2">{hi ? <>Apply se pehle,<br /><em>poori taiyaari.</em></> : <>Before you apply,<br /><em>be fully ready.</em></>}</h2>
+          <p className="text-[15.5px] leading-[1.72] text-[var(--color-ink-secondary)] max-w-[44ch]">{hi ? 'Resume, tracker, salary aur scam check — sab ek jagah, free.' : 'Resume, tracker, salary and scam check — all in one place, free.'}</p>
         </div>
         <div className="mt-9 grid grid-cols-1 lg:grid-cols-2 gap-5">
           {[
-            { href: '/resume', title: 'ATS Resume Builder', sub: 'Real job ke hisaab se resume score aur keywords.' },
-            { href: '/tracker', title: 'Application Tracker', sub: 'Saved, applied, interview — sab ek board par.' },
-            { href: '/salary', title: tr('salary'), sub: 'Disclosed salary se asli median, andaza nahi.' },
-            { href: '/scam-checker', title: tr('scamChecker'), sub: 'Fee, OTP ya WhatsApp-only offer — pehle check karo.' },
-            { href: '/interview', title: tr('interview'), sub: 'Practice sawal aur AI madad, apply se pehle.' },
-            { href: '/alerts', title: tr('alerts'), sub: 'Apni search ke naye roles ki khabar sabse pehle.' },
+            { href: '/resume', title: 'ATS Resume Builder', sub: hi ? 'Real job ke hisaab se resume score aur keywords.' : 'Resume score and keywords against a real job.' },
+            { href: '/tracker', title: 'Application Tracker', sub: hi ? 'Saved, applied, interview — sab ek board par.' : 'Saved, applied, interview — all on one board.' },
+            { href: '/salary', title: tr('salary'), sub: hi ? 'Disclosed salary se asli median, andaza nahi.' : 'Real medians from disclosed salaries, no guesswork.' },
+            { href: '/scam-checker', title: tr('scamChecker'), sub: hi ? 'Fee, OTP ya WhatsApp-only offer — pehle check karo.' : 'Fee, OTP or WhatsApp-only offer — check it first.' },
+            { href: '/interview', title: tr('interview'), sub: hi ? 'Practice sawal aur AI madad, apply se pehle.' : 'Practice questions and AI help before you apply.' },
+            { href: '/alerts', title: tr('alerts'), sub: hi ? 'Apni search ke naye roles ki khabar sabse pehle.' : 'Be first to hear about new roles for your search.' },
           ].map((tool, i) => (
             <Link key={tool.href} href={tool.href} className="hh-row-card">
               <span className="hh-row-num">{String(i + 1).padStart(2, '0')}</span>
@@ -761,8 +781,8 @@ export function HomePageClient({
       <Reveal><section className="container-hh hh-preview-section pb-4">
         <div className="rounded-[36px] bg-[#0a3a28] text-[#f2efe4] p-[clamp(42px,6vw,74px)] grid lg:grid-cols-[1.4fr_.6fr] gap-9 items-center shadow-[var(--shadow-md)]">
           <div>
-            <h2 className="font-display text-[clamp(40px,5vw,64px)] font-semibold leading-[1.05]">Pehli naukri ka<br /><em className="italic text-[#8fd8b4]">sahi pehla kadam.</em></h2>
-            <p className="mt-5 text-[16px] leading-[1.75] text-[#cfe3d4] max-w-[52ch]">{openJobs.length.toLocaleString('en-IN')} real roles, har profession, fresher first. Kabhi offer letter ke paise mat do.</p>
+            <h2 className="font-display text-[clamp(40px,5vw,64px)] font-semibold leading-[1.05]">{hi ? <>Pehli naukri ka<br /><em className="italic text-[#8fd8b4]">sahi pehla kadam.</em></> : <>Your first job,<br /><em className="italic text-[#8fd8b4]">the right first step.</em></>}</h2>
+            <p className="mt-5 text-[16px] leading-[1.75] text-[#cfe3d4] max-w-[52ch]">{openJobs.length.toLocaleString('en-IN')} {hi ? 'real roles, har profession, fresher first. Kabhi offer letter ke paise mat do.' : 'real roles, every profession, fresher first. Never pay for an offer letter.'}</p>
           </div>
           <div className="flex flex-col gap-3.5">
             <button type="button" onClick={() => resultsRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })}

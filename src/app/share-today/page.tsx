@@ -4,6 +4,7 @@ import { isJobFulfilled } from '@/lib/jobs/fulfilled';
 import { seoMetadata } from '@/lib/phase5';
 import { PageShell } from '@/components/phase5/JobMiniList';
 import { ChannelFollow } from '@/components/channels/ChannelFollow';
+import { Tr } from '@/components/providers/AppPrefs';
 import { ShareTodayClient } from './ShareTodayClient';
 
 export const dynamic = 'force-dynamic';
@@ -21,8 +22,8 @@ export default async function ShareTodayPage() {
   });
   return (
     <PageShell
-      title="Aaj ki jobs share karo"
-      sub="WhatsApp/Telegram channel ke liye ready-to-post text — catalog ki sabse fresh real jobs se, ek click mein copy."
+      title={<Tr k="shareToday" />}
+      sub="Ready-to-post WhatsApp/Telegram text from the freshest real jobs — copy in one click."
     >
       <ShareTodayClient jobs={jobs} dateLabel={dateLabel} />
       <div className="mt-6">

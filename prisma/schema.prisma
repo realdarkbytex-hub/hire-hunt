@@ -22,6 +22,7 @@ enum ExperienceLevel {
   internship
   fresher
   junior
+  senior
 }
 
 enum Specialization {

@@ -112,7 +112,7 @@ describe('salary stats exclusion (USD / hourly / one-sided)', () => {
     ];
     const [sales] = salaryStats(jobs, (j) => j.category ?? 'Other');
     expect(sales.disclosed).toBe(1);
-    expect(sales.median).toBe(400000);
+    expect(sales.median).toBeNull(); // min sample 3 disclosed
     expect(sales.min).toBe(300000);
   });
 

@@ -4,6 +4,7 @@ import type { Job } from '@/types/job';
 import {
   DEFAULT_CANDIDATE_PROFILE,
   computeKeywordFitScore,
+  dedupeSummary,
   findMatchingJobsFallback,
   jobMatchesCity,
   parseAssistantQuery,
@@ -278,7 +279,7 @@ export async function summarizeJobWithAi(
   const task = (async (): Promise<AiSummaryResult> => {
     try {
       const systemPrompt = [
-        'Explain in 2-3 short, plain-English sentences (no jargon) how well a job fits the student.',
+        'Explain in 2-3 short, plain-English sentences (no jargon, English only, never repeat a sentence) how well a job fits the student.',
         'Cover: (1) what the role needs, (2) which of the student skills match, (3) which skill is missing.',
         'STRICT RULES:',
         '- NEVER invent experience or skills the student does not have.',
@@ -300,7 +301,7 @@ export async function summarizeJobWithAi(
         missingSkills?: string[];
       };
 
-      const summary = typeof parsed.summary === 'string' ? parsed.summary.trim() : '';
+      const summary = typeof parsed.summary === 'string' ? dedupeSummary(parsed.summary.trim()) : '';
       if (!summary) {
         return summarizeJobFallback(job, profile);
       }
@@ -431,7 +432,7 @@ export async function askJobAssistantWithAi(
         'STRICT RULES:',
         '- ONLY select job IDs that exist verbatim in the provided jobs array.',
         '- NEVER invent any job title, company, salary, or URL.',
-        '- Rank the best matches for the query and candidate skills. Explain in simple Hinglish-friendly English (easy words, thoda Hindi mix ok) why each job fits.',
+        '- Rank the best matches for the query and candidate skills. Explain in simple plain English (easy words, English only) why each job fits.',
         '- If none genuinely match, return {"message":"No matching jobs found","picks":[]}.',
         '- Output ONLY valid JSON: {"message":"...","picks":[{"jobId":"...","why":"one short line"}]} with at most 6 picks.',
       ].join('\n');

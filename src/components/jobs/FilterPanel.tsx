@@ -17,7 +17,7 @@ import type { LabelKey } from '@/lib/prefs';
 
 /** Filter option values whose label is UI copy (specialization/location/skill names are data). */
 const OPTION_LABEL_KEYS: Record<string, LabelKey> = {
-  internship: 'internship', fresher: 'fresherYears', junior: 'juniorYears',
+  internship: 'internship', fresher: 'fresherYears', junior: 'juniorYears', senior: 'seniorYears',
   remote: 'remote', hybrid: 'hybrid', onsite: 'onsite',
   '24h': 'last24h', '3d': 'last3d', '7d': 'last7d', '30d': 'last30d',
 };
@@ -83,9 +83,14 @@ function CheckboxList({
 }) {
   const { tr } = usePrefs();
   const [query, setQuery] = useState('');
+  const [showAll, setShowAll] = useState(false);
   const filtered = searchable
     ? options.filter((o) => o.label.toLowerCase().includes(query.toLowerCase()))
     : options;
+  // Cap long lists (236 locations): selected first, 12 shown, search/show-more for the rest.
+  const CAP = 12;
+  const ordered = [...filtered].sort((a, b) => Number(selected.includes(b.value)) - Number(selected.includes(a.value)));
+  const visible = showAll || query ? ordered : ordered.slice(0, CAP);
 
   return (
     <div className="space-y-2">
@@ -105,7 +110,7 @@ function CheckboxList({
         </div>
       )}
       <div className={cn('space-y-1', searchable && 'max-h-44 overflow-y-auto custom-scrollbar pr-1')}>
-        {filtered.map((option) => {
+        {visible.map((option) => {
           const checked = selected.includes(option.value);
           return (
             <label
@@ -129,6 +134,11 @@ function CheckboxList({
             </label>
           );
         })}
+        {!showAll && !query && filtered.length > CAP && (
+          <button type="button" onClick={() => setShowAll(true)} className="min-h-[44px] px-2 text-[12px] font-semibold text-[var(--color-primary)] underline cursor-pointer">
+            +{filtered.length - CAP} more — search above
+          </button>
+        )}
         {filtered.length === 0 && (
           <p className="text-[12px] text-[var(--color-ink-secondary)] px-2 py-2">{tr('noMatches')}</p>
         )}
@@ -186,7 +196,7 @@ export function FilterPanel({
 
   const isFresherFriendly = useMemo(() => {
     const exp = filters.experienceLevel || [];
-    return exp.includes('fresher') || exp.includes('internship');
+    return exp.includes('fresher') && exp.includes('internship');
   }, [filters.experienceLevel]);
 
   const toggleFresherFriendly = useCallback(() => {
@@ -199,10 +209,8 @@ export function FilterPanel({
         experienceLevel: rest.length > 0 ? rest : undefined,
       });
     } else {
-      onFiltersChange({
-        ...filters,
-        experienceLevel: ['fresher', 'internship'],
-      });
+      const rest = (filters.experienceLevel || []).filter((v) => v !== 'fresher' && v !== 'internship');
+      onFiltersChange({ ...filters, experienceLevel: [...rest, 'fresher', 'internship'] });
     }
   }, [filters, isFresherFriendly, onFiltersChange]);
 
@@ -222,13 +230,15 @@ export function FilterPanel({
     onFiltersChange(filters.search ? { search: filters.search } : {});
   };
 
-  const locationOptions = useMemo(
-    () =>
-      availableLocations
-        .filter(Boolean)
-        .map((loc) => ({ value: loc, label: loc })),
-    [availableLocations]
-  );
+  const locationOptions = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const loc of availableLocations.filter(Boolean)) {
+      const city = loc.split(',')[0].trim();
+      const key = city.toLowerCase();
+      if (city && !seen.has(key)) seen.set(key, city);
+    }
+    return [...seen.values()].sort().map((loc) => ({ value: loc, label: loc }));
+  }, [availableLocations]);
 
   const techOptions = useMemo(
     () => availableTechStack.map((t) => ({ value: t, label: t })),

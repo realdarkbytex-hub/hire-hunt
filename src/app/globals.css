@@ -274,3 +274,18 @@ html[data-theme=dark]:not(:has(.hh-design-variant)) #resume-print [class~="text-
 .hh-row-arrow{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;background:var(--color-surface-muted);color:#7c7a63;transition:all 180ms var(--ease-out)}
 .hh-row-card:hover .hh-row-arrow{background:var(--color-emerald-mid);color:#fff;transform:translate(3px,-3px)}
 @media(max-width:720px){.hh-preview-section{margin-top:76px}.hh-row-card{grid-template-columns:32px 1fr auto;padding:22px}.hh-row-arrow{display:none}}
+
+/* QA 23 Dec: dark pills/nav/drawer + resume name + skeleton contrast */
+html[data-theme=dark]:not(:has(.hh-design-variant)) .hh-salary-pill{color:var(--color-emerald-mint)}
+html[data-theme=dark]:not(:has(.hh-design-variant)) .hh-preview-h2 em,
+html[data-theme=dark]:not(:has(.hh-design-variant)) .hh-row-num{color:var(--color-emerald-mint)}
+html[data-theme=dark]:not(:has(.hh-design-variant)) .hh-liquid-indicator{background:var(--color-emerald-mint)}
+html[data-theme=dark]:not(:has(.hh-design-variant)) .hh-liquid-nav a[aria-current=page]{color:#071D16!important}
+html[data-theme=dark]:not(:has(.hh-design-variant)) .hh-drawer .bg-white{background-color:var(--color-surface-muted)!important}
+html[data-theme=dark]:not(:has(.hh-design-variant)) .skeleton{background:#39412F}
+#resume-print .hh-resume-name{color:#071D16!important}
+#resume-print h2,#resume-print h3{color:#0E3B2E}
+html[data-theme=dark]:not(:has(.hh-design-variant)) #resume-print h2,
+html[data-theme=dark]:not(:has(.hh-design-variant)) #resume-print h3{color:#0E3B2E!important}
+html[data-theme=dark]:not(:has(.hh-design-variant)) #resume-print [class~="text-[#174D38]"]{color:#174D38!important}
+html[data-theme=dark]:not(:has(.hh-design-variant)) #resume-print [class~="text-[#4A6357]"]{color:#4A6357!important}

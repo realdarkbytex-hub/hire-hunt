@@ -15,7 +15,7 @@ const job = (o: Partial<Job>): Job => ({
 describe('trending all-profession', () => {
   it('home trending derives from profession counts, not specialization', () => {
     const src = readFileSync('src/app/HomePageClient.tsx', 'utf8');
-    expect(src).toContain('professionCounts(combinedJobs');
+    expect(src).toContain('professionCounts(openJobs, Infinity)');
     expect(src).not.toContain('SPECIALIZATION_OPTIONS');
     const jobs = [job({}), job({ id: '2', category: 'Healthcare' }), job({ id: '3', category: 'Healthcare' })];
     expect(professionCounts(jobs, Infinity)[0]).toEqual({ label: 'Healthcare', count: 2 });

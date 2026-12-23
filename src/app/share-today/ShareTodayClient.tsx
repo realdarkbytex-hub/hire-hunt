@@ -5,8 +5,10 @@ import { Check, Copy, MessageCircle, Send } from 'lucide-react';
 import type { Job } from '@/types/job';
 import { buildDailyShareText, pickDailyJobs, telegramShareUrl } from '@/lib/channels';
 import { whatsappShareUrl } from '@/lib/prefs';
+import { usePrefs } from '@/components/providers/AppPrefs';
 
 export function ShareTodayClient({ jobs, dateLabel }: { jobs: Job[]; dateLabel: string }) {
+  const { lang } = usePrefs(); const hi = lang === 'hi';
   const [count, setCount] = useState(5);
   const [copied, setCopied] = useState(false);
   const text = useMemo(
@@ -34,7 +36,7 @@ export function ShareTodayClient({ jobs, dateLabel }: { jobs: Job[]; dateLabel: 
   return (
     <section className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-sm" aria-label="Today's share text">
       <div className="flex flex-wrap items-center gap-3">
-        <label htmlFor="share-count" className="text-sm font-semibold text-[var(--color-ink)]">Kitni jobs?</label>
+        <label htmlFor="share-count" className="text-sm font-semibold text-[var(--color-ink)]">{hi ? 'Kitni jobs?' : 'How many jobs?'}</label>
         <select
           id="share-count" value={count} onChange={(e) => setCount(Number(e.target.value))}
           className="min-h-[44px] rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-sm text-[var(--color-ink)]"
@@ -42,7 +44,7 @@ export function ShareTodayClient({ jobs, dateLabel }: { jobs: Job[]; dateLabel: 
           {[3, 5, 8].map((n) => <option key={n} value={n}>{n} jobs</option>)}
         </select>
         <span className="text-sm text-[var(--color-ink-secondary)]">
-          {jobs.length} real open roles mein se sabse fresh chuni gayi hain (sample jobs kabhi share nahi hoti).
+          {hi ? `${jobs.length} real open roles mein se sabse fresh chuni gayi hain (sample jobs kabhi share nahi hoti).` : `Freshest picks from ${jobs.length} real open roles (sample jobs are never shared).`}
         </span>
       </div>
       <label htmlFor="daily-share-text" className="sr-only">Daily jobs share text</label>
@@ -56,18 +58,17 @@ export function ShareTodayClient({ jobs, dateLabel }: { jobs: Job[]; dateLabel: 
           className="inline-flex items-center gap-2 min-h-[44px] rounded-full px-5 py-2.5 text-sm font-semibold bg-[var(--color-primary-action)] text-[var(--color-on-primary-action)] hover:bg-[var(--color-primary-action-hover)] transition-colors"
         >
           {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-          {copied ? 'Copy ho gaya!' : 'Text copy karo'}
+          {copied ? (hi ? 'Copy ho gaya!' : 'Copied!') : (hi ? 'Text copy karo' : 'Copy text')}
         </button>
         <a href={whatsappShareUrl(text)} target="_blank" rel="noopener noreferrer" className={btn}>
-          <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp par bhejo
+          <MessageCircle className="h-4 w-4" aria-hidden="true" />{hi ? ' WhatsApp par bhejo' : ' Send on WhatsApp'}
         </a>
         <a href={telegramShareUrl(text)} target="_blank" rel="noopener noreferrer" className={btn}>
-          <Send className="h-4 w-4" aria-hidden="true" /> Telegram par bhejo
+          <Send className="h-4 w-4" aria-hidden="true" />{hi ? ' Telegram par bhejo' : ' Send on Telegram'}
         </a>
       </div>
       <p className="mt-3 text-[13px] text-[var(--color-ink-secondary)]">
-        Channel par post karne ke liye text copy karke apne WhatsApp/Telegram channel mein paste karo —
-        share buttons kisi chat/group mein bhejne ke liye hain. Salary sirf tab dikhti hai jab company ne disclose ki ho.
+        {hi ? 'Channel par post karne ke liye text copy karke apne WhatsApp/Telegram channel mein paste karo — share buttons kisi chat/group mein bhejne ke liye hain. Salary sirf tab dikhti hai jab company ne disclose ki ho.' : 'To post on a channel, copy the text and paste it into your WhatsApp/Telegram channel — the share buttons send to a chat or group. Salary shows only when the company disclosed it.'}
       </p>
     </section>
   );

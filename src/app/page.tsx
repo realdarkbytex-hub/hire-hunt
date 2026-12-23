@@ -19,9 +19,9 @@ export const metadata: Metadata = seoMetadata(
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; location?: string; type?: string }>;
+  searchParams: Promise<{ q?: string; location?: string; type?: string; profession?: string }>;
 }) {
-  const [{ q, location, type }, allJobs, lastUpdated] = await Promise.all([
+  const [{ q, location, type, profession }, allJobs, lastUpdated] = await Promise.all([
     searchParams,
     getJobsFromDbOrMock(),
     getLastIngestionAt(),
@@ -43,6 +43,7 @@ export default async function HomePage({
       initialQuery={typeof q === 'string' ? q : ''}
       initialLocation={typeof location === 'string' ? location : ''}
       initialJobType={typeof type === 'string' ? type : 'all'}
+      initialProfession={typeof profession === 'string' ? profession.split(',')[0] : ''}
       lastUpdated={lastUpdated}
     />
     </>

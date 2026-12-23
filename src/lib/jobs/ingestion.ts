@@ -451,7 +451,7 @@ export function computeCatalogMetrics(jobs: Job[]): CatalogMetrics {
   };
 
   const byExperienceLevel: Record<ExperienceLevel, number> = {
-    internship: 0, fresher: 0, junior: 0,
+    internship: 0, fresher: 0, junior: 0, senior: 0,
   };
 
   const byWorkMode: Record<WorkMode, number> = {
