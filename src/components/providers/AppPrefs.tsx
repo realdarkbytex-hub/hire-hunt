@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { LANG_KEY, THEME_KEY, resolveLang, resolveTheme, t, tf, type LabelKey, type Lang, type Theme } from '@/lib/prefs';
 
 interface Prefs { theme: Theme; lang: Lang; toggleTheme: () => void; toggleLang: () => void; tr: (k: LabelKey) => string; trf: (k: LabelKey, vars?: Record<string, string | number>) => string; }
-const Ctx = createContext<Prefs>({ theme: 'dark', lang: 'en', toggleTheme: () => {}, toggleLang: () => {}, tr: (k) => t('en', k), trf: (k, v) => tf('en', k, v) });
+const Ctx = createContext<Prefs>({ theme: 'light', lang: 'en', toggleTheme: () => {}, toggleLang: () => {}, tr: (k) => t('en', k), trf: (k, v) => tf('en', k, v) });
 /** Localized label for server components (footer, static pages): renders en until prefs load, then the stored language. */
 export function Tr({ k, vars }: { k: LabelKey; vars?: Record<string, string | number> }) {
   const { trf } = usePrefs();
@@ -11,14 +11,14 @@ export function Tr({ k, vars }: { k: LabelKey; vars?: Record<string, string | nu
 }
 export const usePrefs = () => useContext(Ctx);
 
-/** Inline pre-paint script: stored theme (dark default) + lang before first paint, no flash. */
-export const PREFS_INIT_SCRIPT = `(function(){try{document.documentElement.dataset.theme=localStorage.getItem('${THEME_KEY}')==='light'?'light':'dark';document.documentElement.lang=localStorage.getItem('${LANG_KEY}')==='hi'?'hi':'en-IN';}catch(e){}})();`;
+/** Inline pre-paint script: stored theme (light default) + lang before first paint, no flash. */
+export const PREFS_INIT_SCRIPT = `(function(){try{document.documentElement.dataset.theme=localStorage.getItem('${THEME_KEY}')==='dark'?'dark':'light';document.documentElement.lang=localStorage.getItem('${LANG_KEY}')==='hi'?'hi':'en-IN';}catch(e){}})();`;
 
 export function AppPrefsProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('dark');
+  const [theme, setTheme] = useState<Theme>('light');
   const [lang, setLang] = useState<Lang>('en');
-  // Until storage is read, state holds the dark default. Applying it would
-  // overwrite a stored light theme from the pre-paint script for a frame.
+  // Until storage is read, state holds the light default. Applying it would
+  // overwrite a stored dark theme from the pre-paint script for a frame.
   const [ready, setReady] = useState(false);
 
   useEffect(() => {

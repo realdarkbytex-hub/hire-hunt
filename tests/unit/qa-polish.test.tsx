@@ -63,20 +63,20 @@ describe('AppPrefs theme init (no flash)', () => {
     localStorage.setItem('hirehunt_theme', 'dark');
     document.documentElement.dataset.theme = 'dark'; // pre-paint script result
     render(<AppPrefsProvider><ThemeProbe /></AppPrefsProvider>);
-    expect(document.documentElement.dataset.theme).toBe('dark');
-    expect(screen.getByRole('button')).toHaveTextContent('dark');
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(screen.getByRole('button')).toHaveTextContent('light');
     act(() => { screen.getByRole('button').click(); });
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(localStorage.getItem('hirehunt_theme')).toBe('light');
   });
 
-  it('no stored choice defaults to Design 1 dark', () => {
+  it('no stored choice defaults to light sandy', () => {
     render(<AppPrefsProvider><ThemeProbe /></AppPrefsProvider>);
-    expect(document.documentElement.dataset.theme).toBe('dark');
-    expect(screen.getByRole('button')).toHaveTextContent('dark');
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(screen.getByRole('button')).toHaveTextContent('light');
   });
 
-  it('stored light survives mount (preference respected over dark default)', () => {
+  it('stored light survives mount (preference respected over light default)', () => {
     localStorage.setItem('hirehunt_theme', 'light');
     document.documentElement.dataset.theme = 'light'; // pre-paint script result
     render(<AppPrefsProvider><ThemeProbe /></AppPrefsProvider>);

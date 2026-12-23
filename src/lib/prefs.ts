@@ -7,7 +7,7 @@ export const LANG_KEY = 'hirehunt_lang';
 
 /** Stored choice wins; new visitors get Design 1 dark (Midnight Emerald). */
 export function resolveTheme(stored: string | null): Theme {
-  return stored === 'light' ? 'light' : 'dark';
+  return stored === 'dark' ? 'dark' : 'light';
 }
 export function resolveLang(stored: string | null): Lang {
   return stored === 'hi' ? 'hi' : 'en';

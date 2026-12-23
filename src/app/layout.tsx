@@ -111,7 +111,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export const viewport: Viewport = {
-  themeColor: '#071D16',
+  themeColor: '#FAF6EC',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -125,7 +125,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${inter.variable} ${fraunces.variable}`}
     >
@@ -164,6 +164,7 @@ export default function RootLayout({
                 </filter>
               </defs>
             </svg>
+            <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[var(--color-primary-action)] focus:px-4 focus:py-2 focus:text-[var(--color-on-primary-action)]">Skip to jobs</a>
             <Header />
             <main id="main-content" className="flex-1 w-full">
               {children}
