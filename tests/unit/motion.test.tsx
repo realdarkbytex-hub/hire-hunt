@@ -27,8 +27,8 @@ describe('Design 1 motion helpers', () => {
     expect(easeOutQuart(2)).toBe(1);
   });
 
-  it('pre-paint script defaults dark, respects stored light', () => {
-    expect(PREFS_INIT_SCRIPT).toContain("'light'?'light':'dark'");
+  it('pre-paint script defaults light, respects stored dark', () => {
+    expect(PREFS_INIT_SCRIPT).toContain("'dark'?'dark':'light'");
     expect(PREFS_INIT_SCRIPT).not.toContain('prefers-color-scheme');
   });
 });
