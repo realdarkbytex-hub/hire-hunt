@@ -101,7 +101,7 @@
 }
 
 @layer components {
-.container-hh { margin-inline:auto; width:100%; max-width:1340px; padding-inline:clamp(18px,4.5vw,60px); }
+.container-hh { margin-inline:auto; width:100%; max-width:1536px; padding-inline:clamp(16px,2.5vw,32px); }
 
 .font-display,.font-serif{font-family:var(--font-display)} .font-body{font-family:var(--font-body)}
 .font-mono{font-family:var(--font-body);font-variant-numeric:tabular-nums}
