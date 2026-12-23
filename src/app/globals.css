@@ -1056,3 +1056,29 @@ html[data-theme="dark"]:not(:has(.hh-design-variant)) .hh-liquid-nav a[aria-curr
 .hh-salary-pill{font-weight:800;color:var(--color-emerald-primary)}
 main h1{font-size:clamp(34px,5vw,56px);line-height:1.02}
 main h2{margin-top:.2em}
+
+/* PYARA REBUILD 3 — Verdana reference: sandy cream, deep emerald serif italic,
+   spacious, soft rounded cards, pill search. Agency skills as before. */
+:root{--radius-sm:10px;--radius-md:14px;--radius-lg:18px;--radius-xl:24px}
+html[data-theme="light"]:not(:has(.hh-design-variant)){--color-bg:#FAF6EC;--color-background:#FAF6EC;--color-surface:#FFFDF6;--color-card:#FFFDF6;--color-border:#E7DCC6;--color-heading:#0E3B2E;--color-ink:#22352B}
+body{letter-spacing:0}
+h1,h2{font-family:var(--font-serif),Georgia,serif!important;font-weight:500!important;letter-spacing:-0.02em!important;color:var(--color-heading)}
+h1 em,h2 em{font-style:italic;color:var(--color-emerald-primary)}
+.hh-glass-header{border-bottom:1px solid var(--color-border);background:color-mix(in srgb,var(--color-bg) 92%,transparent)}
+.hh-hero-bg{border-bottom:0;background:radial-gradient(60% 90% at 85% 0%,#F0E7D2 0%,transparent 60%),var(--color-bg)}
+.hh-glass-search{border:1px solid var(--color-border);border-radius:999px;padding:8px;background:#FFFDF6;box-shadow:0 18px 40px -24px rgba(14,59,46,.35)}
+html[data-theme="dark"] .hh-glass-search{background:var(--color-surface)}
+.hh-glass-search:focus-within{border-color:var(--color-emerald-mid);outline:3px solid color-mix(in srgb,var(--color-emerald-mid) 25%,transparent)}
+.hh-glass-card,.card,.glass-card,.glass-surface,.card-elevated,.hh-job-card{border:1px solid var(--color-border);border-top:1px solid var(--color-border);border-radius:20px;box-shadow:0 14px 34px -28px rgba(14,59,46,.45)}
+@media(hover:hover) and (pointer:fine){.hh-job-card:hover,.card:hover{border-color:var(--color-emerald-mid);transform:translateY(-4px);box-shadow:0 24px 44px -28px rgba(14,59,46,.5)}}
+.hh-glass-stat{border-left:1px solid var(--color-border-strong)}
+.hh-glass-stat p:first-child{font-family:var(--font-serif),Georgia,serif;font-weight:500;color:var(--color-emerald-primary)}
+.hh-glass-chip,.filter-pill{border-radius:999px;background:transparent}
+.btn,.hh-apply-cta{border-radius:999px!important;background:var(--color-emerald-deep);color:#FAF6EC}
+.input,select,textarea{border-radius:14px!important}
+.hh-liquid-nav{border:1px solid var(--color-border);box-shadow:0 16px 36px -24px rgba(14,59,46,.4)}
+.hh-footer-premium{border-top:1px solid var(--color-border)}
+.hh-empty-state{border-radius:20px;border-top:1px solid var(--color-border)}
+.hh-company-tile,.hh-collection-icon{border-radius:14px!important}
+.hh-job-card h3{font-family:var(--font-serif),Georgia,serif;font-weight:600;font-size:20px}
+main{padding-bottom:2rem}
