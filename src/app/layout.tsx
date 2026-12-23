@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, Inter } from 'next/font/google';
+import { Plus_Jakarta_Sans, Inter, Fraunces } from 'next/font/google';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
@@ -27,6 +27,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   preload: true,
 });
 
+const fraunces = Fraunces({ subsets:['latin'], weight:['400','500','600'], style:['normal','italic'], variable:'--font-serif', display:'swap' });
 const inter = Inter({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
@@ -126,7 +127,7 @@ export default function RootLayout({
       lang="en-IN"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${inter.variable}`}
+      className={`${plusJakartaSans.variable} ${inter.variable} ${fraunces.variable}`}
     >
       <body
         suppressHydrationWarning
