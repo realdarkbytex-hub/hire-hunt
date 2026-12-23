@@ -120,8 +120,8 @@
 
 .hh-hero-bg { background: radial-gradient(60% 90% at 85% 0%, var(--color-surface-muted) 0%, transparent 60%), var(--color-bg); }
 .hh-glass-header { background: color-mix(in srgb, var(--color-bg) 94%, transparent); border-bottom: 1px solid var(--color-border); }
-.hh-glass-search { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 999px; padding: 8px; box-shadow: var(--shadow-md); transition: border-color 140ms var(--ease-out); }
-.hh-glass-search:focus-within { border-color: var(--color-emerald-mid); outline: 3px solid color-mix(in srgb,var(--color-emerald-mid) 25%,transparent); outline-offset: 2px; }
+.hh-glass-search { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 999px; padding: 8px; box-shadow: var(--shadow-md); transition: transform 220ms var(--ease-out), border-color 140ms var(--ease-out); will-change: transform; }
+.hh-glass-search:focus-within { border-color: var(--color-emerald-mid); outline: 3px solid color-mix(in srgb,var(--color-emerald-mid) 35%,transparent); outline-offset: 2px; transform: scale(1.012); }
 .hh-glass-chip { display:inline-flex; align-items:center; min-height:44px; background:transparent; border:1px solid var(--color-border-strong); border-radius:999px; color:var(--color-ink); transition:background-color 140ms var(--ease-out),border-color 140ms var(--ease-out); }
 .hh-glass-chip:hover { background: var(--color-surface-muted); }
 .hh-glass-chip-active { background: var(--color-primary-action); border-color: var(--color-primary-action); color: var(--color-on-primary-action)!important; }
@@ -190,7 +190,10 @@ select,textarea{border-radius:14px}
 .hh-page-enter{animation:hh-page-enter 340ms var(--ease-out) backwards}
 .hh-slide-in{animation:hh-slide-in 300ms var(--ease-out) backwards}
 .hh-toast-in{--hh-in-x:calc(-50% + 24px);--hh-in-x-final:-50%;animation:hh-slide-in 300ms var(--ease-out) backwards}
-.hh-hero-word{display:inline-block} .hh-chip-pop{}
+@keyframes hh-fade-up{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+.hh-hero-word{display:inline-block;animation:hh-fade-up 560ms var(--ease-out) backwards}
+.hh-chip-pop{animation:hh-fade-up 420ms var(--ease-out) backwards}
+.hh-fade-up{animation:hh-fade-up 520ms var(--ease-out) backwards}
 .skeleton{background:var(--color-surface-muted);border-radius:10px;animation:hh-skeleton-pulse 1.4s ease-in-out infinite}
 @keyframes hh-skeleton-pulse{0%,100%{opacity:.55}50%{opacity:1}}
 .clamp-1{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
