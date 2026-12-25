@@ -48,4 +48,6 @@ Environment variables are read from the host (Vercel Production/Preview). Never 
 
 ## License
 
-Private project by Naitik Kashyap. All rights reserved.
+HireHunt is free and open-source software licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See the [LICENSE](LICENSE) file for details.
+
+Copyright (C) 2026 Naitik Kashyap. The HireHunt name, logo and the gethirehunt.dev service are not covered by this license.
