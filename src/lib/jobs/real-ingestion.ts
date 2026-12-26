@@ -964,13 +964,24 @@ export async function runIngestion(source: IngestionSourceId, fetchFn: FetchFn =
   }
 }
 
+const LAST_INGESTION_CACHE_TTL_MS = 15 * 60_000;
+let lastIngestionCache: { value: string | null; expiresAt: number } | null = null;
+
 export async function getLastIngestionAt(): Promise<string | null> {
+  if (lastIngestionCache && Date.now() < lastIngestionCache.expiresAt) {
+    return lastIngestionCache.value;
+  }
   try {
     const run = await prisma.ingestionRun.findFirst({
       where: { status: 'success' }, orderBy: { finishedAt: 'desc' }, select: { finishedAt: true },
     });
-    return run?.finishedAt?.toISOString() ?? null;
-  } catch { return null; }
+    const value = run?.finishedAt?.toISOString() ?? null;
+    lastIngestionCache = { value, expiresAt: Date.now() + LAST_INGESTION_CACHE_TTL_MS };
+    return value;
+  } catch {
+    lastIngestionCache = { value: null, expiresAt: Date.now() + 60_000 };
+    return null;
+  }
 }
 
 export interface DbNewsArticle {
