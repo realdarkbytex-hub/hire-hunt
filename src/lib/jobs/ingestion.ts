@@ -4,6 +4,7 @@
  */
 
 import { Job, JobFilters, CatalogMetrics, Specialization, ExperienceLevel, WorkMode, GhostRiskLevel, FreshnessTag } from '@/types/job';
+import { rankJobsFresherFirst } from '@/lib/jobs/classification';
 import { MOCK_JOBS } from './mock-data';
 
 // ============================================================================
@@ -451,7 +452,7 @@ export function computeCatalogMetrics(jobs: Job[]): CatalogMetrics {
   };
 
   const byExperienceLevel: Record<ExperienceLevel, number> = {
-    internship: 0, fresher: 0, junior: 0, senior: 0,
+    internship: 0, fresher: 0, junior: 0,
   };
 
   const byWorkMode: Record<WorkMode, number> = {
@@ -497,7 +498,7 @@ export function filterJobs(jobs: Job[], filters: JobFilters): Job[] {
       const matchesCompany = job.company.toLowerCase().includes(searchLower);
       const matchesSkills = job.techStack.some(s => s.toLowerCase().includes(searchLower));
       const matchesLocation = job.location.toLowerCase().includes(searchLower);
-      const matchesCategory = (job.category || '').toLowerCase().includes(searchLower);
+      const matchesCategory = (job.categories ?? [job.category ?? '']).some(c => c.toLowerCase().includes(searchLower));
       if (!matchesTitle && !matchesCompany && !matchesSkills && !matchesLocation && !matchesCategory) return false;
     }
 
@@ -507,7 +508,7 @@ export function filterJobs(jobs: Job[], filters: JobFilters): Job[] {
     if (filters.location?.length && !filters.location.some(l => job.location.includes(l))) return false;
     if (filters.techStack?.length && !filters.techStack.some(t => job.techStack.includes(t))) return false;
     if (filters.companyType?.length && !filters.companyType.includes(job.companyType)) return false;
-    if (filters.category?.length && !(job.category && filters.category.includes(job.category))) return false;
+    if (filters.category?.length && !filters.category.some(c => (job.categories ?? [job.category]).includes(c))) return false;
 
     if (filters.postedWithin) {
       const hoursMap: Record<FreshnessTag, number> = { '24h': 24, '3d': 72, '7d': 168, '30d': 720, 'older': Infinity };
@@ -522,7 +523,8 @@ export function filterJobs(jobs: Job[], filters: JobFilters): Job[] {
   });
 }
 
-export function sortJobs(jobs: Job[], sortBy: 'freshness' | 'relevance' | 'company' | 'title' = 'freshness'): Job[] {
+export function sortJobs(jobs: Job[], sortBy: 'recommended' | 'freshness' | 'relevance' | 'company' | 'title' = 'recommended'): Job[] {
+  if (sortBy === 'recommended') return rankJobsFresherFirst(jobs);
   const sorted = [...jobs];
 
   switch (sortBy) {

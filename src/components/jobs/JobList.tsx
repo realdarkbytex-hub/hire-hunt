@@ -123,8 +123,8 @@ export function JobListHeader({
   onViewModeChange,
 }: {
   count: number;
-  sortBy: 'freshness' | 'relevance' | 'company' | 'title';
-  onSortChange: (sort: 'freshness' | 'relevance' | 'company' | 'title') => void;
+  sortBy: 'recommended' | 'freshness' | 'relevance' | 'company' | 'title';
+  onSortChange: (sort: 'recommended' | 'freshness' | 'relevance' | 'company' | 'title') => void;
   viewMode: 'list' | 'grid';
   onViewModeChange: (mode: 'list' | 'grid') => void;
 }) {
@@ -145,9 +145,10 @@ export function JobListHeader({
         <select
           id="sort-select"
           value={sortBy}
-          onChange={(e) => onSortChange(e.target.value as 'freshness' | 'relevance' | 'company' | 'title')}
+          onChange={(e) => onSortChange(e.target.value as 'recommended' | 'freshness' | 'relevance' | 'company' | 'title')}
           className="min-h-[44px] rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface-glass)] px-3 py-1.5 text-[13px] font-medium text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-emerald-mid)]/30 focus:border-[var(--color-emerald-mid)] cursor-pointer"
         >
+          <option value="recommended">Recommended for freshers</option>
           <option value="freshness">{tr('newestFirst')}</option>
           <option value="relevance">{tr('bestMatch')}</option>
           <option value="company">{tr('companyAZ')}</option>
