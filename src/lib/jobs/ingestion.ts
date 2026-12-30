@@ -452,7 +452,7 @@ export function computeCatalogMetrics(jobs: Job[]): CatalogMetrics {
   };
 
   const byExperienceLevel: Record<ExperienceLevel, number> = {
-    internship: 0, fresher: 0, junior: 0,
+    internship: 0, fresher: 0, junior: 0, senior: 0,
   };
 
   const byWorkMode: Record<WorkMode, number> = {
@@ -498,7 +498,7 @@ export function filterJobs(jobs: Job[], filters: JobFilters): Job[] {
       const matchesCompany = job.company.toLowerCase().includes(searchLower);
       const matchesSkills = job.techStack.some(s => s.toLowerCase().includes(searchLower));
       const matchesLocation = job.location.toLowerCase().includes(searchLower);
-      const matchesCategory = (job.categories ?? [job.category ?? '']).some(c => c.toLowerCase().includes(searchLower));
+      const matchesCategory = (job.category || '').toLowerCase().includes(searchLower);
       if (!matchesTitle && !matchesCompany && !matchesSkills && !matchesLocation && !matchesCategory) return false;
     }
 

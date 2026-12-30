@@ -4,7 +4,7 @@
  */
 
 export type WorkMode = 'remote' | 'hybrid' | 'onsite';
-export type ExperienceLevel = 'internship' | 'fresher' | 'junior';
+export type ExperienceLevel = 'internship' | 'fresher' | 'junior' | 'senior';
 export type Specialization =
   | 'frontend'
   | 'backend'
@@ -51,7 +51,6 @@ export interface Job {
   source?: string;
   sourceUrl?: string;
   category?: string;
-  /** All categories incl. primary (multi-category, e.g. Software + AI & Automation). */
   categories?: string[];
   isSnippet?: boolean;
   isSample?: boolean;
@@ -159,6 +158,7 @@ export const EXPERIENCE_OPTIONS: Array<{ value: ExperienceLevel; label: string }
   { value: 'internship', label: 'Internship' },
   { value: 'fresher', label: 'Fresher / 0–1 Yrs' },
   { value: 'junior', label: 'Junior / 1–2 Yrs' },
+  { value: 'senior', label: 'Senior / 3+ Yrs' },
 ];
 
 export const FRESHNESS_OPTIONS: Array<{ value: FreshnessTag; label: string }> = [

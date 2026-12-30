@@ -250,6 +250,7 @@ export const PROFESSION_SKILLS: Record<string, string[]> = {
 };
 
 import type { ExperienceLevel } from '@/types/job';
+import { AI_AUTOMATION_CATEGORY, isAiAutomationJob } from '@/lib/jobs/classification';
 /** Senior titles/years must never read as Junior (QA 23 Dec). */
 export function inferExperience(title: string, description = ''): ExperienceLevel {
   const titleLower = title.toLowerCase();
@@ -279,6 +280,7 @@ const PROFESSIONS: Array<[string, string[]]> = [
 ];
 /** Title wins over source category: a Sales role at a hospital is Sales, not Healthcare. */
 export function inferProfession(title: string, categoryLabel = ''): string {
+  if (isAiAutomationJob(title, categoryLabel)) return AI_AUTOMATION_CATEGORY;
   if (isEngineeringTitle(title)) {
     return /\b(mechanical|electrical|civil|production)\b/i.test(title) ? 'Core Engineering' : 'Software';
   }
