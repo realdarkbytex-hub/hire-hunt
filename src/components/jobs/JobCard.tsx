@@ -119,10 +119,10 @@ export const JobCard = memo(function JobCard({
         {/* Main Content */}
         <div className="flex flex-1 flex-col min-w-0">
           {/* Top Row: Title + Company + Save */}
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
+          <div className="flex items-start justify-between gap-3 sm:gap-4">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 title={displayTitle !== job.title ? `Listed as: ${job.title}` : undefined} className="font-display line-clamp-2 min-h-[2.6em] text-[20px] sm:text-[23px] font-semibold text-[var(--color-ink)] leading-snug group-hover:text-[var(--color-primary)] transition-colors">
+                <h3 title={displayTitle !== job.title ? `Listed as: ${job.title}` : undefined} className="font-display line-clamp-2 text-[20px] sm:text-[23px] font-semibold text-[var(--color-ink)] leading-snug group-hover:text-[var(--color-primary)] transition-colors">
                   <Link
                     href={`/jobs/${job.slug}`}
                     onClick={(e) => {
@@ -150,7 +150,7 @@ export const JobCard = memo(function JobCard({
               </p>
             </div>
 
-            {fit && <span className="flex w-11 shrink-0 flex-col items-center gap-1 self-start pt-0.5"><FitRing score={fit.fitScore} size={34} /><span className="whitespace-nowrap text-center text-[10px] font-semibold leading-none text-[var(--color-ink-secondary)]">{tr('aiFit')}</span></span>}
+            {fit && <span className="flex w-16 shrink-0 flex-col items-center gap-1.5 self-start"><FitRing score={fit.fitScore} size={52} /><span className="whitespace-nowrap text-center text-[11px] font-semibold leading-none text-[var(--color-ink-secondary)]">{tr('aiFit')}</span></span>}
             {/* Save Button (44x44px touch target) */}
             {onSave && (
               <button
@@ -159,7 +159,7 @@ export const JobCard = memo(function JobCard({
                 aria-label={isSaved ? trf('removeSavedJob', { title: job.title }) : trf('saveJob', { title: job.title })}
                 aria-pressed={isSaved}
                 className={cn(
-                  'shrink-0 inline-flex items-center justify-center w-11 h-11 -mt-1.5 -mr-1.5 rounded-[8px] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]',
+                  'shrink-0 inline-flex items-center justify-center w-11 h-11 -mt-1 -mr-1 rounded-[8px] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]',
                   isSaved
                     ? 'text-[var(--color-primary)] bg-[var(--color-primary-soft)]'
                     : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
@@ -190,7 +190,7 @@ export const JobCard = memo(function JobCard({
 
           {/* Skills (max 3 for quick scan) */}
           {!compact && job.techStack && job.techStack.length > 0 && (
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
+            <div className="mb-4 flex flex-wrap gap-1.5">
               {Array.from(new Set(job.techStack.map((t) => t.trim()).filter(Boolean)))
                 .slice(0, 3)
                 .map((tech) => (
@@ -205,7 +205,7 @@ export const JobCard = memo(function JobCard({
           )}
 
           {/* Footer Row: Source + Posted + Single Clear Apply Action */}
-          <div className="mt-auto pt-2.5 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div className="mt-auto pt-4 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--color-ink-secondary)]">
               <span className="inline-flex items-center gap-1 font-normal text-[var(--color-ink-secondary)]">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-emerald-mid)] shrink-0" aria-hidden="true" />
