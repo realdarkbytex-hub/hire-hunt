@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="container-hh py-10" role="status" aria-busy="true" aria-label="Loading">
+    <div className="container-hh min-h-[calc(100dvh-4rem)] py-10" role="status" aria-busy="true" aria-label="Loading">
       <div className="skeleton h-8 w-56 max-w-full" aria-hidden="true" />
       <div className="skeleton mt-3 h-4 w-80 max-w-full" aria-hidden="true" />
       <div className="mt-8 space-y-3" aria-hidden="true">

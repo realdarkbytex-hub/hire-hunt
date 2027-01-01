@@ -80,13 +80,13 @@ export function Header() {
             })}
           </nav>
 
-          <div className="hidden md:flex items-center gap-1 shrink-0">
+          <div className="hidden md:flex items-center gap-2 shrink-0">
             <button type="button" onClick={toggleLang} aria-label={tr('language')}
-              className="min-h-[44px] px-3 rounded-[8px] text-[13px] font-semibold text-[var(--color-ink-secondary)] hover:bg-[var(--color-surface-muted)] cursor-pointer">
+              className="inline-flex h-11 min-w-[44px] items-center justify-center px-3 rounded-full text-[13px] font-semibold text-[var(--color-ink-secondary)] hover:bg-[var(--color-surface-muted)] cursor-pointer">
               {lang === 'hi' ? 'EN' : 'हिं'}
             </button>
             <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? tr('lightMode') : tr('darkMode')} aria-pressed={theme === 'dark'}
-              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[8px] text-[var(--color-ink-secondary)] hover:bg-[var(--color-surface-muted)] cursor-pointer">
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--color-ink-secondary)] hover:bg-[var(--color-surface-muted)] cursor-pointer">
               {theme === 'dark' ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
             </button>
             <AlertBell />

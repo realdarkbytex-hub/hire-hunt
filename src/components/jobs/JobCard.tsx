@@ -100,14 +100,14 @@ export const JobCard = memo(function JobCard({
       style={style}
       onClick={handleCardOpen}
       className={cn(
-        'group rounded-[var(--radius-lg)] hh-glass-card cursor-pointer',
+        'group flex h-full flex-col rounded-[var(--radius-lg)] hh-glass-card cursor-pointer',
         !fulfilled && 'hh-job-card',
         fulfilled && 'bg-[var(--color-surface-muted)] opacity-85',
         compact ? 'p-6' : 'p-6 sm:p-7',
         className
       )}
     >
-      <div className="flex items-start gap-3.5 sm:gap-4">
+      <div className="flex flex-1 items-start gap-3.5 sm:gap-4">
         {/* Company logo (favicon) with initials fallback */}
         <CompanyLogo
           company={job.company}
@@ -117,12 +117,12 @@ export const JobCard = memo(function JobCard({
         />
 
         {/* Main Content */}
-        <div className="flex-1 min-w-0">
+        <div className="flex flex-1 flex-col min-w-0">
           {/* Top Row: Title + Company + Save */}
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 title={displayTitle !== job.title ? `Listed as: ${job.title}` : undefined} className="font-display text-[20px] sm:text-[23px] font-semibold text-[var(--color-ink)] leading-snug group-hover:text-[var(--color-primary)] transition-colors">
+                <h3 title={displayTitle !== job.title ? `Listed as: ${job.title}` : undefined} className="font-display line-clamp-2 min-h-[2.6em] text-[20px] sm:text-[23px] font-semibold text-[var(--color-ink)] leading-snug group-hover:text-[var(--color-primary)] transition-colors">
                   <Link
                     href={`/jobs/${job.slug}`}
                     onClick={(e) => {
@@ -150,7 +150,7 @@ export const JobCard = memo(function JobCard({
               </p>
             </div>
 
-            {fit && <span className="flex flex-col items-center gap-0.5"><FitRing score={fit.fitScore} size={34} /><span className="text-[10px] font-semibold text-[var(--color-ink-secondary)]">{tr('aiFit')}</span></span>}
+            {fit && <span className="flex w-11 shrink-0 flex-col items-center gap-1 self-start pt-0.5"><FitRing score={fit.fitScore} size={34} /><span className="whitespace-nowrap text-center text-[10px] font-semibold leading-none text-[var(--color-ink-secondary)]">{tr('aiFit')}</span></span>}
             {/* Save Button (44x44px touch target) */}
             {onSave && (
               <button
@@ -179,13 +179,13 @@ export const JobCard = memo(function JobCard({
           </div>
 
           {/* One-line meta: salary · city · experience */}
-          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-[var(--color-ink-secondary)]">
+          <p className="mt-2 mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-[var(--color-ink-secondary)]">
             <span className="font-semibold text-[var(--color-ink)] tabular-nums">{salary.label}</span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1">{renderWorkModeIcon(job.workMode)}{formatLocationWorkMode(job.location, job.workMode ? tr(job.workMode === 'remote' ? 'remote' : job.workMode === 'hybrid' ? 'hybrid' : 'onsite') : '')}</span>
             <span aria-hidden="true">·</span>
             <span>{job.experienceLevel === 'internship' ? tr('internship') : job.experienceLevel === 'fresher' ? tr('fresherYr') : job.experienceLevel === 'junior' ? tr('juniorYrs') : job.experienceLevel === 'senior' ? tr('seniorYrs') : getExperienceLabel(job.experienceLevel)}</span>
-            {badge && <span className="text-[var(--color-emerald-primary)] font-medium">· {tr(badge)}</span>}
+            {badge && <span className="text-[var(--color-emerald-primary)] font-medium">{tr(badge)}</span>}
           </p>
 
           {/* Skills (max 3 for quick scan) */}
@@ -205,7 +205,7 @@ export const JobCard = memo(function JobCard({
           )}
 
           {/* Footer Row: Source + Posted + Single Clear Apply Action */}
-          <div className="mt-3 pt-2.5 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div className="mt-auto pt-2.5 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--color-ink-secondary)]">
               <span className="inline-flex items-center gap-1 font-normal text-[var(--color-ink-secondary)]">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-emerald-mid)] shrink-0" aria-hidden="true" />
@@ -258,7 +258,7 @@ export function JobCardSkeleton({ compact = false }: { compact?: boolean }) {
       )}
       aria-hidden="true"
     >
-      <div className="flex items-start gap-3.5 sm:gap-4">
+      <div className="flex flex-1 items-start gap-3.5 sm:gap-4">
         <div className="skeleton w-11 h-11 sm:w-12 sm:h-12 rounded-[10px] shrink-0" />
         <div className="flex-1 min-w-0 space-y-2.5">
           <div className="flex items-start justify-between gap-4">

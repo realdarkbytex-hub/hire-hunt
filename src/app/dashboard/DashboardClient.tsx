@@ -98,7 +98,7 @@ export function DashboardClient({ jobs }: { jobs: Job[] }) {
       {recommended.length === 0 ? (
         <p className="mt-3 text-[14px] text-[var(--color-ink-secondary)]">{hi ? 'Abhi matching job nahi mili.' : 'No matching jobs yet.'} <Link href="/" className="font-semibold text-[var(--color-primary)] hover:underline">{hi ? 'Saari jobs dekho' : 'Browse all jobs'}</Link></p>
       ) : (
-        <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="mt-4 grid grid-cols-1 items-stretch lg:grid-cols-2 gap-3">
           {recommended.map((job) => (
             <JobCard key={job.id} job={job} isSaved={savedIds.has(job.id)}
               onSave={(j) => setSavedIds(new Set(toggleSavedJobInStore(j)))} />

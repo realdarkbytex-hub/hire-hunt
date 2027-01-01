@@ -46,7 +46,7 @@ export function UserMenu({
           href="/profile"
           onClick={onNavigate}
           className={cn(
-            'inline-flex items-center gap-2 min-h-[44px] px-3 rounded-[8px] text-[14px] font-medium transition-colors',
+            'inline-flex h-11 items-center gap-2 px-3.5 rounded-full text-[14px] font-medium transition-colors',
             mobile && 'w-full',
             variant === 'dark'
               ? 'text-[var(--color-ink)] bg-[var(--color-surface-muted)] hover:bg-[var(--color-border)]'
@@ -63,7 +63,7 @@ export function UserMenu({
             void signOut({ callbackUrl: '/' });
           }}
           className={cn(
-            'inline-flex items-center gap-2 min-h-[44px] px-3 rounded-[8px] text-[14px] font-medium transition-colors cursor-pointer',
+            'inline-flex h-11 items-center gap-2 px-3.5 rounded-full border border-[var(--color-border)] text-[14px] font-medium transition-colors cursor-pointer',
             mobile && 'w-full',
             variant === 'dark'
               ? 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'

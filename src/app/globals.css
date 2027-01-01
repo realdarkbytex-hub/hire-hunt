@@ -294,3 +294,12 @@ html[data-theme=dark]:not(:has(.hh-design-variant)) #resume-print h2,
 html[data-theme=dark]:not(:has(.hh-design-variant)) #resume-print h3{color:#0E3B2E!important}
 html[data-theme=dark]:not(:has(.hh-design-variant)) #resume-print [class~="text-[#174D38]"]{color:#174D38!important}
 html[data-theme=dark]:not(:has(.hh-design-variant)) #resume-print [class~="text-[#4A6357]"]{color:#4A6357!important}
+
+/* Astra UI audit fixes (1 Jan): dark CTA readability, CLS, hero/header fit */
+html { scroll-padding-top: 5rem; }
+main#main-content { min-height: calc(100dvh - 4rem); }
+[class~="bg-[#0a3a28]"] h2 { color: #f2efe4; }
+[class~="bg-[#0a3a28]"] h2 em { color: #8fd8b4; }
+form.hh-glass-search { margin-top: 2rem; }
+.hh-glass-stat { display: flex; flex-direction: column; justify-content: center; }
+.hh-glass-chip { align-items: baseline; }
